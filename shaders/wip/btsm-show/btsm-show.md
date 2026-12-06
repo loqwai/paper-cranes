@@ -52,3 +52,13 @@ Aaron on the Fold at the venue: "Its mostly red. I want a continuous story."
   as a direction and is followed unwrapped with a rate limit; hueB = hueA + a span that blends as a
   number, so the swing between them never flips. The hard-coded red rim and LED ring are gone.
 - knob_5 still forces an act, now as an eased hold.
+
+## 2026-12-06: the camera picks the palette (controllers/btsm-cam.js)
+
+Aaron at the show: "uses my camera on my phone to sample the videos and color and theme match".
+Chain `&controller=btsm-cam` after `btsm-show`. It opens the back camera (front if none), samples a
+48×27 frame every 150 ms, finds the room's two strongest colours (Oklab hue histogram weighted by
+chroma² × lightness, second peak at least 60° from the first) and its brightness, and pulls the
+story's hueA/hueB toward them (rate-limited, never snaps). A vivid room raises neon, a dark room
+dims a little, a sudden brightening (a strobe) flares the fire. The story keeps flowing and the
+audio keeps driving it. knob_6 sets how much the room wins (default 0.85).
