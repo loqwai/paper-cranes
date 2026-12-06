@@ -71,3 +71,21 @@ audio keeps driving it. knob_6 sets how much the room wins (default 0.85).
   at 100%, then over 20 s a plain video layer fades 1 → 0 while a `mix-blend-mode: screen` layer
   fades 0 → 0.4, so it settles as the room screened over the eye. CSS layers, not a shader texture:
   fastest at the show; a real in-shader blend is a later improvement.
+
+## 2.frag: the tiger-head mask, plus recording (2026-12-06, at the show)
+
+Aaron: "use the btsm logo as a mask as well through some of it" and "I need to be able to record
+this screen". The mask is a front-facing tiger head drawn here as a 2D SDF (skull, jaw and muzzle,
+cheek ruffs, ears; slanted eyes, nose, forehead and cheek stripes cut out). It is our own mark in
+the spirit of the band's tiger, not their artwork.
+
+- `bt_logo` (controllers/btsm-story.js): REVEAL. The scene shows only inside the head, with a neon
+  edge and dark fur outside. Rises with the pounce overlay on a drop and through the POUNCE act.
+- `bt_logoCut`: CUT. The head becomes a dark neon-edged silhouette over the eye, through THE MACHINE.
+- The head breathes a little and swells on kicks.
+- `controllers/btsm-show.js` is now `btsm-story.js` (the old name re-exports it), a fresh name past
+  the service worker's stale copy.
+- `controllers/btsm-rec.js`, chained last: a REC button top-left. Tap to start (pulsing red dot and
+  timer), tap to stop and the file downloads. It composites the canvas with the camera layers at the
+  opacity and blend the page shows, adds the mic track, and records mp4 where the browser can, else
+  webm, capped at 1280 px wide.
