@@ -36,3 +36,19 @@ knobs; edit those to retune.
 ### 1.frag
 First cut, written in the hour before doors. Story params: `bt_open bt_stripe bt_neon bt_visor
 bt_machine bt_fire bt_dive bt_dark bt_gaze bt_hueA bt_hueB bt_kick bt_pounce`.
+
+## 2026-12-06, at the show: one continuous story, full palette
+
+Aaron on the Fold at the venue: "Its mostly red. I want a continuous story."
+
+- **Continuous story (controllers/btsm-show.js).** No held acts and no state-machine cuts. A story
+  position slides forever through the acts (POWER ON once, then TIGER → NEON → MACHINE → POUNCE →
+  AFTERGLOW → TIGER …), eased so it glides through each act without stopping, ~38 s per act at
+  average energy. The music sets the speed (louder and building faster, calm and quiet slower).
+  A confirmed drop swells the POUNCE in over whatever is playing and fades it back out (~14 s).
+- **Palette.** Act hues are complementary pairs well away from red: tiger gold/violet, neon
+  cyan/magenta, machine acid green/purple, pounce magenta/gold, afterglow indigo/teal, power-on
+  blue/cyan. On top, the whole wheel drifts once every ~2 min (faster with the music). hueA blends
+  as a direction and is followed unwrapped with a rate limit; hueB = hueA + a span that blends as a
+  number, so the swing between them never flips. The hard-coded red rim and LED ring are gone.
+- knob_5 still forces an act, now as an eased hold.

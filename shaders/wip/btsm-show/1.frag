@@ -550,7 +550,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float swing = 0.5 + 0.5 * cos(TAU * t);
     float split = smoothstep(0.42, 0.58, fract(t * 2.0));
     float hh = mix(mix(bt_hueA, bt_hueB, swing), mix(bt_hueA, bt_hueB, split), bt_neon);
-    float C0 = 0.15 * (1.0 + 0.35 * bt_neon + 0.25 * bt_fire);
+    float C0 = 0.17 * (1.0 + 0.35 * bt_neon + 0.2 * bt_fire);
     float ax = C0 * cos(hh);
     float ay = C0 * sin(hh);
     // PLASMA RADIATION WAVES (iter31, from plasma-event-horizon iter19b lesson):
@@ -635,9 +635,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             + clamp(spectralFluxZScore, 0.0, 1.0) * 0.35
             + spectralRoughnessSmooth * 0.25;
     float rimAmp = mix(0.0, 0.55, K35) * rimPulse;
-    float rimHue = mix(bt_hueB, 6.55, bt_machine) + (melodyFlow - 0.5) * 0.3; // SMOOTH melody tints rim (was raw pitchClassNormalized — flashed in quiet)
+    float rimHue = mix(bt_hueB, bt_hueA + 3.14159, bt_machine) + (melodyFlow - 0.5) * 0.3; // SMOOTH melody tints rim (was raw pitchClassNormalized — flashed in quiet)
     vec3 rimColor = oklch2rgb(vec3(0.78, 0.18, rimHue));
-    col += oklch2rgb(vec3(0.72, 0.2, 6.55)) * ledRing * bt_machine * (0.6 + 0.9 * bt_kick); // aperture LEDs
+    col += oklch2rgb(vec3(0.76, 0.2, bt_hueB + 1.0)) * ledRing * bt_machine * (0.6 + 0.9 * bt_kick); // aperture LEDs
     col += rimColor * (rimGauss + rimHalo) * rimAmp;
 
     col = postProcess(col, q, p);
