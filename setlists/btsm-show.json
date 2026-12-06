@@ -1,0 +1,17 @@
+{
+  "name": "btsm-show",
+  "about": "The Tiger's Eye: one iris, six acts, the btsm-show controller moves the story on the music. Notes: shaders/wip/btsm-show/btsm-show.md. Force an act with knob_5 = (n + 0.5) / 6.",
+  "shader": "wip/btsm-show/1",
+  "controllers": ["wavelet-ease", "btsm-show"],
+  "url": "wavelet=true",
+  "panic": "wip/btsm-show/1",
+  "beats": [
+    { "n": 1, "name": "power-on", "shader": "wip/btsm-show/1", "params": { "knob_5": 0.08 } },
+    { "n": 2, "name": "tigers-eye", "shader": "wip/btsm-show/1", "params": { "knob_5": 0.25 } },
+    { "n": 3, "name": "neon-hunt", "shader": "wip/btsm-show/1", "params": { "knob_5": 0.42 } },
+    { "n": 4, "name": "the-machine", "shader": "wip/btsm-show/1", "params": { "knob_5": 0.58 } },
+    { "n": 5, "name": "pounce", "shader": "wip/btsm-show/1", "params": { "knob_5": 0.75 } },
+    { "n": 6, "name": "afterglow", "shader": "wip/btsm-show/1", "params": { "knob_5": 0.92 } },
+    { "n": 7, "name": "auto", "shader": "wip/btsm-show/1", "params": { "knob_5": 0 } }
+  ]
+}
