@@ -62,7 +62,12 @@ chroma² × lightness, second peak at least 60° from the first) and its brightn
 story's hueA/hueB toward them (rate-limited, never snaps). A vivid room raises neon, a dark room
 dims a little, a sudden brightening (a strobe) flares the fire. The story keeps flowing and the
 audio keeps driving it. knob_6 sets how much the room wins (default 0.85).
-- Renamed to `btsm-camera` (old `btsm-cam` re-exports it) so phones skip the service worker's stale
+- Renamed to `btsm-camera` (old `btsm-cam` re-exports it; now `btsm-eyecam`) so phones skip the service worker's stale
   copy. It now tries the camera on load AND shows a full-screen "Tap to start camera + sound" overlay
   (the tap also resumes audio), retries exact-back → back → front → any camera, and keeps a status
   badge bottom-right (on / asking / denied with how to allow it in Chrome). Tap the badge to retry.
+- Now `btsm-eyecam` (older names re-export it). Aaron: "Start 100% camera so I know it works, then
+  have it fade over 20s to the visuals blending." Once the camera runs, the raw feed covers the screen
+  at 100%, then over 20 s a plain video layer fades 1 → 0 while a `mix-blend-mode: screen` layer
+  fades 0 → 0.4, so it settles as the room screened over the eye. CSS layers, not a shader texture:
+  fastest at the show; a real in-shader blend is a later improvement.
