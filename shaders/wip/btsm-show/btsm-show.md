@@ -53,12 +53,16 @@ Aaron on the Fold at the venue: "Its mostly red. I want a continuous story."
   number, so the swing between them never flips. The hard-coded red rim and LED ring are gone.
 - knob_5 still forces an act, now as an eased hold.
 
-## 2026-12-06: the camera picks the palette (controllers/btsm-cam.js)
+## 2026-12-06: the camera picks the palette (controllers/btsm-camera.js)
 
 Aaron at the show: "uses my camera on my phone to sample the videos and color and theme match".
-Chain `&controller=btsm-cam` after `btsm-show`. It opens the back camera (front if none), samples a
+Chain `&controller=btsm-camera` after `btsm-show`. It opens the back camera (front if none), samples a
 48×27 frame every 150 ms, finds the room's two strongest colours (Oklab hue histogram weighted by
 chroma² × lightness, second peak at least 60° from the first) and its brightness, and pulls the
 story's hueA/hueB toward them (rate-limited, never snaps). A vivid room raises neon, a dark room
 dims a little, a sudden brightening (a strobe) flares the fire. The story keeps flowing and the
 audio keeps driving it. knob_6 sets how much the room wins (default 0.85).
+- Renamed to `btsm-camera` (old `btsm-cam` re-exports it) so phones skip the service worker's stale
+  copy. It now tries the camera on load AND shows a full-screen "Tap to start camera + sound" overlay
+  (the tap also resumes audio), retries exact-back → back → front → any camera, and keeps a status
+  badge bottom-right (on / asking / denied with how to allow it in Chrome). Tap the badge to retry.
