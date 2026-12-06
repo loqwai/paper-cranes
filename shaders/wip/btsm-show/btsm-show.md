@@ -89,3 +89,7 @@ the spirit of the band's tiger, not their artwork.
   timer), tap to stop and the file downloads. It composites the canvas with the camera layers at the
   opacity and blend the page shows, adds the mic track, and records mp4 where the browser can, else
   webm, capped at 1280 px wide.
+- Aaron: "I do not want to see through the camera at all for 20s". `btsm-roomcam` (the one to use
+  now) never shows the camera: it only samples the room's colours. Its tap prompt is a slim bar at
+  the bottom, so the visuals stay in full view; the badge stays bottom-right. `btsm-eyecam` keeps the
+  intro for anyone who wants it.

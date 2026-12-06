@@ -1,7 +1,7 @@
 // @fullscreen: true
 // @mobile: true
 // @tags: btsm, story, iris, rave
-// https://visuals.beadfamous.com/?shader=wip/btsm-show/2&wavelet=true&controller=wavelet-ease&controller=btsm-story&controller=btsm-eyecam&controller=btsm-rec&fullscreen=true
+// https://visuals.beadfamous.com/?shader=wip/btsm-show/2&wavelet=true&controller=wavelet-ease&controller=btsm-story&controller=btsm-roomcam&controller=btsm-rec&fullscreen=true
 // License: CC0
 //
 //  BTSM-show 2 — THE TIGER'S EYE, with the TIGER-HEAD MASK: a tiger-head mark (an SDF drawn here,
