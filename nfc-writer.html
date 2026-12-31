@@ -26,15 +26,6 @@
     --coat-ice: #4aa8ff;
     --coat-face: #8a4a2a;
     --coat-halo: #3a6ac0;
-    --coat-ruby: #f01a1a;
-    --coat-sun: #ffd21a;
-    --coat-frost: #a8c0e0;
-    --coat-lagoon: #1a9ad8;
-    --coat-sunset: #f0801a;
-    --coat-lime: #b4dc3c;
-    --coat-amber: #c07a30;
-    --coat-panther: #1ac8c8;
-    --coat-fur: #4a5ac0;
     --taco-demo: #f39c12;
     --taco-direct-kick: #e74c3c;
     --taco-cubic-ease: #2ecc71;
@@ -109,15 +100,6 @@
   .current.color-coat-ice { border-left: 4px solid var(--coat-ice); }
   .current.color-coat-face { border-left: 4px solid var(--coat-face); }
   .current.color-coat-halo { border-left: 4px solid var(--coat-halo); }
-  .current.color-coat-ruby { border-left: 4px solid var(--coat-ruby); }
-  .current.color-coat-sun { border-left: 4px solid var(--coat-sun); }
-  .current.color-coat-frost { border-left: 4px solid var(--coat-frost); }
-  .current.color-coat-lagoon { border-left: 4px solid var(--coat-lagoon); }
-  .current.color-coat-sunset { border-left: 4px solid var(--coat-sunset); }
-  .current.color-coat-lime { border-left: 4px solid var(--coat-lime); }
-  .current.color-coat-amber { border-left: 4px solid var(--coat-amber); }
-  .current.color-coat-panther { border-left: 4px solid var(--coat-panther); }
-  .current.color-coat-fur { border-left: 4px solid var(--coat-fur); }
   .current.color-taco-demo { border-left: 4px solid var(--taco-demo); }
   .current.color-taco-direct-kick { border-left: 4px solid var(--taco-direct-kick); }
   .current.color-taco-cubic-ease { border-left: 4px solid var(--taco-cubic-ease); }
@@ -400,29 +382,19 @@ const QUEUES = {
     { name: "iris-1-15", url: "https://2cb.pw/iris-1-15", color: "iris" },  // Chaos Bloom
   ],
   coat: [
-    // looks that differ at a glance; settings in shaders/redaphid/the-coat/nfc-variants.json
-    { name: "coat-gold",      url: "https://2cb.pw/coat-gold",          color: "coat-gold" },
-    { name: "coat-ember",     url: "https://2cb.pw/coat-ember",         color: "coat-ember" },
+    // passed the flash check, calmest first; settings in shaders/redaphid/the-coat/nfc-variants.json
+    { name: "coat-ice",       url: "https://2cb.pw/coat-ice",           color: "coat-ice" },
+    { name: "coat-acid",      url: "https://2cb.pw/coat-acid",          color: "coat-acid" },
+    { name: "coat-face",      url: "https://2cb.pw/coat-face",          color: "coat-face" },
     { name: "coat-aqua",      url: "https://2cb.pw/coat-aqua",          color: "coat-aqua" },
     { name: "coat-violet",    url: "https://2cb.pw/coat-violet",        color: "coat-violet" },
-    { name: "coat-acid",      url: "https://2cb.pw/coat-acid",          color: "coat-acid" },
     { name: "coat-midnight",  url: "https://2cb.pw/coat-midnight",      color: "coat-midnight" },
     { name: "coat-electric",  url: "https://2cb.pw/coat-electric",      color: "coat-electric" },
     { name: "coat-copper",    url: "https://2cb.pw/coat-copper",        color: "coat-copper" },
-    { name: "coat-mint",      url: "https://2cb.pw/coat-mint",          color: "coat-mint" },
-    { name: "coat-ice",       url: "https://2cb.pw/coat-ice",           color: "coat-ice" },
-    { name: "coat-face",      url: "https://2cb.pw/coat-face",          color: "coat-face" },
     { name: "coat-halo",      url: "https://2cb.pw/coat-halo",          color: "coat-halo" },
-    { name: "coat-ruby",      url: "https://2cb.pw/coat-ruby",          color: "coat-ruby" },
-    { name: "coat-sun",       url: "https://2cb.pw/coat-sun",           color: "coat-sun" },
-    { name: "coat-frost",     url: "https://2cb.pw/coat-frost",         color: "coat-frost" },
-    { name: "coat-lagoon",    url: "https://2cb.pw/coat-lagoon",        color: "coat-lagoon" },
-    { name: "coat-sunset",    url: "https://2cb.pw/coat-sunset",        color: "coat-sunset" },
-    { name: "coat-lime",      url: "https://2cb.pw/coat-lime",          color: "coat-lime" },
-    { name: "coat-amber",     url: "https://2cb.pw/coat-amber",         color: "coat-amber" },
-    { name: "coat-panther",   url: "https://2cb.pw/coat-panther",       color: "coat-panther" },
-    { name: "coat-fur",       url: "https://2cb.pw/coat-fur",           color: "coat-fur" },
-    // navy
+  ],
+  "coat-old": [
+    // being fixed: these flash too hard, do not write them yet
     { name: "coat-navy-1",  url: "https://2cb.pw/coat-navy-1",  color: "navy" },
     { name: "coat-navy-2",  url: "https://2cb.pw/coat-navy-2",  color: "navy" },
     { name: "coat-navy-3",  url: "https://2cb.pw/coat-navy-3",  color: "navy" },
@@ -433,7 +405,6 @@ const QUEUES = {
     { name: "coat-navy-8",  url: "https://2cb.pw/coat-navy-8",  color: "navy" },
     { name: "coat-navy-9",  url: "https://2cb.pw/coat-navy-9",  color: "navy" },
     { name: "coat-navy-10", url: "https://2cb.pw/coat-navy-10", color: "navy" },
-    // skyblue
     { name: "coat-skyblue-1",  url: "https://2cb.pw/coat-skyblue-1",  color: "skyblue" },
     { name: "coat-skyblue-2",  url: "https://2cb.pw/coat-skyblue-2",  color: "skyblue" },
     { name: "coat-skyblue-3",  url: "https://2cb.pw/coat-skyblue-3",  color: "skyblue" },
@@ -444,7 +415,6 @@ const QUEUES = {
     { name: "coat-skyblue-8",  url: "https://2cb.pw/coat-skyblue-8",  color: "skyblue" },
     { name: "coat-skyblue-9",  url: "https://2cb.pw/coat-skyblue-9",  color: "skyblue" },
     { name: "coat-skyblue-10", url: "https://2cb.pw/coat-skyblue-10", color: "skyblue" },
-    // shadow
     { name: "coat-shadow-1",  url: "https://2cb.pw/coat-shadow-1",  color: "shadow" },
     { name: "coat-shadow-2",  url: "https://2cb.pw/coat-shadow-2",  color: "shadow" },
     { name: "coat-shadow-3",  url: "https://2cb.pw/coat-shadow-3",  color: "shadow" },
@@ -455,23 +425,23 @@ const QUEUES = {
     { name: "coat-shadow-8",  url: "https://2cb.pw/coat-shadow-8",  color: "shadow" },
     { name: "coat-shadow-9",  url: "https://2cb.pw/coat-shadow-9",  color: "shadow" },
     { name: "coat-shadow-10", url: "https://2cb.pw/coat-shadow-10", color: "shadow" },
+    { name: "coat-gold",      url: "https://2cb.pw/coat-gold",          color: "coat-gold" },
+    { name: "coat-mint",      url: "https://2cb.pw/coat-mint",          color: "coat-mint" },
+    { name: "coat-ember",     url: "https://2cb.pw/coat-ember",         color: "coat-ember" },
   ],
 }
 
-// Ticks were saved by list position. New coat looks went in ahead of the older rows, so move the
-// older ticks along once: `from` is where those rows started before.
-const moveCoatTicks = () => {
-  const key = "coat-nfc-writer-state", moved = "coat-nfc-writer-moved"
-  const from = location.hostname.startsWith("nfc-coat.") ? 12 : 0
-  const by = QUEUES.coat.findIndex(item => item.name === "coat-navy-1") - from
-  const saved = JSON.parse(localStorage.getItem(key))
-  if (localStorage.getItem(moved)) return
-  localStorage.setItem(moved, "1")
-  if (!Array.isArray(saved?.done)) return
-  const done = saved.done.map(i => typeof i === "number" && i >= from ? i + by : i)
-  localStorage.setItem(key, JSON.stringify({ ...saved, index: Math.min(saved.index, from), done }))
+// Ticks are saved by list position. The older rows moved to coat-old, so their ticks go with them once
+// and the new coat list starts clean. The preview's ticks were for another order, so they are dropped.
+const splitCoatTicks = () => {
+  const key = "coat-nfc-writer-state", split = "coat-nfc-writer-split"
+  if (localStorage.getItem(split)) return
+  const saved = localStorage.getItem(key)
+  if (saved && !location.hostname.startsWith("nfc-coat.")) localStorage.setItem("coat-old-nfc-writer-state", saved)
+  localStorage.removeItem(key)
+  localStorage.setItem(split, "1")
 }
-try { moveCoatTicks() } catch (_) {}
+try { splitCoatTicks() } catch (_) {}
 
 // clit-set: 200 tags, 2cb.pw/clit-new/2 .. /201 (clit-new/1 is the hero link, not in the queue).
 // Tags hold only the short link. Generated by scripts/nfc/clit-set-variants.mjs; the KV slugs are put
@@ -521,6 +491,7 @@ const VARIANTS_URLS = {
   iris: "/shaders/redaphid/iris/nfc-variants.json",
   "clit-set": "/shaders/clit-set/nfc-variants.json",
   coat: "/shaders/redaphid/the-coat/nfc-variants.json",
+  "coat-old": "/shaders/redaphid/the-coat/nfc-variants.json",
 }
 const variantsUrl = VARIANTS_URLS[QUEUE_NAME] || null
 if (variantsUrl) {
@@ -685,6 +656,10 @@ if (!("NDEFReader" in window)) {
 }
 
 render()
+if (QUEUE_NAME === "coat-old") {
+  document.getElementById("title").textContent = "Coats being fixed"
+  setStatus("Being fixed: these flash too hard. Do not write them yet.", "err")
+}
 if (ASKED_QUEUE && ASKED_NAME !== QUEUE_NAME) {
   setStatus(`No "${ASKED_QUEUE}" queue here, showing ${QUEUE_NAME}. Queues: ${Object.keys(QUEUES).join(", ")}`, "err")
 }
