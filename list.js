@@ -2,6 +2,7 @@ import { render } from 'preact'
 import { useState, useEffect, useRef, useMemo } from 'preact/hooks'
 import { html } from 'htm/preact'
 import { readStore, writeStore } from './src/listStore.js'
+import flashing from './flashing-shaders.json'
 
 // Check if we're in remote control mode
 const params = new URLSearchParams(window.location.search)
@@ -277,6 +278,10 @@ const worthRemembering = (search) => {
 // ---------------------------------------------------------------------------
 const shaders = await fetch('/shaders.json').then((res) => res.json())
 
+// No entry means "not known to flash", never "safe": most shaders are unmeasured
+const flashingNames = new Set(flashing.names)
+const isFlashing = (shader) => flashingNames.has(shader.name)
+
 /**
  * Are the build's modified dates actually usable?
  *
@@ -354,6 +359,7 @@ const ShaderRow = ({
   // tell apart in a search result, which is exactly when you are looking at them.
   const directory = shader.name.includes('/') ? shader.name.slice(0, shader.name.lastIndexOf('/')) : ''
   const metaParts = [
+    isFlashing(shader) ? html`<span class="badge-flashing">⚠ strong flashing</span>` : null,
     directory ? html`<span class="path">${directory}</span>` : null,
     HAS_REAL_DATES && shader.modified ? html`<span>${timeAgo(shader.modified)}</span>` : null,
     ...visibleTags.map((tag) => html`<span class="tag">${tag}</span>`),
@@ -665,6 +671,7 @@ const List = () => {
   const [savedParams, setSavedParams] = useState(() => readStore('params', {}))
   const [setList, setSetList] = useState(() => readStore('set', []))
   const [fullscreenOnTap, setFullscreenOnTap] = useState(prefs.fullscreenOnTap !== false)
+  const [hideFlashing, setHideFlashing] = useState(prefs.hideFlashing === true)
 
   const [sheet, setSheet] = useState(null)
   const [perform, setPerform] = useState(null)
@@ -798,8 +805,8 @@ const List = () => {
   }, [filterText, sortMode, favoritesOnly, mobileOnly, showWip, includeTags, excludeTags])
 
   useEffect(() => {
-    writeStore('prefs', { sort: sortMode, fullscreenOnTap })
-  }, [sortMode, fullscreenOnTap])
+    writeStore('prefs', { sort: sortMode, fullscreenOnTap, hideFlashing })
+  }, [sortMode, fullscreenOnTap, hideFlashing])
 
 
   // Augment the build-time data with everything stored on this device
@@ -839,8 +846,9 @@ const List = () => {
     if (!showWip) list = list.filter((shader) => !shader.isWip)
     if (favoritesOnly) list = list.filter((shader) => shader.isStarred)
     if (mobileOnly) list = list.filter((shader) => shader.mobile === true)
+    if (hideFlashing) list = list.filter((shader) => !isFlashing(shader))
     return list
-  }, [augmented, showWip, favoritesOnly, mobileOnly])
+  }, [augmented, showWip, favoritesOnly, mobileOnly, hideFlashing])
 
   const tagCounts = useMemo(() => {
     const tags = new Map()
@@ -995,8 +1003,10 @@ const List = () => {
 
   /** Weighted pick — favourites and untouched shaders float up, just-played sink. */
   const rollOne = (exclude = []) => {
-    const candidates = visible.filter((shader) => !exclude.includes(shader.name))
-    const pickFrom = candidates.length > 0 ? candidates : visible
+    // A typed name pauses the filters, but a random pick must still never land on a hidden flashing shader
+    const rollable = hideFlashing ? visible.filter((shader) => !isFlashing(shader)) : visible
+    const candidates = rollable.filter((shader) => !exclude.includes(shader.name))
+    const pickFrom = candidates.length > 0 ? candidates : rollable
     if (pickFrom.length === 0) return null
 
     const weights = pickFrom.map((shader) => {
@@ -1124,8 +1134,8 @@ const List = () => {
         <div class="status-strip">
           <span class="status-text">
             ${filterText
-              ? html`<b>${visible.length}</b> ${visible.length === 1 ? 'match' : 'matches'} in all ${augmented.length}${browseFilterCount > 0 ? html`<span class="paused"> · filters paused</span>` : null}`
-              : html`<b>${visible.length}</b> of ${augmented.length}${includeTags.size ? html` · ${[...includeTags].join(', ')}` : null}${excludeTags.size ? html` · not ${[...excludeTags].join(', ')}` : null}${favoritesOnly ? ' · favourites' : ''}${mobileOnly ? ' · mobile' : ''}${showWip ? ' · +wip' : ''}`}
+              ? html`<b>${visible.length}</b> ${visible.length === 1 ? 'match' : 'matches'} in all ${augmented.length}${browseFilterCount > 0 || hideFlashing ? html`<span class="paused"> · filters paused</span>` : null}`
+              : html`<b>${visible.length}</b> of ${augmented.length}${includeTags.size ? html` · ${[...includeTags].join(', ')}` : null}${excludeTags.size ? html` · not ${[...excludeTags].join(', ')}` : null}${favoritesOnly ? ' · favourites' : ''}${mobileOnly ? ' · mobile' : ''}${hideFlashing ? ' · flashing hidden' : ''}${showWip ? ' · +wip' : ''}`}
           </span>
           ${activeFilterCount > 0
             ? html`<button class="clear-all" onClick=${clearAllFilters}>Clear</button>`
@@ -1232,6 +1242,10 @@ const List = () => {
                   <button class=${`option ${mobileOnly ? 'on' : ''}`} onClick=${() => setMobileOnly(!mobileOnly)}>
                     <span class="glyph">📱</span>
                     <span>Mobile-safe only<span class="sub">Marked <code>@mobile: true</code> (${augmented.filter((shader) => shader.mobile === true).length})</span></span>
+                  </button>
+                  <button class=${`option ${hideFlashing ? 'on' : ''}`} onClick=${() => setHideFlashing(!hideFlashing)}>
+                    <span class="glyph">⚠</span>
+                    <span>Hide strong flashing<span class="sub">Hides the ${shaders.filter(isFlashing).length} marked shaders and keeps Roll off them. Unmarked ones may flash too.</span></span>
                   </button>
                   <button
                     class=${`option ${fullscreenOnTap ? 'on' : ''}`}
