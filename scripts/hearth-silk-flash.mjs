@@ -1,6 +1,6 @@
 // Flash check for one hearth silk scene: draws a stretch small at 30 fps with the light signals pushed to
 // their worst case, then counts opposing brightness swings of 10% or more per spot in any second.
-// node scripts/hearth-silk-flash.mjs <n> [--from 0] [--seconds 26] [--tile 0]
+// node scripts/hearth-silk-flash.mjs <n> [--from 0] [--seconds 26] [--tile 0] [--strobe 5: self test, must report a large area]
 import { chromium } from 'playwright'
 import { readFileSync } from 'fs'
 import { shaderWrapper } from '../src/shader-transformers/shader-wrapper.js'
@@ -10,6 +10,7 @@ const [n, ...rest] = process.argv.slice(2)
 const opt = (name, fallback) => { const i = rest.indexOf(`--${name}`); return i < 0 ? fallback : Number(rest[i + 1]) }
 const [from, seconds, tile] = [opt('from', 0), opt('seconds', 26), opt('tile', 0)]
 const FPS = 30
+const strobe = opt('strobe', 0)
 const { make } = await import(`../controllers/hearth-silk-${n}.js`)
 const source = shaderWrapper(readFileSync(`shaders/redaphid/wip/the-hearth/silk-${n}.frag`, 'utf8'))
 const layout = layoutOf({ cols: 3, rows: 3, gap: 0.08 })
@@ -22,8 +23,8 @@ const frames = Array.from({ length: seconds * FPS }, (_, i) => {
 })
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage()
-const W = 54
-const H = 120
+const W = 36
+const H = 80
 const lum = await page.evaluate(({ source, frames, W, H }) => {
     const gl = new OffscreenCanvas(W, H).getContext('webgl2')
     const program = gl.createProgram()
@@ -48,17 +49,22 @@ const lum = await page.evaluate(({ source, frames, W, H }) => {
     })
 }, { source, frames, W, H })
 await browser.close()
+if (strobe) lum.forEach((frame, f) => frame.forEach((v, p) => { if (p % W < W / 4 && Math.floor(f / FPS * strobe * 2) % 2) frame[p] = v + 0.12 }))
 
 const swings = Array.from({ length: W * H }, (_, p) => {
     const at = []
-    let extreme = lum[0][p]
+    let [low, high] = [lum[0][p], lum[0][p]]
     let direction = 0
     for (let f = 1; f < lum.length; f++) {
         const v = lum[f][p]
-        const moved = v - extreme
-        if (direction >= 0 && v > extreme) { extreme = v; continue }
-        if (direction <= 0 && v < extreme) { extreme = v; continue }
-        if (Math.abs(moved) >= 0.1 && Math.min(v, extreme) < 0.8) { at.push(f); direction = Math.sign(moved); extreme = v }
+        low = Math.min(low, v)
+        high = Math.max(high, v)
+        const rose = direction !== 1 && v - low >= 0.1 && low < 0.8
+        const fell = direction !== -1 && high - v >= 0.1 && v < 0.8
+        if (!rose && !fell) continue
+        at.push(f)
+        direction = rose ? 1 : -1
+        low = high = v
     }
     return at
 })

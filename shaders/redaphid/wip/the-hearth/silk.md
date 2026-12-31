@@ -36,3 +36,16 @@ Movement never follows the microphone: two phones hear different things and the 
 - **silk-3, the shadow dancers.** Two dancers by the fire share one silk. Each stands before a lamp of her own,
   so her giant shadow on the wall is the same body looked up through that lamp: one lapis, one ember, both darker
   where they cross. The silk throws coloured light, not black.
+- **silk-4, the garden from above.** Three dancers circle the fire in a courtyard with four water channels. A ribbon
+  point is where her hand was a moment ago, let go outwards, so turning plus circling draws the loops.
+- **silk-5, the whirling skirt.** A three-tiered skirt opens over 48 s from a dancer's size to a mandala as big as
+  the wall, and closes again.
+
+## Flash safety
+
+`node scripts/hearth-silk-flash.mjs N [--tile T] [--from S] [--seconds S]` counts brightness swings of 10% or more
+with the light signals at their worst case. The area above 3 flashes a second must stay below 10%. Run it with
+`--strobe 5` first: it must report a large area, or the check itself is broken.
+
+Turning patterns are the risk, not the light. The first silk-5 failed at 32% because 32 embroidered stars passed each
+point too often; that is why its cloth turns in 27 s and silk-4's skirts have only 8 petals.
