@@ -23,6 +23,7 @@ For a mosaic, use `&tile=1` to `&tile=9` on nine phones. See `the-hearth.md` for
 | `plasma-5` | a black hole: fire in fine threads round the dark, a photon ring, ice light bent behind it |
 | `plasma-6` | warm and cold silk over the whole frame, after `taco/clean-plasma` |
 | `plasma-7` | the bands of `plasma-knobs` as a flat poster, frost and ember, inked in black |
+| `plasma-8` | the marble of `plasma-3` made to answer the music. Loudness slowly leans it to fire or ice, a build draws the light in to the seam, the drop opens it. The border stays near the middle, so one phone always shows both |
 
 ## Colour
 
@@ -61,7 +62,7 @@ Numbers and meanings are those of `plasma-event-horizon/4`. An untouched knob re
 
 ## Sound
 
-Large areas follow loudness over about a second (`h_heat`) and one long rise on a drop (`h_swell`). The kick (low wavelet bands) lights cracks, edges and rings. The snap (high bands) lights snow, sparks and fine ice. Each starts at most once every 0.35 s. In a mosaic, sound and moved knobs change light only.
+Large areas follow loudness over about a second (`h_heat`) and one long rise when the bass comes back (`h_swell`). `plasma-8` also follows a build (`h_tension`). The kick (low wavelet bands) lights cracks, edges and rings. The snap (high bands) lights snow, sparks and fine ice. Each starts at most once every 0.35 s. In a mosaic, sound and moved knobs change light only.
 
 ## Trap
 

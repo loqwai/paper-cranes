@@ -8,7 +8,7 @@
 const FOLDER = 'redaphid/wip/the-hearth/'
 export const LOOKS = [
     ['plasma-7', 'winter poster'], ['plasma-6', 'silk drift'], ['plasma-5', 'event horizon'],
-    ['plasma-3', 'marble'], ['plasma-2', 'coal'], ['plasma-4', 'aurora'], ['plasma-1', 'ember'],
+    ['plasma-8', 'living marble'], ['plasma-3', 'marble'], ['plasma-2', 'coal'], ['plasma-4', 'aurora'], ['plasma-1', 'ember'],
 ]
 
 const STYLE = `

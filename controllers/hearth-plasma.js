@@ -68,6 +68,7 @@ export function make() {
     const held = link.has('clock')
     const kick = makeHit(0.17), snap = makeHit(0.11)
     let last = performance.now()
+    let balance = 0, gather = 0
 
     return (features) => {
         const now = performance.now()
@@ -85,6 +86,9 @@ export function make() {
         const swell = unit((features.h_swell ?? 0) / 0.58)
         const awake = (features.quietGate ?? 0) > 0.25
         const pace = 0.55 + 0.75 * loud
+        balance += (loud * 2 - 1 - balance) * (1 - Math.exp(-dt / 4))
+        gather += ((features.h_tension ?? 0) - gather) * (1 - Math.exp(-dt / 2))
+        const lean = features.p_lean ?? balance, tight = features.p_tight ?? gather
 
         for (const [name, [speed, period]] of Object.entries(CLOCKS)) {
             phase[name] = tiled || held
@@ -121,6 +125,8 @@ export function make() {
                 features.p_snap ?? snap(Math.max(features.waveletBand4Normalized ?? 0, features.waveletBand5Normalized ?? 0), awake, dt),
             ],
             p_orbit: orbit,
+            // plasma-8: fire against ice, layers drawn together, glow drawn to the seam. The first two move things, so a tile holds them still.
+            p_sway: tiled ? [0, 0, tight] : [0.13 * lean + 0.10 * swell, tight, tight],
             p_rise: tiled ? 0.7 : 0.50 + 0.38 * loud + 0.35 * swell, // each tile hears its own mic, so height would not join up
             p_pour: pour, // for thin layers over the whole frame, where flow would sweep them past too fast
             p_light: [light(4), mix(0, 1.6, light(13)), light(14), light(15)],

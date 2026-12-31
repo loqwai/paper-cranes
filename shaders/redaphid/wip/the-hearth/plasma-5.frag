@@ -147,7 +147,7 @@ void main() {
                 float near = pow(inner / hr, 0.8);
                 float beam = 1.0 + 0.45 * dot(dir.yx * vec2(-1.0, 1.0), normalize(vel.xz + 1e-4));
                 float pulse = RIM_HIT * exp(-pow((hr - front) * 1.5, 2.0));
-                float x = (0.10 + t * (0.62 + 0.25 * LOUD) + 0.35 * near * near) * near * beam * 1.25 + pulse * t * 0.7;
+                float x = (0.10 + t * (0.62 + 0.25 * LOUD) + 0.35 * near * near) * near * beam * 1.25 + pulse * t * 0.5;
                 x += 0.12 * sin(p_ring.z + hr) - p_light.x * 0.10 + p_light.z * 0.16;
                 float a = rim * clamp(0.35 + t * 1.2, 0.0, 1.0);
                 col += clear * a * fire(clamp(x * 1.2 + 0.05, 0.0, 1.15)) * FIRE_GLOW * 1.5;
@@ -167,7 +167,7 @@ void main() {
     float ribbon = pow(1.0 - abs(sheet), 4.0) * (0.75 + 0.35 * fine);
     float thread = pow(1.0 - abs(fine), 9.0);
     float open = 1.0 - 0.6 * smoothstep(p_ring.w, p_ring.w + 0.65, r);
-    float chill = 0.17 + (0.66 * ribbon + 0.20 * thread * (1.0 + 1.6 * SNAP) + 0.10 * (0.5 + 0.5 * sin(r * 14.0 - p_ring.y))) * open;
+    float chill = 0.17 + (0.66 * ribbon + 0.20 * thread * (1.0 + 1.2 * SNAP) + 0.10 * (0.5 + 0.5 * sin(r * 14.0 - p_ring.y))) * open;
     vec3 sky = ice(clamp(chill, 0.0, 1.05)) * COLD_GLOW;
     float snow = motes(p, 0.15, -1.0, 3.0) + 0.7 * motes(p * 1.03 + 5.0, 0.085, -1.0, 17.0);
     sky += vec3(0.80, 0.92, 1.0) * snow * GLINT;
@@ -175,7 +175,7 @@ void main() {
 
     // The photon ring, light that went all the way round.
     float ring = exp(-abs(closest - 1.55) * 13.0) * (1.0 - eaten);
-    col += clear * vec3(1.0, 0.86, 0.62) * ring * (0.45 + 0.5 * LOUD + 0.9 * RIM_HIT);
+    col += clear * vec3(1.0, 0.86, 0.62) * ring * (0.45 + 0.5 * LOUD + 0.7 * RIM_HIT);
 
     col = col / (1.0 + 0.22 * max(col.r, max(col.g, col.b)));
     col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;

@@ -125,7 +125,7 @@ void main() {
     float band = 0.10 * sin(p_ring.z + rank * 2.0);
 
     float x = 0.24 + 0.62 * (1.0 - exp(-0.42 * rank)) + 0.11 * (1.0 - depth) + band - p_light.x * 0.08 + p_light.z * 0.16;
-    vec3 col = fire(clamp(x + 0.10 * ember, 0.0, 0.94)) * FIRE_GLOW * hot;
+    vec3 col = fire(clamp(x + 0.10 * ember, 0.0, 0.84)) * min(FIRE_GLOW, 1.25) * hot;
     col += ice(clamp(x + (0.16 + 0.6 * SNAP) * needle, 0.0, 1.02)) * COLD_GLOW * 1.1 * (1.0 - hot);
     col *= mix(0.03, 1.0, ink);
 

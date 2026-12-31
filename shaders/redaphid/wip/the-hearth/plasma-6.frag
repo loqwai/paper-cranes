@@ -70,7 +70,7 @@ float folds(vec3 p) {
 }
 
 vec3 fire(float x) {
-    vec3 c = mix(vec3(0.010, 0.004, 0.006), vec3(0.42, 0.055, 0.008), smoothstep(0.0, 0.32, x));
+    vec3 c = mix(vec3(0.010, 0.004, 0.006), vec3(0.42, 0.080, 0.010), smoothstep(0.0, 0.32, x));
     c = mix(c, vec3(1.0, 0.33, 0.04), smoothstep(0.25, 0.58, x));
     c = mix(c, vec3(1.0, 0.68, 0.22), smoothstep(0.5, 0.82, x));
     return mix(c, vec3(1.0, 0.89, 0.62), smoothstep(0.8, 1.15, x));
@@ -130,9 +130,9 @@ void main() {
     float front = abs(warm) - 1.1 * (1.0 - KICK);
     float lit = RIM_HIT * exp(-front * front * 9.0);
 
-    float x = 0.10 + 0.52 * silk + 0.30 * body + 0.16 * thread + band + 0.55 * lit * (thread + 0.5 * silk);
+    float x = 0.10 + 0.52 * silk + 0.30 * body + 0.16 * thread + band + 0.30 * lit * thread;
     x = x * (0.45 + 0.55 * dusk) - p_light.x * 0.06 + p_light.z * 0.12;
-    vec3 col = fire(clamp(x, 0.0, 1.12)) * FIRE_GLOW * hot;
+    vec3 col = fire(clamp(x, 0.0, 0.86)) * min(FIRE_GLOW, 1.25) * hot;
     col += ice(clamp(x * 0.95 + 0.4 * SNAP * thread * dusk, 0.0, 1.08)) * COLD_GLOW * 1.1 * cool;
 
     float snow = motes(p, 0.15, -1.0, 3.0) + 0.7 * motes(p * 1.03 + 5.0, 0.085, -1.0, 17.0);
