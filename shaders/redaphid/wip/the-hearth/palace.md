@@ -12,9 +12,7 @@ decides which piece a phone shows, so tiles join without talking to each other.
 |---|---|
 | `h_beat` (bass) | gold line glint, sparks, lamp cores |
 | `h_air` (treble) | stars and small glints |
-| `h_heat` (1 s loudness) | firelight, only when one phone shows the whole picture |
-| `h_tension` (climbs while the bass is away) | flames sink, frost and snow creep in, dancers slow; whole picture only |
-| `h_swell` (the bass comes back) | one long rise: tall flames, bright room, frost melts; whole picture only |
+| `h_heat` (1 s loudness), `h_swell` (drop) | firelight, only when one phone shows the whole picture |
 
 On a wall the mic reaches only the middle of each phone and fades to nothing at its edge, so no seam shows.
 
@@ -31,9 +29,3 @@ The girih is polygons in contact on the 3.12.12 tiling: twelve-point stars, with
 
 Compile time matters more than frame cost here. Call `dancer`, `city` and `glass` once in the source, inside a loop:
 start loops at `ZERO`, so that the compiler cannot unroll them. With separate calls `palace-1` took 18 s to compile on Windows and could kill the tab. In a loop it takes 1.5 s.
-
-## The drop
-
-A hissy build is louder than the bass drop after it, so loudness cannot find the drop. `hearth-ears` compares the
-bass with its own usual level. The swell starts when bass returns after at least 2.5 s away, at most once in 8 s.
-In a noisy room it may miss a drop, but noise did not make it fire at a wrong moment.

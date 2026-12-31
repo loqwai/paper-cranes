@@ -4,7 +4,7 @@
 // @tags: hearth, mosaic, palace, fire
 uniform vec4 h_view;   // hearth-mosaic: centre x, centre y, width, height of what this phone shows
 uniform vec2 h_scene;  // hearth-mosaic: half width of the whole picture, 1 when this phone is one tile
-uniform float h_heat, h_tension, h_swell, h_beat, h_air; // hearth-ears
+uniform float h_heat, h_swell, h_beat, h_air; // hearth-ears
 uniform float hp_clock; // hearth-palace
 
 // ---- shared by every palace-N.frag: tile, music, fire, dancer, arch, girih ----
@@ -12,8 +12,6 @@ uniform float hp_clock; // hearth-palace
 // Always 0, but the compiler cannot know: it keeps loops as loops, and the page starts several times faster.
 #define ZERO min(0,int(iTime))
 float gHit, gSpark, gSlow, gSwell, gPx;
-float gTense; // 0..1 while a build holds the bass back
-float gFlame; // height of a fire: drawn down by the build, thrown up by the drop
 
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -106,8 +104,7 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
   // On a wall the mic only drives detail inside a phone: it fades to nothing at the edge, so tiles always join.
   vec2 e=min(fragCoord,iResolution.xy-fragCoord)/iResolution.x;
   float inside=alone?1.:smoothstep(0.,.22,min(e.x,e.y));
-  gHit=h_beat*inside; gSpark=h_air*inside; gSwell=alone?h_swell:0.; gTense=alone?h_tension:0.;
-  gSlow=alone?h_heat*(1.-.55*gTense):.45; gFlame=1.-.42*gTense+.22*gSwell;
+  gHit=h_beat*inside; gSpark=h_air*inside; gSlow=alone?h_heat:.45; gSwell=alone?h_swell:0.;
   gPx=.7*unit;
   vec3 c=picture(h_view.xy+(fragCoord-.5*iResolution.xy)*unit,h_view.w>0.?hp_clock:iTime);
   c=1.-exp(-c*1.55);
@@ -187,7 +184,7 @@ vec3 picture(vec2 p,float T){
 
 
   // Settled snow: it lies in the hollows, and the edge moves back when the fire grows
-  float melt=1.22+.26*gSlow-.34*gTense+.12*gSwell+.10*sin(T*.13), sn=r+.75*(fbm(f*2.3+3.)-.5)+.14*(vnoise(f*15.)-.5);
+  float melt=1.22+.26*gSlow+.10*sin(T*.13), sn=r+.75*(fbm(f*2.3+3.)-.5)+.14*(vnoise(f*15.)-.5);
   float lie=smoothstep(melt,melt+.10,sn), thin=smoothstep(melt-.20,melt+.05,sn)*(1.-lie);
   float bank=fbm(f*vec2(1.6,2.6)+9.); vec3 snowC=mix(vec3(.10,.20,.40),vec3(.52,.70,.88),smoothstep(.22,.72,bank+.10*vnoise(f*9.)))*(1.05-.22*r*.5)+vec3(.80,.36,.09)*.55*glow/(1.+2.2*r*r);
   col=mix(col,snowC,lie*.93+thin*.28);
@@ -219,7 +216,7 @@ vec3 picture(vec2 p,float T){
   }
   col*=shade;
   // The fire stands at y = -.02: people behind it are covered by it, people in front cover it
-  vec2 fb=(p-vec2(0.,-.035))/vec2(.86,1.06*gFlame); float heat=0.;
+  vec2 fb=(p-vec2(0.,-.035))/vec2(.86,1.06); float heat=0.;
   if(abs(fb.x)<.30&&fb.y>-.02&&fb.y<.72) heat=hearthFire(fb,T*.85)*(1.+.10*gHit+.08*gSwell);
   vec3 fc=fireRamp(heat); vec3 lit3=mix(col,fc*1.35,smoothstep(.05,.40,heat))+fc*.2;
   vec3 back=mix(col,people,cover);

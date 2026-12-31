@@ -4,7 +4,7 @@
 // @tags: hearth, mosaic, palace, fire
 uniform vec4 h_view;   // hearth-mosaic: centre x, centre y, width, height of what this phone shows
 uniform vec2 h_scene;  // hearth-mosaic: half width of the whole picture, 1 when this phone is one tile
-uniform float h_heat, h_tension, h_swell, h_beat, h_air; // hearth-ears
+uniform float h_heat, h_swell, h_beat, h_air; // hearth-ears
 uniform float hp_clock; // hearth-palace
 
 // ---- shared by every palace-N.frag: tile, music, fire, dancer, arch, girih ----
@@ -12,8 +12,6 @@ uniform float hp_clock; // hearth-palace
 // Always 0, but the compiler cannot know: it keeps loops as loops, and the page starts several times faster.
 #define ZERO min(0,int(iTime))
 float gHit, gSpark, gSlow, gSwell, gPx;
-float gTense; // 0..1 while a build holds the bass back
-float gFlame; // height of a fire: drawn down by the build, thrown up by the drop
 
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -106,8 +104,7 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
   // On a wall the mic only drives detail inside a phone: it fades to nothing at the edge, so tiles always join.
   vec2 e=min(fragCoord,iResolution.xy-fragCoord)/iResolution.x;
   float inside=alone?1.:smoothstep(0.,.22,min(e.x,e.y));
-  gHit=h_beat*inside; gSpark=h_air*inside; gSwell=alone?h_swell:0.; gTense=alone?h_tension:0.;
-  gSlow=alone?h_heat*(1.-.55*gTense):.45; gFlame=1.-.42*gTense+.22*gSwell;
+  gHit=h_beat*inside; gSpark=h_air*inside; gSlow=alone?h_heat:.45; gSwell=alone?h_swell:0.;
   gPx=.7*unit;
   vec3 c=picture(h_view.xy+(fragCoord-.5*iResolution.xy)*unit,h_view.w>0.?hp_clock:iTime);
   c=1.-exp(-c*1.55);
@@ -225,7 +222,7 @@ vec3 picture(vec2 p,float T){
     col*=1.-.25*smoothstep(.3,-.3,cos(an*22.))*smoothstep(0.,.10,a.y);
     col+=vec3(.75,.26,.05)*glow*exp(-dot(h+vec2(0.,.22),h+vec2(0.,.22))*16.);
     vec2 f=h-vec2(0.,-.335);
-    float heat=hearthFire(f/vec2(1.,gFlame),T);
+    float heat=hearthFire(f,T);
     vec3 fc=fireRamp(heat*(1.+.12*gHit));
     col=mix(col,fc*1.15,smoothstep(.05,.45,heat))+fc*.2;
     // Two figures in front of the fire, dark against it
