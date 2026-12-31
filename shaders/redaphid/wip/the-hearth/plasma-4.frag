@@ -138,15 +138,17 @@ void main() {
     // Tongues of plasma: the folds stretched upward and pulled thinner as they rise.
     float rise = uv.y - ground;
     float lift = max(rise, 0.0);
-    vec2 t = vec2(uv.x * 3.4 + 0.35 * sheet, uv.y * 1.0);
+    vec2 t = vec2(uv.x * (5.0 + 1.5 * lift) + 0.35 * sheet, uv.y * 1.2);
+    t.x += 0.10 * sin(uv.y * 16.0 - p_turn.z * 2.0 + uv.x * 9.0) * smoothstep(0.0, 0.25, lift);
     float roll = folds(vec3(t.x, t.y - p_turn.z / max(p_fold.w, 0.5), 3.0));
     float curl = folds(vec3(t.x * 2.6 + 0.9 * roll, t.y * 2.2 - 2.0 * p_turn.z / max(p_fold.w, 0.5), 5.0));
     float tall = 0.20 + 0.20 * p_shape.x * (0.5 + 0.5 * sheet);
     float lick = folds(vec3(t.x * 5.0 + 1.2 * curl, t.y * 3.6 - 3.0 * p_turn.z / max(p_fold.w, 0.5), 8.0));
-    float tongue = 0.72 + 0.44 * roll + 0.36 * curl + 0.20 * lick - lift / tall;
+    float tongue = 0.70 + 0.40 * roll + 0.40 * curl + 0.30 * lick - lift / tall;
     float hot = smoothstep(0.0, 0.10, tongue);
     float band = 0.10 * sin(p_ring.z + roll * 3.0);
-    float flame = 0.10 + tongue * 0.62 + 0.10 * curl + 0.10 * lick + band - p_light.x * 0.10 + p_light.z * 0.12;
+    float inner = smoothstep(0.55, 0.0, abs(curl + 0.4 * lick));
+    float flame = 0.08 + tongue * 0.52 + 0.26 * inner * smoothstep(0.0, 0.5, tongue) + 0.10 * lick + band - p_light.x * 0.10 + p_light.z * 0.12;
     col = mix(col, fire(clamp(flame, 0.0, 1.05)) * FIRE_GLOW, hot);
     float leak = exp(-lift * 6.0) * (1.0 - hot);
     col *= 1.0 - 0.9 * leak;

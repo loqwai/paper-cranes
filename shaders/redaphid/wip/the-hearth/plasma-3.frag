@@ -97,7 +97,7 @@ void main() {
     float r = length(uv);
 
     float pull = p_shape.z * smoothstep(0.0, 0.15, r) * smoothstep(0.9, 0.4, r);
-    vec2 q = rot(pull * 0.5) * uv * (1.0 - pull * 0.3);
+    vec2 q = rot(pull * 0.5) * uv * (1.0 - pull * 0.3) * 1.55;
 
     // Folds bent by folds bent by folds: marble that never stops being poured.
     vec3 a = vec3(q * 0.95, 0.4 + 0.25 * sin(p_pour * 0.5));
@@ -107,7 +107,7 @@ void main() {
     float pour = folds(vec3(q * 1.15 + 0.26 * p_shape.x * two + 0.1 * one, 5.0));
     float grain = folds(vec3(q * 5.5 + 1.1 * two + 0.8 * one, 7.0));
 
-    float warm = 0.85 * pour + 0.10 * grain + 0.32 * one.x + (p_shape.w - 0.29) * 5.0 - 0.12 - 0.45 * r * r;
+    float warm = 0.85 * pour + 0.10 * grain + 0.32 * one.x + (p_shape.w - 0.29) * 5.0 - 0.42 - 0.25 * r * r;
     float slope = max(length(vec2(dFdx(warm), dFdy(warm))) / gPx, 0.4);
     float seam = abs(warm) / slope;
     float band = 0.12 * sin(p_ring.z + pour * 4.0 + r * 5.0);
@@ -120,7 +120,7 @@ void main() {
     shade = shade < 1.0 - step1 ? shade / (1.0 - step1) : (1.0 - shade) / step1;
 
     float hot = smoothstep(-0.01, 0.03, warm), cool = 1.0 - hot;
-    float flame = 0.05 + 0.44 * smoothstep(0.0, 1.0, warm) + 0.36 * shade * smoothstep(0.0, 0.4, warm) + 0.16 * grain * hot + band;
+    float flame = 0.05 + 0.36 * smoothstep(0.0, 1.2, warm) + 0.42 * shade * smoothstep(0.0, 0.4, warm) + 0.16 * grain * hot + band;
     flame += 0.30 * leaf - p_light.x * 0.10 + p_light.z * 0.16;
     vec3 col = fire(clamp(flame, 0.0, 1.12)) * FIRE_GLOW * hot;
 

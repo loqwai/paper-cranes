@@ -46,6 +46,18 @@ Numbers and meanings are those of `plasma-event-horizon/4`. An untouched knob re
 | 15 | BEAT PUNCH | 0.417 | beat on the thin rim and ring only |
 | 16 | VOID INNER | 0.102 | where the cold light fades to night |
 
+## Presets on plasma-2
+
+| Preset | Add to the link |
+|---|---|
+| deep winter | `&knob_5=0.25&knob_16=0.8` |
+| wild fire | `&knob_5=1&knob_4=0.3&knob_3=0.8&knob_7=1` |
+| calm eclipse | `&knob_3=0.1&knob_7=0.35&knob_8=0.4&knob_12=0.9&knob_5=0.5` |
+
 ## Sound
 
 Large areas follow loudness over about a second (`h_heat`) and one long rise on a drop (`h_swell`). The beat reaches only the thin rim, the ring, snow and sparks. In a mosaic, sound and moved knobs change light only.
+
+## Trap
+
+Thin layers over the whole frame flash as they sweep past. The first `plasma-3` ran on the same clock as the orb and flashed 39% of the screen. It has its own slow clock, `p_pour`.

@@ -5,6 +5,9 @@
 // @tags: hearth, plasma, fire, ice, mosaic
 // A coal with a cooling crust: gold runs in the cracks, and frost grows in from the edges.
 // https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma
+// deep winter: https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&knob_5=0.25&knob_16=0.8
+// wild fire: https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&knob_5=1&knob_4=0.3&knob_3=0.8&knob_7=1
+// calm eclipse: https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&knob_3=0.1&knob_7=0.35&knob_8=0.4&knob_12=0.9&knob_5=0.5
 // Original: Ether by nimitz 2014 (https://www.shadertoy.com/view/MsjSW3), CC BY-NC-SA 3.0
 //
 // controllers/hearth-plasma.js reads the knobs, eases them and turns them into the p_ uniforms.
