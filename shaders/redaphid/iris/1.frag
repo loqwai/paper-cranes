@@ -14,7 +14,8 @@
 
 // CALM: the ring bands repeat 50 times per unit of distance, so a small fast change in size sweeps
 // whole bands past the eye and flashes. Anything that moves the geometry keeps a tenth of its
-// swing around its usual level. Colour, glow and the slow phases keep their full reaction.
+// swing around its usual level. So do two fast palette jumps (melody and flux), which pushed large
+// areas in and out of red. Glow, the other colour terms and the slow phases keep their full reaction.
 #define CALM(v, usual) mix(usual, v, 0.10)
 
 const float baseSize = 0.75;
@@ -442,7 +443,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             + 0.18 * knob_28 * tipW * (0.4 + 0.6 * treble_env) * (1.0 - 0.45 * centroid_env)
             + 0.12 * limbal // limbal shifts hue toward blue
             - 0.06 * crypts
-            + 0.08 * (melodyFlow - 0.5) // MELODY (smooth) shifts palette zone — not the kick
+            + 0.08 * CALM(melodyFlow - 0.5, 0.0) // MELODY (smooth) shifts palette zone — not the kick
             // PLASMA MIX-IN (iter31): on sub-bass passages, pull t toward the orange→blue
             // gradient zone of the plasma series. CORE_HUE 0.6 rad / CORONA 4.2 rad map into
             // t-space at roughly t=0.10 (orange) ↔ t=0.67 (blue-violet). monsterBass biases
