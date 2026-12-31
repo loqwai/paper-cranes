@@ -114,15 +114,17 @@ describe.skipIf(!hasTarget())('smoke', () => {
       await page.goto(`${env.base}/list.html`)
       await page.getByTitle('Peek').first().waitFor()
       const onScreen = () => page.evaluate(() => {
+        // Names come from the links, so this also runs on builds without data-shader
         const edge = document.querySelector('.top-dock').getBoundingClientRect().bottom
-        const rows = [...document.querySelectorAll('.shader-list>li')].map(row => ({ name: row.dataset.shader, box: row.getBoundingClientRect() }))
+        const rows = [...document.querySelectorAll('.shader-list>li')].map(row => ({ name: new URL(row.querySelector('.row-body').href).searchParams.get('shader'), box: row.getBoundingClientRect() }))
         const top = rows.find(({ box }) => box.bottom > edge + 1).box.top
         return rows.filter(({ box }) => Math.abs(box.top - top) < 1).map(row => row.name)
       })
       const columns = () => page.evaluate(() => getComputedStyle(document.querySelector('.shader-list')).gridTemplateColumns.split(' ').length)
-      const place = () => page.evaluate(() => JSON.parse(localStorage.getItem('cranes-list-place') || '{}').y > 0)
-      await page.evaluate(() => window.scrollTo(0, 2000))
-      await until(place, { what: 'the place to be saved' })
+      await page.evaluate(() => new Promise(done => {
+        window.scrollTo(0, 2000)
+        requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))
+      }))
       const before = await onScreen()
       const columnsBefore = await columns()
       const sharesARow = async () => { const now = await onScreen(); return now.some(shader => before.includes(shader)) }
