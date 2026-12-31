@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>
+  // First, before anything else on the page can read the address: the key leaves it. It is kept for this
+  // tab only, so a reload works and no other page on this site can read it.
+  {
+    const key = new URLSearchParams(location.hash.slice(1)).get('key')
+    if (key) sessionStorage.setItem('decadence-dj-key', key)
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+  }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07070d">
+<meta name="referrer" content="no-referrer">
+<title>Decadence DJ</title>
+<style>
+  :root { color-scheme: dark; --bg: #07070d; --fg: #eceef6; --dim: #8b90a3; --line: #2b2f42; --gold: #e0a030; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overscroll-behavior: none; }
+  body {
+    margin: 0 auto; max-width: 560px; height: 100dvh; padding: 10px; gap: 10px;
+    display: flex; flex-direction: column; background: var(--bg); color: var(--fg);
+    font-family: system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  }
+  button { font: inherit; color: var(--fg); background: #14172a; border: 2px solid var(--line); border-radius: 14px; touch-action: manipulation; }
+  #top { display: flex; gap: 10px; min-height: 64px; }
+  #link { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 6px 14px; border-radius: 14px; background: #3d3000; }
+  #link b { font-size: 20px; }
+  #link span { font-size: 15px; }
+  body[data-link="on"] #link { background: #10304f; }
+  body[data-link="on"][data-leading="1"] #link { background: #0f5c2f; }
+  body[data-link="lost"] #link, body[data-link="badkey"] #link { background: #8c1d18; }
+  #let-go { width: 34%; font-size: 17px; }
+  #let-go:disabled { opacity: 0.35; }
+  label { display: grid; grid-template-columns: 74px 1fr; align-items: center; font-size: 17px; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 54px; margin: 0; border-radius: 14px; border: 2px solid var(--line); background: linear-gradient(90deg, #10131f, #3a4166); touch-action: none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 50px; border-radius: 12px; background: var(--fg); }
+  #hue { background: linear-gradient(90deg, #0f7f86, #2f5bd0, #6a3fd0); }
+  #acts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; flex: 3; }
+  #acts button { font-size: 20px; min-height: 48px; }
+  #acts button[data-act="0"] { grid-column: span 2; }
+  #acts button.held { border-color: var(--gold); background: #4a3508; }
+  #drop { flex: 2; min-height: 110px; font-size: 40px; font-weight: 800; letter-spacing: 0.06em; background: #7a1f12; border-color: #d8583f; }
+  #drop.cooling { background: #2a1512; border-color: #55302a; color: var(--dim); }
+</style>
+</head>
+<body data-link="joining">
+<div id="top">
+  <div id="link" role="status"><b id="state">Connecting</b><span id="detail"></span></div>
+  <button id="let-go" disabled>Let go</button>
+</div>
+<label>Energy <input type="range" id="energy" min="0" max="1" step="0.01" value="0.5"></label>
+<label>Colour <input type="range" id="hue" min="0" max="1" step="0.01" value="0.5"></label>
+<label>Speed <input type="range" id="speed" min="0" max="1" step="0.01" value="0.5"></label>
+<div id="acts"></div>
+<button id="drop">DROP</button>
+<script type="module" src="/src/dj/dj.js"></script>
+</body>
+</html>

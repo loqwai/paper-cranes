@@ -1,0 +1,130 @@
+// The DJ page's connection: one sending socket per relay room, and one listening socket that hears what
+// the phones hear, so "connected" means a message really came back (docs/decadence-dj.md).
+import { ROOMS, roomName } from './rooms.js'
+import { VIEWS, readFrame } from '../../controllers/decadence-live.js'
+
+const RELAY = 'wss://relay.beadfamous.com'
+const SEND_GAP = 100        // ms between messages while a slider moves
+const BEAT = 2000           // ms between repeats while leading, so a phone that joins late catches up
+const ECHO_LATE = 6000      // ms without hearing ourselves before the page says so
+const STUCK = 4000          // ms a message may wait in the phone before the socket counts as dead
+
+// Keeps one socket open. onopen(ws) runs on every new connection.
+const keepOpen = (url, { onopen, onmessage, onchange }) => {
+  let ws = null, timer = 0, fails = 0
+  const open = () => {
+    clearTimeout(timer)
+    const mine = ws = new WebSocket(url)
+    mine.onopen = () => { fails = 0; onopen?.(mine); onchange() }
+    mine.onmessage = ({ data }) => { if (ws === mine) onmessage(data) }
+    mine.onclose = () => {
+      if (ws !== mine) return
+      ws = null
+      timer = setTimeout(open, Math.min(8000, 400 * 2 ** Math.min(fails++, 5)))
+      onchange()
+    }
+  }
+  const again = () => { const old = ws; ws = null; old?.close(); fails = 0; open() }
+  open()
+  return { again, get socket() { return ws } }
+}
+
+/**
+ * key    from the page's link
+ * read   () => what to send: { on, act, drop, dropAt, energy, hue, speed }
+ * tell   ({ link, phones, delay }) => void, whenever one of them changes
+ *        link: 'joining' | 'on' | 'lost' | 'badkey'
+ */
+export const openBooth = ({ key, read, tell, views = VIEWS }) => {
+  const session = Date.now()
+  const rooms = Array.from({ length: ROOMS }, () => ({ ready: false, viewers: 0, stuckSince: 0 }))
+  let echoAt = 0, sentAt = 0, delay = null, pending = 0, startedAt = performance.now()
+
+  const report = () => {
+    const now = performance.now()
+    const heard = echoAt > 0 && now - echoAt < ECHO_LATE
+    const ready = rooms.filter((r) => r.ready).length
+    const link = heard && ready ? 'on' : now - startedAt < ECHO_LATE ? 'joining' : ready === ROOMS && !echoAt ? 'badkey' : 'lost'
+    // the page's own listener is one of the viewers
+    const phones = Math.max(0, rooms.reduce((n, r) => n + r.viewers, 0) - (echo.socket?.readyState === WebSocket.OPEN ? 1 : 0))
+    tell({ link, phones, delay })
+  }
+
+  const frame = () => {
+    const { on, act, drop, dropAt, energy, hue, speed } = read()
+    return JSON.stringify({ type: 'mirror-frame', data: { dj: 1, s: session, on: on ? 1 : 0, act, drop, ago: drop ? Math.max(0, Date.now() - dropAt) : 0, energy, hue, speed, sent: Date.now() } })
+  }
+  const sendTo = (i, text) => {
+    const { socket } = rooms[i].link
+    if (rooms[i].ready && socket?.readyState === WebSocket.OPEN) socket.send(text)
+  }
+  const sendAll = () => {
+    clearTimeout(pending)
+    pending = 0
+    sentAt = performance.now()
+    const text = frame()
+    for (let i = 0; i < ROOMS; i++) sendTo(i, text)
+  }
+
+  rooms.forEach((room, i) => {
+    room.link = keepOpen(`${RELAY}/ws/${roomName(key, i)}`, {
+      // The relay passes a feed on only from a registered display. A fresh id each time: the relay may
+      // still list this room's last socket, and would refuse a second one with the same id.
+      onopen: (ws) => ws.send(JSON.stringify({ type: 'display-hello', data: { key: crypto.randomUUID(), path: '/decadence-dj', shader: 'decadence-dj' } })),
+      onmessage: (text) => {
+        const message = JSON.parse(text)
+        if (message.type === 'display-welcome') { room.ready = true; sendTo(i, frame()); report() }
+        if (message.type === 'status') {
+          const more = (message.data?.viewers ?? 0) > room.viewers
+          room.viewers = message.data?.viewers ?? 0
+          if (more && read().on) sendTo(i, frame())
+          report()
+        }
+      },
+      onchange: () => {
+        if (room.link?.socket) return report()
+        room.ready = false
+        room.viewers = 0
+        report()
+      },
+    })
+  })
+
+  const echo = keepOpen(`${RELAY}/view/${views[0]}`, {
+    onmessage: (text) => {
+      if (!readFrame(text)) return
+      const { s, sent } = JSON.parse(text).data
+      if (s !== session) return
+      echoAt = performance.now()
+      delay = Date.now() - sent
+      report()
+    },
+    onchange: () => report(),
+  })
+
+  setInterval(() => {
+    const now = performance.now()
+    if (now - sentAt >= BEAT) { if (read().on) sendAll(); else { sentAt = now; sendTo(0, frame()) } }
+    for (const room of rooms) {
+      const { socket } = room.link
+      const waiting = socket?.readyState === WebSocket.OPEN && socket.bufferedAmount > 0
+      room.stuckSince = waiting ? room.stuckSince || now : 0
+      if (room.stuckSince && now - room.stuckSince > STUCK) { room.stuckSince = 0; room.ready = false; room.link.again() }
+    }
+    report()
+  }, 500)
+
+  const again = () => { startedAt = performance.now(); for (const room of rooms) { room.ready = false; room.link.again() }; echo.again() }
+  window.addEventListener('online', again)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && (!echoAt || performance.now() - echoAt > ECHO_LATE)) again()
+  })
+
+  return {
+    /** Something changed: send now, or as soon as the last message is 100 ms old. `now` skips the wait. */
+    changed: ({ now = false } = {}) => {
+      if (now) return sendAll()
+      if (!pending) pending = setTimeout(sendAll, Math.max(0, SEND_GAP - (performance.now() - sentAt)))
+    },
+  }
+}
