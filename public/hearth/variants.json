@@ -39,7 +39,8 @@
     "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "synced": true,
     "pin": true,
-    "check": "palace"
+    "check": "palace",
+    "manyChecked": "at 240 bpm"
   },
   {
     "id": "palace-2",
