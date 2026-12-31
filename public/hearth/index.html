@@ -13,6 +13,7 @@
   header, main { max-width: 1240px; margin: 0 auto }
   h1 { font-size: clamp(30px, 11vw, 52px); line-height: 1.05; color: #ffb454 }
   header p { color: #c9b594; margin: 6px 0 14px }
+  header .small { font-size: 15px }
   .filters { display: flex; gap: 8px; margin-bottom: 16px }
   .filters button { flex: 1; min-width: 0; max-width: 220px; min-height: 52px; border-radius: 14px; border: 2px solid #5a4530; background: #1a120c; color: #f5e8d3; font: 600 17px/1.15 system-ui, sans-serif; padding: 4px }
   .filters button[aria-pressed=true] { background: #ffb454; border-color: #ffb454; color: #1a0f05 }
@@ -38,6 +39,7 @@
     <button data-show="all" aria-pressed="true">All</button>
     <button data-show="checked" aria-pressed="false">Flash checked</button>
   </div>
+  <p class="small">Flash checked: tested on a computer with made-up music. Not yet tested with real music, on a phone, or for red flashes.</p>
 </header>
 <main id="grid"><p id="note">Loading…</p></main>
 <script type="module">
