@@ -1,17 +1,32 @@
 {
   "palace": {
     "base": "https://hearth-show.paper-cranes-visuals.pages.dev",
-    "commit": "0713c19e",
+    "commit": "2503977c",
     "files": {
       "shaders/redaphid/wip/the-hearth/palace-1.frag": "bd50bff4415a5de83a87ad99d2ab8e2472b52082f8ec92c134dca7f6b5b19709",
       "shaders/redaphid/wip/the-hearth/palace-2.frag": "17cb5a2f1ff176137b7b73e41d987672936079628d5a94561968079cbd7b1193",
       "shaders/redaphid/wip/the-hearth/palace-3.frag": "4dd5f753e7c38db6e641b268639af6b175d52e9c69dd9fa5a2ecaa96460eac90",
       "shaders/redaphid/wip/the-hearth/palace-4.frag": "853b7ce05a1902143165c88874341cc5ae1f5a0b88aebd0dd01147a9b1a155f5",
-      "shaders/redaphid/wip/the-hearth/palace-5.frag": "617b4e64b299bc0f60c68756445fe169465a88d70c099d0750b9840b392a7806",
+      "shaders/redaphid/wip/the-hearth/palace-5.frag": "aded346a6ee00c5961d96940a0d9495af06cdfa5d3e89ed48117e41a0a31db47",
       "shaders/redaphid/wip/the-hearth/palace-6.frag": "bcf52434327bae7137d0f805e6e79b0b7da463ded0eb40794c305de378da31df",
       "controllers/hearth-mosaic.js": "73c8184d1f83c54517a121d8f8338969fe8054409c943f57401e924473a177e2",
       "controllers/hearth-ears.js": "b6dc3b14fd2504b285c2f28434128cb8238cf7e3e89867af7fb589ec0802cc62",
       "controllers/hearth-palace.js": "de62cf2c237ec8eae0b37127047bb88368f5a62db4d2179baa31c3af2f11669e",
+      "controllers/wavelet-ease.js": "a959fd932e1da33b13f292118e6893e57428af396fb89b682b305cf6be0a23c4",
+      "assets/index.js": "dfbcac4a1364e353524ef1ae760871d41bb46083198b8be6953adc5af432c070",
+      "assets/Visualizer.js": "32a46911ec23bf4d9a221d6202711abd6c43086c74c2c31fe5527c13a9182061",
+      "assets/AudioProcessor.js": "697c587469865cfabccd49d11fa62c384e5cfb5f7a3439d7586e25ab9050651b",
+      "assets/shaderLoader.js": "6d67c60685b39f3c00d5f105e4e313503c207e5b98ec019221796dfef3470f82"
+    }
+  },
+  "courtyard": {
+    "base": "https://hearth-show-courtyard.paper-cranes-visuals.pages.dev",
+    "commit": "d9f51a52",
+    "files": {
+      "shaders/redaphid/wip/the-hearth/1.frag": "bb0a3fcdaae216070a5129ff311e15e194f611bced602d561d0829940e1064f7",
+      "controllers/hearth-mosaic.js": "73c8184d1f83c54517a121d8f8338969fe8054409c943f57401e924473a177e2",
+      "controllers/hearth-dance.js": "2b56e08ae501bc9c1c83339ecee21c30b8d2a13f3be9d7f1e3d19c8a3ba90c88",
+      "controllers/hearth-ears.js": "b6dc3b14fd2504b285c2f28434128cb8238cf7e3e89867af7fb589ec0802cc62",
       "controllers/wavelet-ease.js": "a959fd932e1da33b13f292118e6893e57428af396fb89b682b305cf6be0a23c4",
       "assets/index.js": "dfbcac4a1364e353524ef1ae760871d41bb46083198b8be6953adc5af432c070",
       "assets/Visualizer.js": "32a46911ec23bf4d9a221d6202711abd6c43086c74c2c31fe5527c13a9182061",
