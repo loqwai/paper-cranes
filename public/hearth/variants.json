@@ -240,12 +240,8 @@
     "w": 1000,
     "h": 846,
     "check": "plasma",
-    "checkedFor": "projector, one screen, many phones",
-    "edges": true,
-    "many": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
-    "manyChecked": "at 140, 174 and 240 bpm",
-    "synced": true,
-    "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place."
+    "checkedFor": "one screen or one phone only for now, being calmed for several phones",
+    "edges": true
   },
   {
     "id": "plasma-7",
