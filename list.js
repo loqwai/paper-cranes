@@ -725,10 +725,18 @@ const List = () => {
 
   // Back closes Peek instead of leaving the list
   useEffect(() => {
-    const closePeek = () => setPerform(null)
-    window.addEventListener('popstate', closePeek)
-    return () => window.removeEventListener('popstate', closePeek)
+    // Reloaded while in Peek: Peek is gone, so drop the history entry it left
+    if (window.history.state?.peek) window.history.back()
+    const onPopState = () => setPerform(null)
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
   }, [])
+
+  /** Close goes back through history like the Back gesture, so Peek leaves no entry behind. */
+  const closePeek = () => {
+    setPerform(null)
+    if (window.history.state?.peek) window.history.back()
+  }
 
   // Keep the URL shareable/reloadable
   useEffect(() => {
@@ -883,6 +891,8 @@ const List = () => {
 
     navigator.clipboard?.writeText(target).catch(() => {})
     if (fullscreenOnTap) document.documentElement.requestFullscreen?.().catch(() => {})
+    // From Peek, take over its history entry so Back returns straight to the list
+    if (window.history.state?.peek) return window.location.replace(target)
     window.location.href = target
   }
 
@@ -966,7 +976,6 @@ const List = () => {
   const startPerform = (queue, index = 0) => {
     if (queue.length === 0) return
     resetPageZoom()
-    // Closing with the button leaves this entry in place, so reuse it next time.
     if (!window.history.state?.peek) window.history.pushState({ peek: true }, '')
     setSheet(null)
     setPerform({ queue, index })
@@ -1256,9 +1265,10 @@ const List = () => {
               setPerform({ ...perform, index: next })
               persistRecent(perform.queue[next].name)
             }}
-            onClose=${() => setPerform(null)}
+            onClose=${closePeek}
             onOpenForReal=${(shader) => {
-              setPerform(null)
+              if (isRemoteControlMode) closePeek()
+              else setPerform(null)
               openShader(shader, shader.presetUrls[0])
             }}
             onRoll=${rollAgain}
