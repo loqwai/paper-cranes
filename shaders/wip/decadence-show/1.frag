@@ -271,6 +271,7 @@ vec3 shatter(vec2 p) {
         float k = float(i), n = 46. + 34. * k;
         vec2 uv = vec2(a * n + k * 5., .45 * (lr * (2.2 + k) - ds_blow * (3.4 + 1.6 * k)));
         uv.x += .8 * sin(uv.y * .35 + k);
+        uv.y += h12(vec2(mod(floor(uv.x), n), k * 17. + 3.)); // each streak starts at its own radius, so the ends draw no ring
         vec2 id = floor(uv);
         id.x = mod(id.x, n);
         vec3 h = h32(id + k * 31.);
