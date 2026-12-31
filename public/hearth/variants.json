@@ -22,6 +22,16 @@
     "pin": true
   },
   {
+    "id": "plasma-2",
+    "name": "Coal in Winter",
+    "line": "A burning coal with a cracking crust, against blue ice.",
+    "status": "rough",
+    "link": "https://hearth-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&grid=0",
+    "many": "https://hearth-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
+    "w": 1000,
+    "h": 746
+  },
+  {
     "status": "rough",
     "id": "silk-4",
     "name": "Garden From Above",
