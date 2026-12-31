@@ -89,6 +89,93 @@ describe.skipIf(!hasTarget())('smoke', () => {
     await close()
   })
 
+  it('a page-zoomed phone (235px wide) still gets the normal phone layout', async () => {
+    const { page, close } = await env.newPage({ viewport: { width: 235, height: 490 }, touch: true, name: 'list-page-zoomed' })
+    await page.goto(`${env.base}/list.html`)
+    await page.getByTitle('Peek').first().waitFor()
+    const { titleWidth, inView } = await page.evaluate(() => {
+      const bar = document.querySelector('.bottom-bar').getBoundingClientRect().top
+      return {
+        titleWidth: document.querySelector('.row-name').clientWidth,
+        inView: [...document.querySelectorAll('.shader-list>li')].filter(row => row.getBoundingClientRect().bottom <= bar).length,
+      }
+    })
+    await close()
+    expect(titleWidth).toBeGreaterThan(150)
+    expect(inView).toBeGreaterThanOrEqual(10)
+  })
+
+  it('unfolding a foldable shows more shaders at the same text size', async () => {
+    const { page, close } = await env.newPage({ viewport: PHONE, name: 'list-unfolded' })
+    await page.goto(`${env.base}/list.html`)
+    await page.getByTitle('Peek').first().waitFor()
+    const measure = () => page.evaluate(() => ({
+      title: getComputedStyle(document.querySelector('.row-name')).fontSize,
+      inView: [...document.querySelectorAll('.shader-list>li')].filter(row => row.getBoundingClientRect().bottom < innerHeight).length,
+    }))
+    const folded = await measure()
+    await page.setViewportSize({ width: 768, height: 860 })
+    const unfolded = await measure()
+    await close()
+    expect(unfolded.title).toBe(folded.title)
+    expect(unfolded.inView).toBeGreaterThan(folded.inView * 1.5)
+  })
+
+  for (const { name, from, to } of [
+    { name: 'unfolding', from: PHONE, to: { width: 673, height: 841 } },
+    { name: 'folding', from: { width: 673, height: 841 }, to: PHONE },
+  ]) {
+    it(`${name} keeps the same shaders on screen, with and without Peek open`, async () => {
+      const { page, close } = await env.newPage({ viewport: from, name: `list-${name}` })
+      await page.goto(`${env.base}/list.html`)
+      await page.getByTitle('Peek').first().waitFor()
+      const onScreen = () => page.evaluate(() => {
+        // Names come from the links, so this also runs on builds without data-shader
+        const edge = document.querySelector('.top-dock').getBoundingClientRect().bottom
+        const rows = [...document.querySelectorAll('.shader-list>li')].map(row => ({ name: new URL(row.querySelector('.row-body').href).searchParams.get('shader'), box: row.getBoundingClientRect() }))
+        const top = rows.find(({ box }) => box.bottom > edge + 1).box.top
+        return rows.filter(({ box }) => Math.abs(box.top - top) < 1).map(row => row.name)
+      })
+      const columns = () => page.evaluate(() => getComputedStyle(document.querySelector('.shader-list')).gridTemplateColumns.split(' ').length)
+      await page.evaluate(() => new Promise(done => {
+        window.scrollTo(0, 2000)
+        requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))
+      }))
+      const before = await onScreen()
+      const columnsBefore = await columns()
+      const sharesARow = async () => { const now = await onScreen(); return now.some(shader => before.includes(shader)) }
+
+      await page.setViewportSize(to)
+      expect(await columns()).not.toBe(columnsBefore)
+      await until(sharesARow, { what: 'the same shaders at the top', timeout: 3_000 })
+      await page.setViewportSize(from)
+      await until(async () => (await onScreen()).join() === before.join(), { what: 'the original place after refolding', timeout: 3_000 })
+
+      await page.getByTitle('Peek').first().evaluate(button => button.click())
+      await page.locator('.perform').waitFor()
+      await page.setViewportSize(to)
+      await page.locator('.perform-bar button', { hasText: 'Close' }).click()
+      await until(() => page.evaluate(() => !history.state?.peek && !document.querySelector('.perform')), { what: 'Peek to close' })
+      await until(sharesARow, { what: 'the same shaders at the top after Peek', timeout: 3_000 })
+      await close()
+    })
+  }
+
+  it('closing Peek leaves nothing for Back to undo', async () => {
+    const { page, close } = await env.newPage({ viewport: PHONE, name: 'list-peek-close' })
+    await page.goto(`${env.base}/plasma-not-the-list`)
+    await page.goto(`${env.base}/list.html`)
+    await page.getByTitle('Peek').first().click()
+    await page.locator('.perform-bar button', { hasText: 'Close' }).click()
+    await until(() => page.evaluate(() => !history.state?.peek), { what: 'the Peek entry to go' })
+    await page.locator('.find-input').fill('iris')
+    await until(() => page.url().includes('filter=iris'), { what: 'the search in the URL' })
+    await page.goBack()
+    const left = !page.url().includes('/list')
+    await close()
+    expect(left).toBe(true)
+  })
+
   it('a search started mid-list shows its best match', async () => {
     const { page, close } = await env.newPage({ viewport: PHONE, name: 'list-search' })
     await page.goto(`${env.base}/list.html`)
@@ -104,7 +191,7 @@ describe.skipIf(!hasTarget())('smoke', () => {
 
   for (const value of ['null', '{}', '5']) {
     it(`the list page survives localStorage values of ${value}`, async () => {
-      const keys = ['params', 'prefs', 'recents', 'scroll', 'set', 'stars', 'usertags']
+      const keys = ['params', 'prefs', 'recents', 'place', 'set', 'stars', 'usertags']
       const init = `for (const k of ${JSON.stringify(keys)}) localStorage.setItem('cranes-list-' + k, ${JSON.stringify(value)})`
       const { page, pageErrors, close } = await env.newPage({ viewport: PHONE, init })
       await page.goto(`${env.base}/list.html`)

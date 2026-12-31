@@ -361,7 +361,7 @@ const ShaderRow = ({
   ].filter(Boolean)
 
   return html`
-    <li>
+    <li data-shader=${shader.name}>
       <div class="main-link">
         <button
           class=${`row-star ${isStarred ? 'on' : ''}`}
@@ -590,6 +590,30 @@ const resetPageZoom = () => {
   setTimeout(() => (viewport.content = original), 100)
 }
 
+/** Bottom edge of the sticky search dock: the first line where a row can be seen. */
+const listEdge = () => document.querySelector('.top-dock').getBoundingClientRect().bottom
+
+const pageWidth = () => document.documentElement.clientWidth
+
+/**
+ * Where he is in the list: the shader at the top of the screen, not a pixel
+ * position. Folding or unfolding a phone changes the column count, and the same
+ * pixel position is then a different shader.
+ */
+const readPlace = (list) => {
+  const y = window.scrollY
+  const edge = listEdge()
+  const row = [...list.children].find((child) => child.getBoundingClientRect().bottom > edge + 1)
+  return { y, width: pageWidth(), name: row?.dataset.shader, offset: row ? row.getBoundingClientRect().top - edge : 0 }
+}
+
+const goToPlace = (list, { y, width, name, offset }) => {
+  if (!(y > 0)) return
+  if (width === pageWidth()) return window.scrollTo(0, y)
+  const row = [...list.children].find((child) => child.dataset.shader === name)
+  if (row) window.scrollBy(0, row.getBoundingClientRect().top - listEdge() - offset)
+}
+
 const addTo = (set, value) => new Set([...set, value])
 const removeFrom = (set, value) => new Set([...set].filter((entry) => entry !== value))
 
@@ -650,6 +674,8 @@ const List = () => {
   const [connectedClients, setConnectedClients] = useState(0)
   const controllerRef = useRef(null)
   const searchRef = useRef(null)
+  const listRef = useRef(null)
+  const placeRef = useRef(null)
   const toastTimer = useRef(null)
 
   const flash = (message) => {
@@ -704,11 +730,13 @@ const List = () => {
     })
   }, [])
 
-  // Restore scroll position — losing your place in a 345 row list mid-set is
-  // its own small disaster.
+  // Keep his place in the list, across reloads and across folding the phone.
+  // Losing it in a 345 row list mid-set is its own small disaster.
   useEffect(() => {
-    const saved = readStore('scroll', 0)
-    if (saved > 0) requestAnimationFrame(() => window.scrollTo(0, saved))
+    // The browser restores pixel positions, which are wrong after a fold
+    window.history.scrollRestoration = 'manual'
+    const saved = readStore('place', {})
+    requestAnimationFrame(() => goToPlace(listRef.current, saved))
 
     let queued = false
     const onScroll = () => {
@@ -716,19 +744,44 @@ const List = () => {
       queued = true
       requestAnimationFrame(() => {
         queued = false
-        writeStore('scroll', window.scrollY)
+        const place = placeRef.current
+        // Our own scroll after a fold: keep the original shader, or it drifts on every fold
+        if (place?.settledY === window.scrollY) return
+        // Mid-fold: the resize handler still needs the place from before it
+        if (place && place.width !== pageWidth()) return
+        placeRef.current = readPlace(listRef.current)
+        writeStore('place', placeRef.current)
       })
     }
+    const onResize = () => {
+      const place = placeRef.current
+      if (!place || place.width === pageWidth()) return
+      goToPlace(listRef.current, place)
+      placeRef.current = { ...place, y: window.scrollY, width: pageWidth(), settledY: window.scrollY }
+      writeStore('place', placeRef.current)
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onResize)
+    }
   }, [])
 
   // Back closes Peek instead of leaving the list
   useEffect(() => {
-    const closePeek = () => setPerform(null)
-    window.addEventListener('popstate', closePeek)
-    return () => window.removeEventListener('popstate', closePeek)
+    // Reloaded while in Peek: Peek is gone, so drop the history entry it left
+    if (window.history.state?.peek) window.history.back()
+    const onPopState = () => setPerform(null)
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
   }, [])
+
+  /** Close goes back through history like the Back gesture, so Peek leaves no entry behind. */
+  const closePeek = () => {
+    setPerform(null)
+    if (window.history.state?.peek) window.history.back()
+  }
 
   // Keep the URL shareable/reloadable
   useEffect(() => {
@@ -856,6 +909,11 @@ const List = () => {
     return [...list].sort(chosenOrder)
   }, [augmented, pool, filterText, includeTags, excludeTags, chosenOrder])
 
+  // A new filter or sort puts other shaders on screen without a scroll event
+  useEffect(() => {
+    if (placeRef.current) placeRef.current = readPlace(listRef.current)
+  }, [visible])
+
   // ---- actions -----------------------------------------------------------
   const persistRecent = (name) => {
     setRecents((previous) => {
@@ -883,6 +941,8 @@ const List = () => {
 
     navigator.clipboard?.writeText(target).catch(() => {})
     if (fullscreenOnTap) document.documentElement.requestFullscreen?.().catch(() => {})
+    // From Peek, take over its history entry so Back returns straight to the list
+    if (window.history.state?.peek) return window.location.replace(target)
     window.location.href = target
   }
 
@@ -966,7 +1026,6 @@ const List = () => {
   const startPerform = (queue, index = 0) => {
     if (queue.length === 0) return
     resetPageZoom()
-    // Closing with the button leaves this entry in place, so reuse it next time.
     if (!window.history.state?.peek) window.history.pushState({ peek: true }, '')
     setSheet(null)
     setPerform({ queue, index })
@@ -1074,7 +1133,7 @@ const List = () => {
         </div>
       </div>
 
-      <ul class="shader-list">
+      <ul class="shader-list" ref=${listRef}>
         ${visible.map(
           (shader) => html`
             <${ShaderRow}
@@ -1256,9 +1315,10 @@ const List = () => {
               setPerform({ ...perform, index: next })
               persistRecent(perform.queue[next].name)
             }}
-            onClose=${() => setPerform(null)}
+            onClose=${closePeek}
             onOpenForReal=${(shader) => {
-              setPerform(null)
+              if (isRemoteControlMode) closePeek()
+              else setPerform(null)
               openShader(shader, shader.presetUrls[0])
             }}
             onRoll=${rollAgain}
@@ -1279,6 +1339,8 @@ const List = () => {
 
 render(html`<${List} />`, document.getElementsByTagName('main')[0])
 resetPageZoom()
+// Back can restore the page from memory, zoom included, without running this script again
+window.addEventListener('pageshow', (event) => event.persisted && resetPageZoom())
 
 // Reload the page when shader files change on disk
 if (import.meta.hot) {

@@ -5,15 +5,39 @@
   <title>Paper Cranes - Secret List</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
+  <script>
+    // Chrome's page zoom (or a large Android display size) can leave a phone only ~235 CSS px
+    // wide: titles get cut to "sil k..." and four rows fit. Lay out for a normal phone and
+    // scale to fit. Inline, so it applies before the first paint.
+    (function () {
+      var PHONE = 400, NARROWEST_PHONE = 360, TWO_COLUMNS = 660
+      var squarish = function (a, b) { return Math.min(a, b) / Math.max(a, b) > 0.7 }
+      var fit = function () {
+        var width = window.innerWidth
+        // Unfolded foldable. The screen check keeps an on-screen keyboard from looking like one.
+        var unfolded = squarish(width, window.innerHeight) && squarish(screen.width, screen.height)
+        var layout = unfolded ? Math.max(width, TWO_COLUMNS) : width < NARROWEST_PHONE ? PHONE : width
+        document.documentElement.style.zoom = layout === width ? '' : width / layout
+      }
+      fit()
+      window.addEventListener('resize', fit)
+    })()
+  </script>
   <style>
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
     /* ------------------------------------------------------------------
        Sizing is tuned for a dark, loud room and one thumb:
        nothing tappable is under 48px, nothing readable is under 17px.
        ------------------------------------------------------------------ */
     :root {
-      --title-size: clamp(19px, 4.6vmin, 30px);
-      --text-size: clamp(15px, 3.6vmin, 22px);
-      --small-size: clamp(12px, 2.9vmin, 15px);
+      /* Fixed, not scaled to the screen: a bigger screen shows more shaders, not bigger ones. */
+      --title-size: 19px;
+      --text-size: 15px;
+      --small-size: 12px;
       --padding: clamp(4px, 1vw, 8px);
       --tap: 52px;
       --bar-height: 66px;
@@ -176,6 +200,15 @@
     }
 
     /* ---------------- Shader rows ---------------- */
+    /* As many phone-width columns as fit: one folded, two on an unfolded or sideways phone.
+       320px gives two columns from about 660px wide; the narrowest unfolded Folds are about 673px. */
+    .shader-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+      column-gap: 6px;
+      align-items: start;
+    }
+
     .shader-list>li {
       display: flex;
       flex-direction: column;
@@ -411,7 +444,7 @@
       right: 0;
       bottom: calc(var(--bar-height) + var(--safe-bottom));
       z-index: 95;
-      max-height: 68vh;
+      max-height: 68%;
       display: flex;
       flex-direction: column;
       background: #0d0d12;
@@ -699,7 +732,7 @@
       left: 0;
       right: 0;
       bottom: calc(74px + var(--safe-bottom));
-      max-height: 55vh;
+      max-height: 55%;
       overflow-y: auto;
       padding: 12px;
       background: rgba(10, 10, 14, 0.97);
@@ -808,6 +841,10 @@
         max-width: 1200px;
         margin: 0 auto;
         padding: 8px 16px;
+      }
+
+      .shader-list {
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .shader-list>li {
