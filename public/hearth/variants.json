@@ -10,7 +10,10 @@
     "label": "best on the projector",
     "pin": true,
     "check": "palace",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
+    "manyChecked": "at 240 bpm",
+    "synced": true
   },
   {
     "id": "palace-3",
@@ -34,7 +37,10 @@
     "h": 410,
     "pin": true,
     "check": "palace",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
+    "manyChecked": "at 240 bpm",
+    "synced": true
   },
   {
     "id": "palace-2",
@@ -46,7 +52,10 @@
     "h": 402,
     "pin": true,
     "check": "palace",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
+    "manyChecked": "at 240 bpm",
+    "synced": true
   },
   {
     "id": "palace-4",
@@ -58,7 +67,10 @@
     "h": 410,
     "pin": true,
     "check": "palace",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
+    "manyChecked": "at 240 bpm",
+    "synced": true
   },
   {
     "id": "palace-5",
@@ -70,7 +82,10 @@
     "h": 402,
     "pin": true,
     "check": "palace",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
+    "manyChecked": "at 240 bpm",
+    "synced": true
   },
   {
     "id": "courtyard",
@@ -159,82 +174,105 @@
     "name": "Living Marble",
     "line": "Fire and ice share the screen, meet at a gold line, and open on the drop.",
     "status": "checked",
-    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-8&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&grid=0",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-8&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
     "check": "plasma",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "edges": true,
+    "many": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-8&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
+    "manyChecked": "at 240 bpm",
+    "synced": true
   },
   {
     "id": "plasma-5",
     "name": "Event Horizon",
     "line": "A black hole with a ring of fire, in a cold blue sky.",
     "status": "checked",
-    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&grid=0",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
     "check": "plasma",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "edges": true,
+    "many": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
+    "manyChecked": "at 240 bpm",
+    "synced": true
   },
   {
     "id": "plasma-6",
     "name": "Silk Drift",
     "line": "Soft folds of ember light, drifting into blue.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true
+    "edges": true,
+    "check": "plasma",
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
+    "manyChecked": "at 240 bpm",
+    "synced": true
   },
   {
     "id": "plasma-7",
     "name": "Winter Poster",
     "line": "Bold bands of fire and frost with dark outlines.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-7&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true
+    "edges": true,
+    "check": "plasma",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "plasma-3",
     "name": "Fire and Ice Marble",
     "line": "Thin layers of fire and ice, gold where they touch.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true
+    "edges": true,
+    "check": "plasma",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "plasma-4",
     "name": "Aurora Over Coals",
     "line": "Flames on a bed of glowing coals, under northern lights.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true
+    "edges": true,
+    "check": "plasma",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "plasma-2",
     "name": "Coal in Winter",
     "line": "A burning coal with a cracking crust, against blue ice.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true
+    "edges": true,
+    "check": "plasma",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "plasma-1",
     "name": "Ember",
     "line": "A smooth ball of fire in a winter night, with ribbons of ice light drifting behind it.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true
+    "edges": true,
+    "check": "plasma",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "coal-deep",
