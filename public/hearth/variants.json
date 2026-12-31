@@ -99,16 +99,17 @@
   {
     "id": "courtyard",
     "name": "Courtyard",
-    "line": "Three dancers in winter coats around a great fire, in a snowy, moonlit palace courtyard.",
-    "status": "rough",
+    "line": "Three dancers in winter coats around a great fire. The courtyard turns cold before the drop, then the warmth comes back.",
+    "status": "checked",
     "link": "https://hearth-show-courtyard.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-dance&controller=hearth-ears&grid=0",
     "w": 1000,
-    "h": 410,
+    "h": 826,
     "checkedFor": "projector, one screen, many phones",
     "many": "https://hearth-show-courtyard.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-dance&controller=hearth-ears",
     "manyChecked": true,
     "synced": true,
-    "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place."
+    "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place.",
+    "check": "courtyard"
   },
   {
     "id": "plasma",
