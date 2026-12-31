@@ -21,15 +21,32 @@ float dome(float x, float w, float h) {
     return bulb + tip;
 }
 float skyline(float x) {
-    float y = 0.10;
-    y = max(y, 0.16 + dome(abs(x) - 0.36, 0.115, 0.17));
-    y = max(y, 0.12 + dome(abs(x) - 0.62, 0.07, 0.10));
-    y = max(y, abs(abs(x) - 0.215) < 0.017 ? 0.34 : -9.0);
-    y = max(y, 0.34 + dome(abs(x) - 0.215, 0.027, 0.05));
-    y = max(y, abs(abs(x) - 0.79) < 0.02 ? 0.42 : -9.0);
-    y = max(y, 0.42 + dome(abs(x) - 0.79, 0.032, 0.06));
+    float u = abs(x), y = 0.10;
+    y = max(y, 0.16 + dome(u - 0.36, 0.115, 0.17));
+    y = max(y, 0.12 + dome(u - 0.62, 0.07, 0.10));
+    y = max(y, abs(u - 0.215) < 0.017 ? 0.34 : -9.0);
+    y = max(y, 0.34 + dome(u - 0.215, 0.027, 0.05));
+    y = max(y, abs(u - 0.77) < 0.02 ? 0.44 : -9.0);
+    y = max(y, 0.44 + dome(u - 0.77, 0.032, 0.06));
+    y = max(y, 0.20 + dome(u - 0.98, 0.16, 0.22));
     return y;
 }
+
+float star8(vec2 p, float r) {
+    p = abs(p);
+    return min(max(p.x, p.y), (p.x + p.y) * 0.7071) - r;
+}
+
+// Pointed arch: distance to the opening. w half width, h height of the straight sides.
+float ogee(vec2 p, float w, float h) {
+    p.x = abs(p.x);
+    float side = p.x - w;
+    vec2 q = p - vec2(-w * 0.55, h);
+    float head = length(q * vec2(1.0, 0.86)) - w * 1.55;
+    float d = p.y < h ? side : head;
+    return max(d, -p.y);
+}
+
 
 float flame(vec2 p, float width, float height) {
     float t = hs_time;
@@ -56,4 +73,29 @@ float embers(vec2 p) {
         sum += step(0.84, h) * smoothstep(0.10, 0.0, length(fract(q) - at));
     }
     return sum;
+}
+
+// Light snow: three depths, small and slow, falling past the shared clock.
+float snow(vec2 p, float near) {
+    float sum = 0.0;
+    for (int k = 0; k < 3; k++) {
+        float f = float(k), s = mix(13.0, 7.0, near) - f * 2.0;
+        vec2 q = p * s + vec2(sin(p.y * 2.2 + hs_time * 0.23 + f * 2.0) * 0.5 + f * 3.7, hs_time * (0.42 + 0.10 * f));
+        vec2 id = floor(q);
+        float h = hash(id + f * 17.0);
+        vec2 at = vec2(hash(id + 2.3), hash(id + 6.1)) * 0.6 + 0.2;
+        sum += step(mix(0.74, 0.86, near), h) * smoothstep(0.085, 0.02, length(fract(q) - at)) * (0.55 + 0.45 * h);
+    }
+    return min(sum, 1.0);
+}
+
+// Frost grown in from the upper corners of the whole picture, as on a cold window.
+float frost(vec2 p, float halfWidth) {
+    vec2 c = vec2(halfWidth - abs(p.x), 1.0 - p.y);
+    float away = length(c * vec2(1.0, 0.8)) / min(0.52, halfWidth * 0.62);
+    if (away > 1.0) return 0.0;
+    float r = length(c), a = atan(c.y, c.x) + 0.35 * (noise(c * 11.0) - 0.5);
+    float needles = pow(1.0 - abs(2.0 * noise(vec2(a * 9.0, r * 4.0)) - 1.0), 5.0);
+    float barbs = pow(1.0 - abs(2.0 * noise(vec2(a * 14.0 + r * 16.0, r * 26.0)) - 1.0), 4.0);
+    return clamp((1.0 - away) * 1.3, 0.0, 1.0) * (0.22 + 0.55 * needles + 0.40 * barbs * needles + 0.18 * barbs);
 }

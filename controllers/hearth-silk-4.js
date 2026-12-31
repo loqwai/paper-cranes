@@ -5,7 +5,7 @@
  * A ribbon point is where her hand was a moment ago, let go outwards: turning plus circling draws the loops.
  */
 import { smooth } from './hearth-silk-body.js'
-import { silkUniforms, lookedAt, makeEars } from './hearth-silk-cloth.js'
+import { silkUniforms, lookedAt, reachOf, makeEars } from './hearth-silk-cloth.js'
 
 const COLUMNS = 40
 const TRAIL = 4.1
@@ -45,10 +45,11 @@ const ribbon = (which, seconds, half, view) => {
 export function make() {
     const ears = makeEars()
     return (features) => {
-        const seconds = features.h_time ?? performance.now() / 1000
+        const { hs_swell, hs_spark, dance: seconds } = ears(features)
         const half = features.h_scene?.[0] ?? 0.48
         return {
-            ...ears(features),
+            hs_swell, hs_spark,
+            hs_half: reachOf(features.h_scene),
             hs_time: seconds % 3600,
             hs_above: [0, 1, 2].flatMap(i => { const d = dancer(i, seconds, half); return [d.x, d.y, d.spin % TAU, REACH] }),
             ...silkUniforms([0, 1, 2].map(i => ribbon(i, seconds, half, features.h_view))),

@@ -5,7 +5,7 @@
  * The shader draws each body twice: as it stands, and again looked up through the lamp it stands before.
  */
 import { dancerAt, frameAt, smooth } from './hearth-silk-body.js'
-import { dancerUniforms, silkUniforms, bezier, makeEars } from './hearth-silk-cloth.js'
+import { dancerUniforms, silkUniforms, bezier, reachOf, makeEars } from './hearth-silk-cloth.js'
 
 const COLUMNS = 48
 const LATE = 2.25
@@ -37,9 +37,10 @@ const between = (seconds) => Array.from({ length: COLUMNS }, (_, i) => {
 export function make() {
     const ears = makeEars()
     return (features) => {
-        const seconds = features.h_time ?? performance.now() / 1000
+        const { hs_swell, hs_spark, dance: seconds } = ears(features)
         return {
-            ...ears(features),
+            hs_swell, hs_spark,
+            hs_half: reachOf(features.h_scene),
             hs_time: seconds % 3600,
             ...dancerUniforms(PLACES.map((place, i) => ({ ...place, body: dancerAt(seconds - i * LATE) }))),
             ...silkUniforms([between(seconds)]),

@@ -12,10 +12,6 @@
 const float FLOOR = -0.78;
 const float S = 0.31;
 
-float star8(vec2 p, float r) {
-    p = abs(p);
-    return min(max(p.x, p.y), (p.x + p.y) * 0.7071) - r;
-}
 
 // How much of a lamp a dancer hides at this point of the wall; edges soften with height, as real ones do.
 float shadowOf(vec2 p, int who, float grow, float soft) {
@@ -84,7 +80,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     col = mix(col, vec3(0.05, 0.025, 0.03) + GOLD * 0.7 * smoothstep(-0.008, 0.0, bowl), inside(bowl));
 
     // The dancers themselves.
-    Dress left = Dress(vec3(0.030, 0.020, 0.040), vec3(0.020, 0.030, 0.095), vec3(0.03, 0.09, 0.16), vec3(0.85, 0.32, 0.07),
+    Dress left = Dress(vec3(0.030, 0.020, 0.040), vec3(0.035, 0.10, 0.24), vec3(0.05, 0.13, 0.30), vec3(0.020, 0.030, 0.095), vec3(0.03, 0.09, 0.16), vec3(0.85, 0.32, 0.07),
         vec3(0.45, 0.18, 0.04), GOLD, GOLD, 0.0, 1.0);
     Dress right = left;
     right.cloth = vec3(0.10, 0.025, 0.02);

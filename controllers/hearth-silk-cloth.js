@@ -103,20 +103,36 @@ export const bezier = (p, t) => {
     return [0, 1].map(k => p.reduce((sum, q, i) => sum + q[k] * w[i], 0))
 }
 
-/** What this phone hears, slowed to about a second. Feeds light, never position. */
+const toward = (value, target, dt, seconds) => value + (target - value) * (1 - Math.exp(-dt / seconds))
+const REST = 0.25
+
+/**
+ * What this screen hears. swell is about a second slow and may light large areas; spark is quick and only
+ * for small glints. drop is one long rise and fall when the music lands, at most every 14 s.
+ *
+ * dance is the clock to dance by. A phone that is one tile must agree with its neighbours, so there it is the
+ * shared clock. A lone screen (the projector) has no neighbours: its clock runs slower in quiet music and faster in loud.
+ */
 export const makeEars = () => {
-    let swell = 0
-    let spark = 0
-    let last = 0
+    let [heat, long, spark, push, drop, wait] = [REST, REST, 0, 0, 0, 0]
+    let last = null
+    let dance = null
     return (features) => {
-        const now = performance.now() / 1000
-        const dt = clamp(now - last, 0, 0.1)
-        last = now
+        const clock = features.h_time ?? performance.now() / 1000
+        const dt = last === null ? 0 : clamp(clock - last, 0, 0.1)
+        last = clock
         const gate = Number.isFinite(features.quietGate) ? features.quietGate : 0
-        const loud = clamp((features.energySpring ?? features.energyNormalized ?? 0) * gate)
-        const high = clamp((features.trebleNormalized ?? 0) * gate)
-        swell += (loud - swell) * (1 - Math.exp(-dt / 1.0)) || 0
-        spark += (high - spark) * (1 - Math.exp(-dt / 0.12)) || 0
-        return { hs_swell: swell, hs_spark: spark }
+        const heard = (value) => clamp(Number.isFinite(value) ? value : 0) * gate
+        const loud = REST + 0.75 * heard(features.energySpring ?? features.energyNormalized)
+        heat = toward(heat, loud, dt, loud > heat ? 0.9 : 1.6)
+        long = toward(long, loud, dt, 9)
+        spark = toward(spark, heard(features.trebleNormalized), dt, 0.12)
+        wait = Math.max(0, wait - dt)
+        if (heat - long > 0.12 && wait === 0) [push, wait] = [1, 14]
+        push = toward(push, 0, dt, 2.4)
+        drop = toward(drop, push, dt, 0.8)
+        const alone = !features.h_scene?.[1]
+        dance = alone && dance !== null ? dance + dt * (0.72 + 0.75 * heat + 0.35 * drop) : clock
+        return { hs_swell: clamp(heat * 0.8 + drop * 0.35), hs_spark: spark, heat, drop: alone ? drop : 0, dance }
     }
 }

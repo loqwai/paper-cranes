@@ -2,7 +2,7 @@
  * hearth-silk-body — one clothed dancer, solved from a clock and nothing else.
  *
  * Imported by the hearth-silk-* controllers. dancerAt(seconds) is pure: every phone gets the same body
- * for the same second. Cloth and hair lag because they read the same body a little earlier in time.
+ * for the same second. Cloth lags because it reads the same body a little earlier in time.
  *
  * Dancer space: feet at y = 0, about 1.7 tall, x to the viewer's right, z towards the viewer.
  */
@@ -14,19 +14,19 @@ export const smooth = (lo, hi, x) => { const t = clamp((x - lo) / (hi - lo)); re
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
 const mix3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]
 
-export const POSE_SECONDS = 1.5
+export const POSE_SECONDS = 2.25
 
 // One phrase. Arm angles are drawn as the viewer sees them: 0 straight out, 90 up, -90 down, past 90 crosses over the head.
 // Columns: turn face | hipX dip lean arch tilt | right upper, fore, hand | left upper, fore, hand
 const PHRASE = [
     [0, 15, 0.095, 0.03, 8, 4, 10, 52, 98, 140, -28, 8, 48],
     [0, -30, -0.108, 0.05, -10, 6, -12, 12, -14, 38, 50, 96, 142],
-    [0, -72, -0.041, 0.03, -4, -20, 3, 62, 84, 60, 26, 48, 84],
+    [0, -72, -0.041, 0.03, -4, -11, 3, 62, 84, 60, 26, 48, 84],
     [0, -20, 0.108, 0.07, 14, 2, 14, -34, 14, 62, 58, 118, 150],
     [0, 30, -0.095, 0.03, -12, 4, -10, 56, 112, 150, 54, 108, 146],
     [150, 20, 0.000, 0.0, 0, 0, 0, 22, 34, 58, 18, 30, 54],
     [360, 40, 0.081, 0.06, 10, 8, 10, 6, -20, 30, 8, 40, 80],
-    [360, 76, 0.041, 0.03, 4, -28, 6, 30, 52, 88, 66, 88, 62],
+    [360, 76, 0.041, 0.03, 4, -13, 4, 30, 52, 88, 66, 88, 62],
 ]
 const TURN = 0
 
@@ -72,7 +72,7 @@ const solveFrame = (seconds) => {
         const v = [l + front[0] * a, Math.sqrt(Math.max(0.05, 1 - l * l - a * a)), front[2] * a]
         return v
     }
-    const pelvis = [hipX, 0.97 - dip, 0]
+    const pelvis = [hipX * 0.62, 0.97 - dip, 0]
     const waist = add(pelvis, up(-lean * 0.7, arch * 0.15), 0.13)
     const chest = add(waist, up(lean * 0.4, arch * 0.75), 0.2)
     const neck = add(chest, up(lean, arch), 0.175 + breathe)
@@ -125,56 +125,52 @@ export const frameAt = (seconds) => {
     return blend(gridFrame(k), gridFrame(k + 1), seconds / GRID - k)
 }
 
-export const NODES = 46
+export const NODES = 42
 export const ROWS = 9
-const HAIR = 8
 
-/** @returns nodes [x, y, radius, joined to the previous node], skirt rows [x, y, halfWidth, turn], sleeves */
+const [START, PLAIN, SLEEVE, CUFF, COAT] = [0, 1, 2, 3, 4]
+
+/** @returns nodes [x, y, radius, how it joins the node before it], skirt rows [x, y, halfWidth, turn] */
 export const dancerAt = (seconds, frame = frameAt) => {
     const b = frame(seconds)
     const nodes = []
-    const put = (p, r, joined = 1) => nodes.push([p[0], p[1], r, joined])
+    const put = (p, r, joined) => nodes.push([p[0], p[1], r, joined])
     const { front, side, headUp } = b
 
     for (const s of [1, -1]) {
-        put(add(add(b.neck, side, s * 0.085), headUp, -0.075), 0.062, 0)
-        put(add(add(b.chest, side, s * 0.058), front, 0.022), 0.082)
-        put(add(b.waist, side, s * 0.03), 0.068)
-        put(add(b.pelvis, side, s * 0.07), 0.095)
+        put(add(add(b.neck, side, s * 0.085), headUp, -0.075), 0.062, START)
+        put(add(add(b.chest, side, s * 0.056), front, 0.014), 0.082, COAT)
+        put(add(b.waist, side, s * 0.032), 0.071, COAT)
+        put(add(b.pelvis, side, s * 0.066), 0.093, COAT)
     }
-    put(b.right.shoulder, 0.045, 0)
-    put(add(b.neck, headUp, 0.006), 0.044)
-    put(b.left.shoulder, 0.045)
-    put(add(b.chest, front, 0.012), 0.092, 0)
-    put(add(b.neck, headUp, -0.03), 0.05)
-    put(add(b.neck, headUp, 0.02), 0.038)
-    put(add(b.head, headUp, -0.045), 0.036)
+    put(b.right.shoulder, 0.05, START)
+    put(add(b.neck, headUp, 0.004), 0.046, COAT)
+    put(b.left.shoulder, 0.05, COAT)
+    put(add(b.chest, front, 0.008), 0.092, START)
+    put(add(b.neck, headUp, -0.03), 0.052, COAT)
+    put(add(b.neck, headUp, 0.02), 0.037, PLAIN)
+    put(add(b.head, headUp, -0.045), 0.036, PLAIN)
 
     const skull = add(b.head, headUp, 0.022)
-    put(add(skull, front, -0.012), 0.084, 0)
-    put(add(add(b.head, headUp, -0.04), front, 0.02), 0.056)
-    put(add(add(b.head, headUp, -0.078), front, 0.042), 0.021)
-    put(add(add(b.head, headUp, -0.004), front, 0.066), 0.022, 0)
-    put(add(add(b.head, headUp, -0.02), front, 0.094), 0.008)
-    put(add(add(skull, headUp, 0.07), front, -0.055), 0.03, 0)
-    put(add(add(skull, headUp, 0.095), front, -0.075), 0.036)
+    put(add(skull, front, -0.012), 0.084, START)
+    put(add(add(b.head, headUp, -0.04), front, 0.02), 0.056, PLAIN)
+    put(add(add(b.head, headUp, -0.078), front, 0.042), 0.021, PLAIN)
+    put(add(add(b.head, headUp, -0.004), front, 0.066), 0.022, START)
+    put(add(add(b.head, headUp, -0.02), front, 0.094), 0.008, PLAIN)
+    put(add(add(skull, headUp, 0.052), front, -0.07), 0.034, START)
+    put(add(add(skull, headUp, 0.07), front, -0.095), 0.042, PLAIN)
 
     for (const a of [b.right, b.left]) {
-        put(a.shoulder, 0.05, 0)
-        put(mix3(a.shoulder, a.elbow, 0.45), 0.044)
-        put(a.elbow, 0.033)
-        put(mix3(a.elbow, a.wrist, 0.3), 0.034)
-        put(a.wrist, 0.0185)
-        put(a.palm, 0.021)
-        put(mix3(a.palm, a.tip, 0.5), 0.0125)
-        put(a.tip, 0.005)
-    }
-
-    for (let i = 0; i < HAIR; i++) {
-        const k = i / (HAIR - 1)
-        const past = i ? frame(seconds - k * 0.42) : b
-        const root = add(add(past.head, past.headUp, 0.07), past.front, -0.085)
-        put(add(add(root, [0, -1, 0], k * 0.62), past.front, -0.05 * Math.sin(k * 3)), mix(0.036, 0.008, k ** 1.4), i ? 1 : 0)
+        put(a.shoulder, 0.056, START)
+        put(mix3(a.shoulder, a.elbow, 0.5), 0.050, SLEEVE)
+        put(a.elbow, 0.042, SLEEVE)
+        put(mix3(a.elbow, a.wrist, 0.45), 0.045, SLEEVE)
+        put(mix3(a.elbow, a.wrist, 0.93), 0.066, CUFF)
+        put(mix3(a.elbow, a.wrist, 0.75), 0.022, START)
+        put(a.wrist, 0.0185, PLAIN)
+        put(a.palm, 0.021, PLAIN)
+        put(mix3(a.palm, a.tip, 0.5), 0.0125, PLAIN)
+        put(a.tip, 0.005, PLAIN)
     }
 
     const skirt = Array.from({ length: ROWS }, (_, i) => {

@@ -8,6 +8,8 @@ import { layoutOf, viewOf } from '../controllers/hearth-mosaic.js'
 const [n, out, ...rest] = process.argv.slice(2)
 const opt = (name, fallback) => { const i = rest.indexOf(`--${name}`); return i < 0 ? fallback : rest[i + 1] }
 const [w, h] = opt('size', '412x915').split('x').map(Number)
+globalThis.innerWidth = w
+globalThis.innerHeight = h
 const audio = Number(opt('audio', 0.4))
 const times = opt('times', '1,3.2,5.4,7.6,9.8,11.6').split(',').map(Number)
 const mosaic = opt('mosaic', '')

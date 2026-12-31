@@ -4,10 +4,6 @@ float seg(vec2 p, vec2 a, vec2 b, float ra, float rb) {
     float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
     return length(pa - ba * h) - mix(ra, rb, h);
 }
-float star8(vec2 p, float r) {
-    p = abs(p);
-    return min(max(p.x, p.y), (p.x + p.y) * 0.7071) - r;
-}
 
 // Colour and coverage; toLight points at the fire in her frame, s is picture units per arm's reach.
 vec4 aboveDancer(vec2 q, vec2 toLight, float s) {

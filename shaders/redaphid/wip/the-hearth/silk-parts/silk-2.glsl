@@ -9,21 +9,6 @@
 uniform vec4 hs_grid;   // pitch of the arches in x and y, then columns and rows
 uniform float hs_size;
 
-// Pointed arch: distance to the opening. w half width, h height of the straight sides.
-float ogee(vec2 p, float w, float h) {
-    p.x = abs(p.x);
-    float side = p.x - w;
-    vec2 q = p - vec2(-w * 0.55, h);
-    float head = length(q * vec2(1.0, 0.86)) - w * 1.55;
-    float d = p.y < h ? side : head;
-    return max(d, -p.y);
-}
-
-float star8(vec2 p, float r) {
-    p = abs(p);
-    return min(max(p.x, p.y), (p.x + p.y) * 0.7071) - r;
-}
-
 // Interlaced eight-point stars, the wall between the arches.
 vec3 tilework(vec2 p, float size) {
     vec2 g = p / size;
@@ -106,7 +91,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     col = mix(col, silk.rgb, silk.a);
 
     float mirror = mod(cell.y, 2.0) < 0.5 ? 1.0 : -1.0;
-    Dress dress = Dress(vec3(0.020, 0.022, 0.060), vec3(0.016, 0.026, 0.085), vec3(0.03, 0.07, 0.14), vec3(0.80, 0.30, 0.07),
+    Dress dress = Dress(vec3(0.030, 0.022, 0.045), vec3(0.030, 0.085, 0.21), vec3(0.045, 0.115, 0.27), vec3(0.016, 0.026, 0.085), vec3(0.03, 0.07, 0.14), vec3(0.80, 0.30, 0.07),
         vec3(0.42, 0.17, 0.04), GOLD * 0.7, GOLD * 0.7, 0.0, 1.0);
     vec4 her = dancer(vec2(q.x * mirror, q.y), int(voice), hs_size, dress);
     col = mix(col, her.rgb, her.a);
