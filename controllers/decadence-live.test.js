@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createFollower, readFrame, VIEWS } from './decadence-live.js'
+import { ROOMS } from '../src/dj/rooms.js'
 
 const data = { dj: 1, s: 100, on: 1, act: 3, drop: 0, ago: 0, energy: 1, hue: 0.2, speed: 0.9 }
 const text = (over = {}, type = 'mirror-frame') => JSON.stringify({ type, data: { ...data, ...over } })
@@ -60,7 +61,7 @@ describe('what the story gets', () => {
   })
 })
 
-it('has 16 rooms with public ids only', () => {
-  expect(new Set(VIEWS).size).toBe(16)
+it('has one public id for each room', () => {
+  expect(new Set(VIEWS).size).toBe(ROOMS)
   expect(VIEWS.every((v) => /^[0-9a-f]{64}$/.test(v))).toBe(true)
 })

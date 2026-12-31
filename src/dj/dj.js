@@ -14,12 +14,13 @@ const state = { ...RESTING, ...JSON.parse(sessionStorage.getItem(SAVED) ?? '{}')
 
 let link = { link: 'joining', phones: 0, delay: null }
 let rival = { touched: 0, at: -Infinity }        // another DJ page heard leading
+let ousted = false                                // it took the lead from this page
 const rivalLeads = () => !state.on && performance.now() - rival.at < 5000
 const SAYS = {
   joining: () => ['Connecting', ''],
   on: () => [
-    state.on ? 'You are leading' : rivalLeads() ? 'Another page leads' : 'Connected',
-    `${link.phones} ${link.phones === 1 ? 'phone' : 'phones'}${state.on ? '' : rivalLeads() ? '. Press to take over' : '. Press anything to lead'}`,
+    state.on ? 'You are leading' : !rivalLeads() ? 'Connected' : ousted ? 'No longer leading' : 'Not leading',
+    rivalLeads() ? 'Another DJ page leads' : `${link.phones} ${link.phones === 1 ? 'phone' : 'phones'}${state.on ? '' : '. Press anything to lead'}`,
   ],
   lost: () => ['No connection', 'Trying again. Phones play on their own'],
   badkey: () => ['Old link', 'Open the newest DJ link from the board'],
@@ -31,7 +32,8 @@ const draw = () => {
   document.body.dataset.leading = state.on ? '1' : '0'
   $('state').textContent = big
   $('detail').textContent = small
-  $('let-go').disabled = !state.on
+  $('let-go').textContent = rivalLeads() ? 'Take over' : 'Let go'
+  $('let-go').disabled = !state.on && !rivalLeads()
   for (const button of $('acts').children) button.classList.toggle('held', state.on && Number(button.dataset.act) === state.act)
   for (const id of SLIDERS) $(id).value = state[id]
 }
@@ -39,17 +41,18 @@ const draw = () => {
 const save = () => sessionStorage.setItem(SAVED, JSON.stringify(state))
 const hearRival = (touched) => {
   rival = { touched, at: performance.now() }
-  if (state.on && touched > state.touched) { state.on = false; save() }
+  if (state.on && touched > state.touched) { state.on = false; ousted = true; save() }
   draw()
 }
 
-const key = sessionStorage.getItem('decadence-dj-key')
+const key = history.state?.key
 const booth = KEY.test(key ?? '') ? openBooth({ key, read: () => state, tell: (next) => { link = next; draw() }, other: hearRival, views: globalThis.__decadenceViews }) : null
 if (!booth) link = { link: 'nokey' }
 
 const change = (part, how) => {
   // later than any other page's last press, even when the two phones' clocks differ
   Object.assign(state, part, { touched: Math.max(Date.now(), rival.touched + 1) })
+  if (state.on) ousted = false
   save()
   booth?.changed(how)
   draw()
@@ -78,7 +81,10 @@ $('drop').addEventListener('pointerdown', () => {
   cool()
 })
 
-$('let-go').addEventListener('click', () => { navigator.vibrate?.([30, 40, 30]); change({ ...RESTING, drop: state.drop, dropAt: state.dropAt }, { now: true }) })
+$('let-go').addEventListener('click', () => {
+  if (rivalLeads()) return change({ on: true }, { now: true })
+  navigator.vibrate?.([30, 40, 30]); change({ ...RESTING, drop: state.drop, dropAt: state.dropAt }, { now: true })
+})
 
 const keepAwake = () => navigator.wakeLock?.request('screen').catch(() => {})
 document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake() })

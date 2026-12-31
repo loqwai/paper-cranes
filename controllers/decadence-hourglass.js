@@ -272,11 +272,25 @@ export function makeStory() {
   }
 }
 
-// decadence-dj, once it has loaded; until then, or if it never does, the story as it is
+// decadence-dj, once it has loaded; until then, if it never does, or once it has thrown or given a value
+// that is not a number, the story as it is
+const PLAIN = { steer: (f, o) => o, paint: (o) => o }
 export const followDj = () => {
-  const dj = { steer: (f, o) => o, paint: (o) => o }
+  const dj = { ...PLAIN }
+  const guarded = (step) => (...args) => {
+    const story = args.at(-1)
+    try {
+      const out = step(...args)
+      if (Object.keys(story).every((k) => Number.isFinite(out[k]) || !Number.isFinite(story[k]))) return out
+      throw new Error('a value is not a number')
+    } catch (e) {
+      console.warn('DJ dropped:', e.message)
+      Object.assign(dj, PLAIN)
+      return story
+    }
+  }
   const own = typeof location === 'undefined' || /controller=decadence-(room|tap)?(light|cam|rec)/.test(location.search)
-  if (!own) import('./decadence-dj.js').then((m) => { Object.assign(dj, m.makeDj()); m.listenLive() }).catch((e) => console.warn('no live DJ:', e.message))
+  if (!own) import('./decadence-dj.js').then((m) => { const { steer, paint } = m.makeDj(); Object.assign(dj, { steer: guarded(steer), paint: guarded(paint) }); m.listenLive() }).catch((e) => console.warn('no live DJ:', e.message))
   return dj
 }
 

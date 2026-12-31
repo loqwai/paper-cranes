@@ -36,6 +36,8 @@ const processServiceWorkerMessage = (event) => {
       // Show mode (show.html, or a show repo's index.html): a deploy must never blank the wall
       // mid-set. The new build is picked up on the next manual refresh.
       if (document.getElementById('show-config')) return
+      // A recording being made or saved (controllers/decadence-taprec.js) outranks a new version.
+      if ((globalThis.__decadenceTapRec?.state ?? 'off') !== 'off') return
       if (reloadTimeout) return
       const lastReload = parseInt(sessionStorage.getItem('sw-last-reload') || '0')
       if (Date.now() - lastReload < RELOAD_GRACE) return

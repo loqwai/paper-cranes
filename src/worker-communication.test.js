@@ -44,3 +44,27 @@ describe('receive (window update-params)', () => {
         expect(window.cranes.shader).toBe('current code')
     })
 })
+
+describe('a new version arriving', () => {
+    const arrive = async (taprec) => {
+        let onLoad, onMessage
+        const reload = vi.fn()
+        const serviceWorker = { addEventListener: (_, fn) => { onMessage = fn }, register: async () => ({ addEventListener: () => {} }) }
+        vi.stubGlobal('window', { addEventListener: (type, fn) => { if (type === 'load') onLoad = fn }, location: { pathname: '/', reload }, stop: () => {} })
+        vi.stubGlobal('navigator', { serviceWorker })
+        vi.stubGlobal('document', { getElementById: () => null })
+        vi.stubGlobal('sessionStorage', { getItem: () => null, setItem: () => {} })
+        vi.stubGlobal('__decadenceTapRec', taprec)
+        await load()
+        return { onLoad, reload, message: () => onMessage?.({ data: 'reload' }) }
+    }
+
+    it.each([['on', 0], ['saving', 0], ['off', 1]])('with a recording %s, reloads %i times', async (state, times) => {
+        const page = await arrive({ state })
+        await page.onLoad()
+        expect(import.meta.hot).toBeFalsy()
+        page.message()
+        await new Promise((r) => setTimeout(r, 150))
+        expect(page.reload).toHaveBeenCalledTimes(times)
+    })
+})

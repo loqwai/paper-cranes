@@ -22,24 +22,9 @@
 
 const RELAY = 'wss://relay.beadfamous.com/view/'
 
-// One id per relay room, 32 phones a room. Public. Made by scripts/nfc/dj-key.mjs.
+// One id per relay room (src/dj/rooms.js), 32 phones a room. Public. Made by scripts/nfc/dj-key.mjs.
 export const VIEWS = [
-  '60b57bfd1bb9568eb81590fb45686261b5c138544386b27a21890c009dd450a2',
-  '8b3e6764df2d77fe52af2f61a36e69ccce50a39bd2cdaa0527fd8f506e130254',
-  'ceefe5ba1fa43f00594044ccb49c207d801f2c4a23dc3823f0aa6e2fe3781381',
-  '54aa68d80479044ce93f44174ac983577f46b62c0018af3bcedd2615fcaf4f35',
-  '7cda31bc781022a691df5046cf6da9c15241f053312e1edaba635a591be237c7',
-  '600acb7e4cc318131749386512e8d5f2a979ea30e8727f3b8452f762fc091e2d',
-  '85a0b19ef5cbdd27e2c8952769e2308824248add17951f507c735d8d82771ca6',
-  'f7c8f8a74a1d264b98a0c532a35a543bf415c0657297aa583247b1c367a65ad4',
-  'e8d3bccd6f6f860b6dfc0ce2997c04f6959a41c66c45194d17027b39c80d8bab',
-  '8de9071f944259e3765d10e2f2db260cd3b10c03d96f184808af1ea6b3d84ea2',
-  '0fa470e6e6babc6f5b53b0b091e67c3e9fd2349c6df261e9e363cb1e3395b2f6',
-  '033eec8da231fa9469405102f378425959f9f44c66bcc7cb73dcc92ab741de0a',
-  '49daaab548c03b107cf10f886bb915fd11e2ecbcfeeb7283d6085e597e9ccb92',
-  '7af4b0971e041bf6068d95cd0e521f759343da251b24adae57bc9fb1eff428e2',
-  '21bcd4a0bb6fb8e5976bd821434734621f7fb483396f902a3ef8271a3fe3b2b8',
-  'e09216844d1a1728631f0ec43feb6c723330ff4a4703aca5921fd2317174ad81',
+  '2d871133b92c8147b1efe8f5fcbbb8be3887721cbc47ed3ea467e3d7e86161b8',
 ]
 
 const SILENCE = 8000        // ms without a message before the phone goes back to its own story
@@ -48,6 +33,7 @@ const DROP_FRESH = 1500     // ms: an older drop, heard after a reconnect, is no
 const ACT_GAP = 700         // ms between changes of act
 const GLIDE = 0.35          // s for a slider's value to reach the picture
 const SLEW = 1              // the most a value moves in a second
+const FULL = 60000          // ms between tries once a room has refused a phone for half a minute
 const IDLE = 4 * 60000      // ms: a silent socket may be dead, and only a new one can tell
 
 const RANGES = { s: [0, 1e14], on: [0, 1], act: [0, 6], drop: [0, 1e14], ago: [0, 1e14], energy: [0, 1], hue: [0, 1], speed: [0, 1] }
@@ -115,7 +101,7 @@ const listen = (follower, views) => {
   }
   const retry = () => {
     clearTimeout(timer)
-    timer = setTimeout(open, Math.min(8000, 500 * 2 ** Math.min(fails, 5)) * (0.5 + Math.random()))
+    timer = setTimeout(open, (fails > 7 ? FULL : Math.min(8000, 500 * 2 ** fails)) * (0.5 + Math.random()))
   }
   const open = () => {
     if (socket || document.hidden) return
@@ -165,8 +151,11 @@ export const connect = () => {
   listen(follower, views)
   let last = performance.now()
   const tick = (now) => {
-    const values = follower.step(Math.min(0.1, Math.max(0, now - last) / 1000), now)
+    let values
+    try { values = follower.step(Math.min(0.1, Math.max(0, now - last) / 1000), now) } catch { values = { dj_on: NaN } }
     last = now
+    // better no DJ on this phone than a broken picture
+    if (values && !Object.values(values).every(Number.isFinite)) return Object.assign(window.cranes.messageParams, RESTING)
     if (values) Object.assign(window.cranes.messageParams, values)
     requestAnimationFrame(tick)
   }

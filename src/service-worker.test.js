@@ -94,9 +94,9 @@ describe('service worker', () => {
     expect(settled).toBe(true)
   })
 
-  it('leaves an address with a key in its hash to the browser, so the key is never cached', () => {
+  it('leaves the DJ page to the browser, so its key is never cached, and still handles its story file', () => {
     const worker = bootWorker({ fetchImpl: async () => new Response('page') })
-    expect(worker.request('/decadence-dj.html#key=secret')).toBe(undefined)
-    expect(worker.request('/decadence-dj.html')).not.toBe(undefined)
+    for (const path of ['/decadence-dj.html#key=secret', '/decadence-dj#key=secret', '/decadence-dj', '/assets/decadence-dj.js']) expect(worker.request(path), path).toBe(undefined)
+    expect(worker.request('/controllers/decadence-dj.js')).not.toBe(undefined)
   })
 })

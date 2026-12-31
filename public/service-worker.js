@@ -132,7 +132,7 @@ self.addEventListener("fetch", (e) => {
     if (e.request.method !== "GET") return
     if (e.request.url.includes("service-worker.js")) return
     if (e.request.url.includes("esbuild")) return
-    // A key in the hash is a secret (decadence-dj.html). Cached, any script on this site could read it.
-    if (new URL(e.request.url).hash.includes("key=")) return
+    // The DJ page's address can hold its key, and any script on this site can read the cache.
+    if (/^\/(assets\/)?decadence-dj(\.\w+)?$/.test(new URL(e.request.url).pathname)) return
     e.respondWith(fetchWithCache(e.request))
 })

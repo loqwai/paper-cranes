@@ -1,6 +1,6 @@
 // The DJ page's connection: one sending socket per relay room, and one listening socket that hears what
 // the phones hear, so "connected" means a message really came back (docs/decadence-dj.md).
-import { ROOMS, roomName } from './rooms.js'
+import { roomName } from './rooms.js'
 import { VIEWS, readFrame } from '../../controllers/decadence-live.js'
 
 const RELAY = 'wss://relay.beadfamous.com'
@@ -39,14 +39,14 @@ const keepOpen = (url, { onopen, onmessage, onchange }) => {
  */
 export const openBooth = ({ key, read, tell, other, views = VIEWS }) => {
   const me = Math.random()
-  const rooms = Array.from({ length: ROOMS }, () => ({ ready: false, viewers: 0, stuckSince: 0 }))
+  const rooms = Array.from({ length: views.length }, () => ({ ready: false, viewers: 0, stuckSince: 0 }))
   let echoAt = 0, sentAt = 0, delay = null, pending = 0, startedAt = performance.now()
 
   const report = () => {
     const now = performance.now()
     const heard = echoAt > 0 && now - echoAt < ECHO_LATE
     const ready = rooms.filter((r) => r.ready).length
-    const link = heard && ready ? 'on' : now - startedAt < ECHO_LATE ? 'joining' : ready === ROOMS && !echoAt ? 'badkey' : 'lost'
+    const link = heard && ready ? 'on' : now - startedAt < ECHO_LATE ? 'joining' : ready === views.length && !echoAt ? 'badkey' : 'lost'
     // the page's own listener is one of the viewers
     const phones = Math.max(0, rooms.reduce((n, r) => n + r.viewers, 0) - (echo.socket?.readyState === WebSocket.OPEN ? 1 : 0))
     tell({ link, phones, delay })
@@ -65,7 +65,7 @@ export const openBooth = ({ key, read, tell, other, views = VIEWS }) => {
     pending = 0
     sentAt = performance.now()
     const text = frame()
-    for (let i = 0; i < ROOMS; i++) sendTo(i, text)
+    for (let i = 0; i < views.length; i++) sendTo(i, text)
   }
 
   rooms.forEach((room, i) => {
