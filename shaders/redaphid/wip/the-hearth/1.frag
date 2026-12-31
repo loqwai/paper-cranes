@@ -18,6 +18,7 @@ uniform vec2 h_scene;                   // half width of the whole picture, 1 wh
 uniform vec4 h_scroll;                  // wrapped clocks: fire, slow, slower, seconds
 uniform vec4 h_body[DANCERS * STRIDE];
 uniform vec4 h_reach[DANCERS];
+uniform float h_behind;                 // how many dancers, counted from the back, are behind the fire
 uniform float h_heat, h_swell, h_beat, h_air;
 
 out vec4 fragColor;
@@ -66,7 +67,7 @@ float dome(vec2 p, float r) {
     float y = p.y / r;
     float w = y < 0.0 ? 0.86 : y < 0.75 ? 0.86 + 0.17 * sin(y / 0.75 * 3.1416) : 0.86 * pow(max(0.0, 1.0 - (y - 0.75) / 1.05), 0.62);
     if (y > 1.72) w = 0.022 + 0.05 * smoothstep(0.06, 0.0, abs(y - 2.0));
-    if (y > 2.25) return p.y - 2.25 * r;
+    if (y > 2.25) return max(p.y - 2.25 * r, abs(p.x) - 0.02 * r);
     return (abs(p.x) - w * r) * 0.75;
 }
 float minaret(vec2 p, float h) {
@@ -187,12 +188,13 @@ vec2 flame(vec2 p) {
     lick += 0.25 * noise(vec2(u.x * 46.0, u.y * 16.0 - s * 4.0));
     lick /= 1.75;
     float w = 0.265 * pow(max(0.0, 1.0 - y), 0.72) * smoothstep(-0.10, 0.12, y);
-    float body = 1.0 - abs(u.x) / max(w, 1e-3) - 2.0 * smoothstep(0.80, 1.0, y);
+    float body = 1.0 - abs(u.x) / max(w, 1e-3) - 1.1 * smoothstep(0.55, 1.12, y);
     float f = body * 1.15 + (lick - 0.52) * (0.9 + 2.1 * y);
-    return vec2(smoothstep(0.0, 0.38, f), clamp(f * 0.75 - y * 0.42 + 0.14, 0.0, 1.0));
+    float tongues = noise(vec2(u.x * 17.0 + 40.0, u.y * 6.0 - s * 1.0)) - noise(vec2(u.x * 31.0, u.y * 9.0 - s * 2.0));
+    return vec2(smoothstep(0.0, 0.34, f), clamp(f * 0.72 - y * 0.42 + 0.16 + 0.34 * tongues, 0.0, 1.0));
 }
 vec3 fireColour(float h) {
-    vec3 c = mix(vec3(0.50, 0.07, 0.01), vec3(0.98, 0.32, 0.04), smoothstep(0.0, 0.32, h));
+    vec3 c = mix(vec3(0.74, 0.19, 0.025), vec3(0.99, 0.35, 0.05), smoothstep(0.0, 0.30, h));
     c = mix(c, vec3(1.0, 0.62, 0.16), smoothstep(0.26, 0.62, h));
     return mix(c, vec3(1.0, 0.84, 0.47), smoothstep(0.6, 1.0, h));
 }
@@ -255,10 +257,10 @@ vec3 lightBody(vec3 cloth, vec3 part, vec2 p, float size) {
     vec3 n = vec3(across, sqrt(1.0 - k));
     vec2 toFire = normalize(HEARTH + vec2(0.0, 0.32) - p + vec2(0.0, 1e-4));
     float behind = exp(-length((p - HEARTH - vec2(0, 0.25)) * vec2(1.3, 0.8)) * 1.6);
-    float rim = pow(1.0 - n.z, 1.5) * smoothstep(-0.013 * size, -0.001 * size, part.x);
+    float rim = pow(1.0 - n.z, 1.3) * smoothstep(-0.015 * size, -0.001 * size, part.x);
     vec3 col = cloth * (0.055 + 0.16 * max(0.0, dot(n, normalize(vec3(0.45, 0.6, 0.65)))) );
     col += cloth * GOLD * 0.10 * max(0.0, n.z);
-    col += mix(EMBER, GOLD, 0.6) * rim * (0.30 + 0.75 * max(0.0, dot(across, toFire))) * (0.35 + behind) * (0.75 + 0.6 * h_heat);
+    col += mix(EMBER, GOLD, 0.6) * rim * (0.45 + 1.1 * max(0.0, dot(across, toFire))) * (0.35 + behind) * (0.75 + 0.6 * h_heat);
     return col;
 }
 
@@ -290,6 +292,27 @@ vec3 ribbons(vec2 p, vec3 col, int o, float size, float costume, vec3 backlight)
         lit += (silk * 0.5 + GOLD * 0.35) * pow(edge, 5.0) * 0.7;
         col = mix(col, lit, a * mix(0.88, 0.52, along) * smoothstep(1.02, 0.86, along));
     }
+    return col;
+}
+
+// Eyes, brows and a gauzy half veil, wrapped round the head so they turn with it.
+vec3 face(vec2 p, vec3 col, vec4 head, vec4 chin, float size, vec3 cloth, bool turban) {
+    vec2 q = (p - head.xy) / size;
+    float inside = ink(length(p - head.xy) - head.z * 1.01);
+    float yaw = atan(chin.x - head.x, (chin.w - head.w) * size);
+    vec3 hairCol = vec3(0.030, 0.018, 0.022) + GOLD * 0.05 * soft(abs(fract(q.x * 90.0) - 0.5), 0.3);
+    float round_ = sqrt(max(0.0, 1.0 - q.x * q.x / 0.00134));
+    float a = asin(clamp(q.x / 0.0366, -1.0, 1.0)) - yaw;
+    a -= TAU * floor(a / TAU + 0.5);
+    float brow = 0.020 - 0.55 * a * a * 0.02;
+    float isFace = smoothstep(1.18, 1.06, abs(a)) * smoothstep(brow + 0.003, brow - 0.001, q.y);
+    if (!turban) col = mix(col, hairCol, inside * (1.0 - isFace));
+    if (isFace <= 0.0) return col;
+    vec2 e = vec2(abs(a) - 0.42, q.y + 0.001 - 0.004 * (abs(a) - 0.42));
+    float lid = abs(e.y + 0.10 * e.x * e.x * 0.25 + 0.002) - 0.0012;
+    float eye = max(lid, abs(e.x) - 0.20);
+    float arch = max(abs(q.y - 0.0095 + 0.05 * e.x * e.x) - 0.0009, abs(e.x) - 0.23);
+    col = mix(col, vec3(0.015, 0.008, 0.012), smoothstep(gPx / size, -gPx / size, min(eye, arch)) * 0.95 * isFace * inside);
     return col;
 }
 
@@ -333,16 +356,22 @@ vec3 dancer(vec2 p, vec3 col, int n, vec3 backlight) {
     trunk = join(trunk, limb(p, J(6), J(10), 0.0), 0.035 * size);
     trunk = join(trunk, limb(p, J(3), J(2), 0.0), 0.03 * size);
     col = mix(col, lightBody(vest, trunk, p, size), ink(trunk.x));
-    vec3 skull = join(limb(p, J(0), J(1), 0.0), limb(p, J(2), J(0), 0.0), 0.012 * size);
+    vec3 skull = join(limb(p, J(0), J(1), 0.0), limb(p, J(2), vec4(J(0).xy, J(2).z * 0.86, 0.0), 0.0), 0.007 * size);
     for (int s = 0; s < 2; s++) {
         int l = 6 + s * 4;
         vec3 arm = join(limb(p, J(l), J(l + 1), 0.002 * size), limb(p, J(l + 1), J(l + 2), 0.003 * size), 0.010 * size);
         arm = join(arm, limb(p, J(l + 2), J(l + 3), 0.0025 * size), 0.006 * size);
+        // Where the sleeve meets the shoulder there is no edge to catch the light.
+        float seam = smoothstep(0.03, 0.10, length(p - J(l).xy) / size);
+        vec3 lit = vec3(mix(min(trunk.x, arm.x), arm.x, seam), mix(trunk.yz, arm.yz, max(seam, 0.35)));
         float inFront = step(J(3).w - 0.01, J(l + 1).w);
         float over = mix(clamp(0.5 + trunk.x / gPx, 0.0, 1.0), 1.0, inFront);
-        col = mix(col, lightBody(sleeve, arm, p, size), ink(arm.x) * over);
+        col = mix(col, lightBody(mix(vest, sleeve, seam), lit, p, size), ink(arm.x) * over);
+        float cuff = abs(dot(p - J(l + 2).xy, normalize(J(l + 2).xy - J(l + 1).xy)));
+        col = mix(col, GOLD * (0.45 + 0.4 * h_beat), ink(max(cuff - 0.006 * size, length(p - J(l + 2).xy) - J(l + 2).z * 1.35)));
     }
     col = mix(col, lightBody(vec3(0.30, 0.16, 0.10), skull, p, size), ink(skull.x));
+    col = face(p, col, J(0), J(1), size, trousers ? vest : cloth, trousers);
     vec2 crown = p - J(0).xy - vec2(0.0, 0.018 * size);
     if (trousers) {
         vec2 t = (crown - vec2(0.0, 0.016 * size)) / size;
@@ -445,13 +474,15 @@ vec3 picture(vec2 p) {
     col = court(p, col, glow);
     col += mix(EMBER, GOLD, 0.35) * glow * 0.20;
 
-    vec2 f = flame(p);
-    vec3 fire = fireColour(f.y);
-    col = mix(col, fire, f.x * 0.96);
-    col = brazier(p, col);
-
     vec3 backlight = mix(EMBER, GOLD, 0.6) * glow * 1.15;
-    for (int i = 1; i <= DANCERS; i++) col = dancer(p, col, i % DANCERS, backlight);
+    for (int i = 0; i <= DANCERS; i++) {
+        if (i == int(h_behind + 0.5)) {
+            vec2 f = flame(p);
+            col = mix(col, fireColour(f.y), f.x * 0.96);
+            col = brazier(p, col);
+        }
+        if (i < DANCERS) col = dancer(p, col, i, backlight);
+    }
     col += embers(p);
     col = lamps(p, col);
     return frame(p, col, glow);
