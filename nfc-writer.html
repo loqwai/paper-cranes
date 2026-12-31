@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a14">
-<title>clit-set NFC writer</title>
+<title>Sticker writer</title>
 <style>
   :root {
     color-scheme: dark;
@@ -31,6 +31,7 @@
     --clit-neb: #3fb6c8;
     --clit-man: #f0b232;
     --smiley: #ffd43b;
+    --decadence: #e0a030;
     --ok: #2ecc71;
     --err: #e74c3c;
     --warn: #f39c12;
@@ -60,8 +61,8 @@
     letter-spacing: 0.02em;
   }
   .progress {
-    font-size: 14px;
-    color: var(--dim);
+    font-size: 20px;
+    color: var(--fg);
     font-variant-numeric: tabular-nums;
   }
   .current {
@@ -92,6 +93,7 @@
   .current.color-clit-cd { border-left: 4px solid var(--clit-cd); }
   .current.color-clit-neb { border-left: 4px solid var(--clit-neb); }
   .current.color-clit-man { border-left: 4px solid var(--clit-man); }
+  .current.color-decadence { border-left: 4px solid var(--decadence); }
   .current.color-smiley { border-left: 4px solid var(--smiley); }
   .label {
     font-size: 12px;
@@ -100,10 +102,10 @@
     color: var(--dim);
   }
   .next-name {
-    font-size: 24px;
+    font-size: 28px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    word-break: break-all;
+    overflow-wrap: anywhere;
   }
   .next-url {
     font-size: 13px;
@@ -113,65 +115,67 @@
   }
   .write-btn {
     flex: 1;
-    min-height: 200px;
-    background: var(--ok);
+    min-height: 240px;
+    padding: 16px;
+    background: #1f5fae;
     color: #fff;
     border: none;
     border-radius: 16px;
-    font-size: 28px;
-    font-weight: 600;
+    font: inherit;
     cursor: pointer;
-    transition: background 120ms;
-    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     touch-action: manipulation;
   }
-  .write-btn:active { background: #25a058; }
-  .write-btn:disabled {
-    background: var(--dim);
-    opacity: 0.6;
+  .write-btn .big { font-size: 34px; font-weight: 700; line-height: 1.1; }
+  .write-btn .small { font-size: 17px; line-height: 1.35; }
+  body[data-phase="ready"] .write-btn { background: #12203a; border: 2px solid #3d6fb5; }
+  body[data-phase="writing"] .write-btn { background: #8a5a00; }
+  body[data-phase="wrote"] .write-btn { background: #137a3d; }
+  body[data-phase="failed"] .write-btn { background: #b3261e; }
+  body[data-phase="taken"] .write-btn { background: #7a4300; border: 2px solid var(--warn); }
+  .write-btn:disabled { background: #2a2d38; color: var(--dim); }
+  #set {
+    font: inherit;
+    font-size: 18px;
+    color: var(--fg);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 8px;
+    max-width: 65%;
   }
-  .write-btn.writing { background: var(--warn); }
-  .write-btn.error { background: var(--err); }
   .controls {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     gap: 8px;
   }
   .controls button {
-    padding: 12px;
+    min-height: 52px;
+    padding: 8px;
     background: rgba(255, 255, 255, 0.06);
     color: var(--fg);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 8px;
-    font-size: 14px;
+    font-size: 16px;
     cursor: pointer;
   }
   .controls button:active { background: rgba(255, 255, 255, 0.12); }
-  .status {
-    font-size: 14px;
-    min-height: 20px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.04);
-    text-align: center;
-  }
-  .status.ok { color: var(--ok); }
-  .status.err { color: var(--err); }
-  .status.warn { color: var(--warn); }
   .queue {
     background: rgba(255, 255, 255, 0.02);
     border-radius: 8px;
     padding: 8px;
-    max-height: 240px;
-    overflow-y: auto;
-    font-size: 12px;
+    font-size: 16px;
     line-height: 1.5;
   }
   .preview {
     aspect-ratio: 1 / 1;
     width: 100%;
     max-width: 360px;
-    margin: 0 auto;
+    margin: 8px auto 0;
     border-radius: 12px;
     overflow: hidden;
     background: #000;
@@ -208,7 +212,7 @@
     padding-left: 24px;
   }
   .queue li {
-    padding: 2px 0;
+    padding: 10px 0;
     cursor: pointer;
     color: var(--dim);
   }
@@ -227,8 +231,8 @@
 <body>
 
 <header>
-  <h1 id="title">clit-set NFC writer</h1>
-  <span class="progress" id="progress">0 / 50</span>
+  <select id="set" aria-label="Sticker set"></select>
+  <span class="progress" id="progress"></span>
 </header>
 
 <div id="unsupported" class="unsupported" style="display:none">
@@ -237,38 +241,48 @@
 </div>
 
 <div class="current" id="current">
-  <span class="label">Next tag</span>
+  <span class="label" id="next-label">Next sticker</span>
   <span class="next-name" id="next-name">—</span>
   <span class="next-url" id="next-url">—</span>
 </div>
 
-<div class="preview" id="preview-wrap">
-  <span class="preview-label" id="preview-label">preview</span>
-  <iframe id="preview" title="shader preview" sandbox="allow-scripts allow-same-origin"></iframe>
-</div>
-
-<button class="write-btn" id="write" disabled>Tap a tag to write</button>
-
-<div class="status" id="status">Ready.</div>
+<button class="write-btn" id="write">
+  <span class="big" id="big"></span>
+  <span class="small" id="small" role="status"></span>
+</button>
 
 <div class="controls">
-  <button id="prev">&larr; Prev</button>
+  <button id="prev">&larr; Back</button>
+  <button id="redo">Redo last</button>
   <button id="skip">Skip &rarr;</button>
-  <button id="reset">Reset</button>
 </div>
 
-<details class="queue" id="queue-details">
-  <summary>Queue (tap a row to jump)</summary>
-  <ol id="queue"></ol>
+<details class="queue" id="preview-details">
+  <summary>Picture of this one</summary>
+  <div class="preview">
+    <span class="preview-label" id="preview-label"></span>
+    <iframe id="preview" title="shader preview" sandbox="allow-scripts allow-same-origin"></iframe>
+  </div>
 </details>
 
-<script>
+<details class="queue" id="queue-details">
+  <summary>All stickers (tap one to write it next)</summary>
+  <ol id="queue"></ol>
+  <div class="controls"><button id="reset">Start over</button></div>
+</details>
+
+<script type="module">
 // #show: the smiley stickers for Aaron's arm (docs/nfc-show-controls.md). Each tag holds only its
 // id; what it does lives in nfc-show-controls.json, so the labels below are what the default map
 // says today, a reminder for which sticker goes where, not what the tag carries.
 const SHOW_CONTROL_TAG = (id, label) => ({ name: `${id} ${label}`, url: `https://visuals.beadfamous.com/vjpad#nfc=${id}`, color: "smiley" })
 
+// The Decadence set is built into the page, so writing needs no signal once the page has opened.
+// Starters first (the story, its acts, midnight), then the numbered variants.
+const decadence = Object.values(import.meta.glob("./shaders/wip/decadence-show/nfc-*.json", { eager: true, import: "default" })).flat()
+
 const QUEUES = {
+  decadence: decadence.map(v => ({ name: v.name, title: v.title, url: v.short, color: "decadence" })),
   show: [
     SHOW_CONTROL_TAG("s1", "KEEP"),
     SHOW_CONTROL_TAG("s2", "PANIC"),
@@ -402,41 +416,36 @@ QUEUES["clit-set"] = Array.from({ length: 200 }, (_, i) => ({
   name: `clit-new-${i + 2}`, url: `https://2cb.pw/clit-new/${i + 2}`, color: "clit-set",
 }))
 
-// URL hash selects queue: #iris / #taco / #coat / #show, default = clit-set. #clit is an alias.
-// An unknown hash must not title the page with its name while it writes the default queue's URLs
-// onto the tags: the name, title and saved progress all follow the queue used.
+// The URL hash selects the set (#iris, #taco, #coat, #show, #clit-set), default = decadence.
+// An unknown hash must not title the page with its name while it writes the default set's URLs
+// onto the tags: the name, title and saved progress all follow the set used.
+const SET_LABELS = { decadence: "Decadence", "clit-set": "clit-set", iris: "Iris", taco: "Taco", coat: "The Coat", show: "Arm controls" }
 const QUEUE_ALIASES = { clit: "clit-set" }
 const ASKED_QUEUE = location.hash.replace("#", "")
 const ASKED_NAME = QUEUE_ALIASES[ASKED_QUEUE] || ASKED_QUEUE
-const QUEUE_NAME = QUEUES[ASKED_NAME] ? ASKED_NAME : "clit-set"
+const QUEUE_NAME = QUEUES[ASKED_NAME] ? ASKED_NAME : "decadence"
 const QUEUE = QUEUES[QUEUE_NAME]
-document.getElementById("title").textContent = QUEUE_NAME + " NFC writer"
-document.title = QUEUE_NAME + " NFC writer"
-// A show-control tag opens the vjpad, not a shader: there is nothing to preview.
-if (QUEUE_NAME === "show") document.getElementById("preview-wrap").style.display = "none"
+document.title = SET_LABELS[QUEUE_NAME] + " stickers"
 
 const STORAGE_KEY = QUEUE_NAME + "-nfc-writer-state"
 
+const $ = id => document.getElementById(id)
 const els = {
-  unsupported: document.getElementById("unsupported"),
-  current: document.getElementById("current"),
-  nextName: document.getElementById("next-name"),
-  nextUrl: document.getElementById("next-url"),
-  progress: document.getElementById("progress"),
-  write: document.getElementById("write"),
-  status: document.getElementById("status"),
-  prev: document.getElementById("prev"),
-  skip: document.getElementById("skip"),
-  reset: document.getElementById("reset"),
-  queue: document.getElementById("queue"),
-  preview: document.getElementById("preview"),
-  previewLabel: document.getElementById("preview-label"),
-  previewWrap: document.getElementById("preview-wrap"),
+  unsupported: $("unsupported"), current: $("current"), nextLabel: $("next-label"), nextName: $("next-name"), nextUrl: $("next-url"),
+  progress: $("progress"), write: $("write"), big: $("big"), small: $("small"), set: $("set"),
+  prev: $("prev"), redo: $("redo"), skip: $("skip"), reset: $("reset"), queue: $("queue"),
+  preview: $("preview"), previewLabel: $("preview-label"), previewDetails: $("preview-details"),
 }
+
+for (const name of Object.keys(SET_LABELS)) els.set.add(new Option(`${SET_LABELS[name]} (${QUEUES[name].length})`, name, false, name === QUEUE_NAME))
+els.set.addEventListener("change", () => { location.hash = els.set.value })
+window.addEventListener("hashchange", () => location.reload())
+// A show-control tag opens the vjpad, not a shader: there is nothing to preview.
+if (QUEUE_NAME === "show") els.previewDetails.style.display = "none"
 
 // Map nfc-variants.json full URLs (production) onto whichever origin we're on so
 // the iframe renders locally during dev. Falls back to short URL if mapping missing.
-let VARIANTS_BY_NAME = {}
+let VARIANTS_BY_NAME = Object.fromEntries(decadence.map(v => [v.name, v]))
 const VARIANTS_URLS = {
   taco: "/shaders/redaphid/taco/nfc-variants.json",
   iris: "/shaders/redaphid/iris/nfc-variants.json",
@@ -451,13 +460,13 @@ if (variantsUrl) {
       for (const item of QUEUE) if (VARIANTS_BY_NAME[item.name]?.color) item.color = VARIANTS_BY_NAME[item.name].color
       render()
     })
-    .catch(err => setStatus(`Could not load variants (${err}); preview disabled.`, "warn"))
+    .catch(err => console.warn("no variants file, so no pictures", err))
 }
 
 function previewUrlFor(name) {
   const v = VARIANTS_BY_NAME[name]
   if (!v) return null
-  // Replace the production origin with the local one so the iframe runs against dev/this host.
+  // Replace the deploy the tag points at with the local one so the iframe runs against dev/this host.
   // Add noaudio so the preview doesn't fight for the mic, and time=0 for a deterministic still.
   const fullUrl = new URL(v.full)
   const localUrl = new URL(fullUrl.pathname + fullUrl.search, location.origin)
@@ -466,47 +475,39 @@ function previewUrlFor(name) {
   return localUrl.toString()
 }
 
+const TITLE = item => item.title ?? VARIANTS_BY_NAME[item.name]?.title ?? item.name
+
+// Progress is kept by name: the set can grow between visits without moving anyone's place.
+// Older saves held positions; those sets have not changed since, so positions still name the same tags.
+const loadState = () => {
+  const names = new Set(QUEUE.map(item => item.name))
+  try {
+    const { index = 0, done = [] } = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {}
+    const toName = x => typeof x === "number" ? QUEUE[x]?.name : x
+    const current = toName(index)
+    const kept = [...new Set(done.map(toName))].filter(name => names.has(name))
+    const at = QUEUE.findIndex(item => item.name === current)
+    if (at >= 0) return { index: at, done: kept }
+    const firstLeft = QUEUE.findIndex(item => !kept.includes(item.name))
+    return { index: firstLeft < 0 ? QUEUE.length : firstLeft, done: kept }
+  } catch (_) {
+    return { index: 0, done: [] }
+  }
+}
 let state = loadState()
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (typeof parsed.index === "number" && Array.isArray(parsed.done)) return parsed
-    }
-  } catch (_) {}
-  return { index: 0, done: [] }
-}
-
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-}
-
-function setStatus(msg, kind = "") {
-  els.status.textContent = msg
-  els.status.className = "status" + (kind ? " " + kind : "")
-}
+const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify({ index: QUEUE[state.index]?.name ?? null, done: state.done }))
 
 let lastPreviewKey = null
 function render() {
   const cur = QUEUE[state.index]
-  if (!cur) {
-    els.nextName.textContent = "All done."
-    els.nextUrl.textContent = "Tap Reset to start over."
-    els.write.disabled = true
-    els.write.textContent = "Done"
-    els.current.className = "current"
-    setPreview(null, null)
-  } else {
-    els.nextName.textContent = cur.name
-    els.nextUrl.textContent = cur.url + (VARIANTS_BY_NAME[cur.name]?.title ? "  ·  " + VARIANTS_BY_NAME[cur.name].title : "")
-    els.current.className = "current color-" + cur.color
-    els.write.disabled = false
-    els.write.textContent = "Tap a tag to write"
-    setPreview(cur.name, previewUrlFor(cur.name))
-  }
-  els.progress.textContent = `${state.done.length} / ${QUEUE.length}`
+  els.nextLabel.textContent = cur ? `Next sticker, ${state.index + 1} of ${QUEUE.length}` : ""
+  els.nextName.textContent = cur ? TITLE(cur) : "All done"
+  els.nextUrl.textContent = cur ? cur.url.replace("https://", "") : "Pick any one below to write it again."
+  els.current.className = cur ? "current color-" + cur.color : "current"
+  els.progress.textContent = `${state.done.length} written`
+  els.redo.disabled = !state.done.length
+  if (els.previewDetails.open) setPreview(cur?.name, cur && previewUrlFor(cur.name))
   renderQueue()
   saveState()
 }
@@ -520,94 +521,157 @@ function setPreview(name, url) {
   lastPreviewKey = key
   if (!url) {
     els.preview.removeAttribute("src")
-    els.previewLabel.textContent = name ? "preview loading…" : "preview"
+    els.previewLabel.textContent = name ? "no picture" : ""
     return
   }
   els.preview.src = url
   els.previewLabel.textContent = name
 }
 
-function renderQueue() {
-  els.queue.innerHTML = ""
-  QUEUE.forEach((item, i) => {
-    const li = document.createElement("li")
-    li.textContent = item.name
-    if (state.done.includes(i)) li.classList.add("done")
-    if (i === state.index) li.classList.add("current")
-    li.addEventListener("click", () => {
-      state.index = i
-      render()
-      setStatus(`Jumped to ${item.name}.`)
-    })
-    els.queue.appendChild(li)
-  })
-}
-
-async function writeCurrent() {
-  const cur = QUEUE[state.index]
-  if (!cur) return
-  if (!("NDEFReader" in window)) {
-    setStatus("Web NFC not available.", "err")
-    return
-  }
-  els.write.classList.remove("error")
-  els.write.classList.add("writing")
-  els.write.textContent = "Hold tag to phone..."
-  setStatus(`Writing ${cur.name}...`, "warn")
-
-  try {
-    const ndef = new NDEFReader()
-    await ndef.write({
-      records: [{ recordType: "url", data: cur.url }],
-    })
-    // Success
-    if (!state.done.includes(state.index)) state.done.push(state.index)
-    state.index++
-    while (state.index < QUEUE.length && state.done.includes(state.index)) state.index++
-    els.write.classList.remove("writing")
-    setStatus(`✓ Wrote ${cur.name}. Next: ${QUEUE[state.index]?.name ?? "(done)"}`, "ok")
-    if (navigator.vibrate) navigator.vibrate(80)
-    render()
-  } catch (e) {
-    els.write.classList.remove("writing")
-    els.write.classList.add("error")
-    els.write.textContent = "Try again"
-    setStatus(`Error: ${e.message || e}`, "err")
-  }
-}
-
-els.write.addEventListener("click", writeCurrent)
-
-els.prev.addEventListener("click", () => {
-  if (state.index > 0) {
-    state.index--
-    render()
-    setStatus(`Back to ${QUEUE[state.index].name}.`)
-  }
-})
-els.skip.addEventListener("click", () => {
-  if (state.index < QUEUE.length) {
-    state.index++
-    render()
-    setStatus(`Skipped. Next: ${QUEUE[state.index]?.name ?? "(done)"}`)
-  }
-})
-els.reset.addEventListener("click", () => {
-  if (!confirm("Reset progress? This clears the 'done' list.")) return
-  state = { index: 0, done: [] }
+const goTo = index => {
+  state.index = Math.min(Math.max(index, 0), QUEUE.length)
   render()
-  setStatus("Reset.")
-})
+  if (phase !== "idle") show("ready")
+}
 
+function renderQueue() {
+  els.queue.replaceChildren(...QUEUE.map((item, i) => {
+    const li = document.createElement("li")
+    li.textContent = TITLE(item)
+    li.classList.toggle("done", state.done.includes(item.name))
+    li.classList.toggle("current", i === state.index)
+    li.addEventListener("click", () => goTo(i))
+    return li
+  }))
+}
+
+// The big button is the whole signal: one colour, one word and one buzz per phase.
+// Chrome buzzes once by itself when it notices a sticker, so "wrote" is a double tick and "failed" is long.
+const PHASES = {
+  idle: { big: "Start", small: "Press once. Then hold stickers to the back of the phone, one after another." },
+  ready: { big: "Hold a sticker", small: "to the back of the phone" },
+  writing: { big: "Keep still", small: "writing" },
+  wrote: { big: "Written", small: "Next sticker", buzz: [70, 70, 70] },
+  failed: { big: "Not written", small: "Lift it and hold the same sticker again", buzz: [700] },
+  taken: { big: "Already used", small: "", buzz: [200, 100, 200, 100, 200] },
+}
+let phase = "idle"
+const show = (next, small = PHASES[next].small) => {
+  phase = next
+  document.body.dataset.phase = next
+  els.big.textContent = PHASES[next].big
+  els.small.textContent = small
+  if (PHASES[next].buzz) navigator.vibrate?.(PHASES[next].buzz)
+}
+
+let reader = null
+const finish = cur => {
+  state.done = [...state.done.filter(name => name !== cur.name), cur.name]
+  state.index++
+  while (state.done.includes(QUEUE[state.index]?.name)) state.index++
+  render()
+  const next = QUEUE[state.index]
+  show("wrote", `${TITLE(cur)}. ${next ? `Next: ${TITLE(next)}` : "That was the last one."}`)
+}
+
+const WHY = {
+  NotReadableError: "NFC is off. Turn it on in the phone's settings, then press here.",
+  NotSupportedError: "This phone or sticker cannot do NFC writing.",
+}
+
+// `overwrite: false` makes Chrome itself refuse a sticker that holds something, and the time limit
+// drops a write that found no sticker, so it can never land later on the wrong one.
+const writeCurrent = async ({ overwrite, wait }) => {
+  const cur = QUEUE[state.index]
+  if (!cur || phase === "writing") return
+  show("writing", TITLE(cur))
+  const limit = new AbortController()
+  const timer = setTimeout(() => limit.abort(), wait)
+  try {
+    await reader.write({ records: [{ recordType: "url", data: cur.url }] }, { overwrite, signal: limit.signal })
+    finish(cur)
+  } catch (e) {
+    if (e.name === "NotAllowedError" && !overwrite) return show("taken", "This sticker already holds something. Press here to write over it.")
+    if (e.name === "AbortError") return show("failed")
+    show("failed", WHY[e.name] ?? undefined)
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+const urlOn = message => {
+  const record = message.records.find(r => r.recordType === "url" || r.recordType === "absolute-url")
+  return record?.data ? new TextDecoder().decode(record.data) : null
+}
+const isBlank = message => message.records.every(r => r.recordType === "empty")
+
+// One scan stays open and each write starts from a sticker arriving. Asking for the next write as soon
+// as one lands would be simpler, but Chrome sends a waiting write to whatever sticker is still in range:
+// the one just written.
+const onSticker = ({ message }) => {
+  const cur = QUEUE[state.index]
+  if (phase === "writing") return
+  const held = urlOn(message)
+  // The write landed but its answer was lost: the sticker is good.
+  if (cur && held === cur.url) return finish(cur)
+  if (isBlank(message)) return writeCurrent({ overwrite: message.records.length > 0, wait: 2500 })
+  const ours = QUEUE.find(item => item.url === held)
+  if (ours && ours.name === state.done.at(-1) && phase === "wrote") return
+  if (ours) return show("taken", `This one is ${TITLE(ours)}. Take the next sticker, or press here to write over it.`)
+  show("taken", `It holds ${held ? held.replace("https://", "").slice(0, 60) : "something else"}. Press here to write over it.`)
+}
+
+const start = async () => {
+  const ndef = new NDEFReader()
+  ndef.addEventListener("reading", onSticker)
+  // A sticker that was never formatted cannot be read, but it can be written.
+  ndef.addEventListener("readingerror", () => { if (phase !== "writing") writeCurrent({ overwrite: false, wait: 2500 }) })
+  try {
+    await ndef.scan()
+  } catch (e) {
+    return show("idle", e.name === "NotAllowedError" ? "Chrome was not allowed to use NFC. Tap the icon left of the address, allow NFC, then press here." : WHY[e.name] ?? e.message)
+  }
+  reader = ndef
+  show("ready")
+  keepAwake()
+}
+
+const keepAwake = () => navigator.wakeLock?.request("screen").catch(() => {})
+document.addEventListener("visibilitychange", () => { if (!document.hidden && reader) keepAwake() })
+
+els.write.addEventListener("click", () => {
+  if (!reader) return start()
+  writeCurrent({ overwrite: phase === "taken", wait: 10000 })
+})
+els.prev.addEventListener("click", () => goTo(state.index - 1))
+els.skip.addEventListener("click", () => goTo(state.index + 1))
+els.redo.addEventListener("click", () => goTo(QUEUE.findIndex(item => item.name === state.done.at(-1))))
+els.reset.addEventListener("click", () => {
+  if (!confirm("Forget which stickers are written and start from the first?")) return
+  state = { index: 0, done: [] }
+  goTo(0)
+})
+els.previewDetails.addEventListener("toggle", render)
+
+render()
+show("idle")
 if (!("NDEFReader" in window)) {
   els.unsupported.style.display = "block"
   els.write.disabled = true
 }
 
-render()
-if (ASKED_QUEUE && ASKED_NAME !== QUEUE_NAME) {
-  setStatus(`No "${ASKED_QUEUE}" queue here, showing ${QUEUE_NAME}. Queues: ${Object.keys(QUEUES).join(", ")}`, "err")
+// Lets the page open again with no signal. The first visit is not yet controlled by the worker, so what it
+// loaded is fetched once more to land in the cache. A new deploy reloads the page only before Start.
+if (!import.meta.hot && navigator.serviceWorker) {
+  const { serviceWorker } = navigator
+  serviceWorker.addEventListener("message", ({ data }) => { if (data === "reload" && !reader) location.reload() })
+  if (!serviceWorker.controller) serviceWorker.addEventListener("controllerchange", () => {
+    const loaded = performance.getEntriesByType("resource").map(r => r.name).filter(url => url.startsWith(location.origin))
+    for (const url of [location.pathname, ...loaded]) fetch(url).catch(() => {})
+  }, { once: true })
+  serviceWorker.register("/service-worker.js")
 }
+if (ASKED_QUEUE && ASKED_NAME !== QUEUE_NAME) els.small.textContent = `There is no "${ASKED_QUEUE}" set, so this is ${SET_LABELS[QUEUE_NAME]}.`
 </script>
 </body>
 </html>

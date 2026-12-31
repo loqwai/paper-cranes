@@ -1,0 +1,50 @@
+[
+ {
+  "name": "sands-story",
+  "title": "The full story",
+  "short": "https://2cb.pw/sands/story",
+  "full": "https://decadence-show.paper-cranes-visuals.pages.dev/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&fullscreen=true"
+ },
+ {
+  "name": "sands-dusk",
+  "title": "Dusk",
+  "short": "https://2cb.pw/sands/dusk",
+  "full": "https://decadence-show.paper-cranes-visuals.pages.dev/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&fullscreen=true&knob_5=0.08"
+ },
+ {
+  "name": "sands-hourglass",
+  "title": "Hourglass",
+  "short": "https://2cb.pw/sands/hourglass",
+  "full": "https://decadence-show.paper-cranes-visuals.pages.dev/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&fullscreen=true&knob_5=0.25"
+ },
+ {
+  "name": "sands-sandstorm",
+  "title": "Sandstorm",
+  "short": "https://2cb.pw/sands/sandstorm",
+  "full": "https://decadence-show.paper-cranes-visuals.pages.dev/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&fullscreen=true&knob_5=0.42"
+ },
+ {
+  "name": "sands-temple",
+  "title": "Temple",
+  "short": "https://2cb.pw/sands/temple",
+  "full": "https://decadence-show.paper-cranes-visuals.pages.dev/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&fullscreen=true&knob_5=0.58"
+ },
+ {
+  "name": "sands-shatter",
+  "title": "Shatter",
+  "short": "https://2cb.pw/sands/shatter",
+  "full": "https://decadence-show.paper-cranes-visuals.pages.dev/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&fullscreen=true&knob_5=0.75"
+ },
+ {
+  "name": "sands-eternity",
+  "title": "Eternity",
+  "short": "https://2cb.pw/sands/eternity",
+  "full": "https://decadence-show.paper-cranes-visuals.pages.dev/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&fullscreen=true&knob_5=0.92"
+ },
+ {
+  "name": "sands-midnight",
+  "title": "Midnight countdown",
+  "short": "https://2cb.pw/sands/midnight",
+  "full": "https://decadence-show.paper-cranes-visuals.pages.dev/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&fullscreen=true&midnight=20"
+ }
+]
