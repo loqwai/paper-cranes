@@ -32,20 +32,20 @@ The figure is the series' shared body: `controllers/hearth-silk-body.js` for the
 
 - Position and motion come only from the shared clock. `hearth-mosaic` works it out from the `Date` header of a small request to the site, and falls back to the phone's own clock.
 - No shader or controller state decides where something is. Silk is the hand's own path a moment ago, worked out again each frame, not a simulation.
-- Sound changes light only, so phones that hear different things never disagree about where a dancer is.
+- On tiles, sound changes light only, so phones that hear different things never disagree about where a dancer is.
 
 ## Sound
 
 | Signal | Drives | Why |
 |---|---|---|
-| `h_heat`, loudness over about 1 s | flame height, glow on the court | large areas must move slowly |
+| `h_heat`, loudness over about 1 s | glow on the court, and flame height on a screen showing the whole picture | large areas must move slowly |
 | `h_swell`, one long rise and fall | the drop | one clean swell, no strobe |
 | `h_beat`, bass | lamp cores | small details may hit on the beat |
 | `h_air`, treble | ember brightness | small details |
 
 ## Flash safety
 
-Motion runs on the clock, not the music, so a short sample misses most of it. Step the whole 240 second evening. Dark folds in the silk once flashed 13% of the centre tile as they swept over the fire; softer, more see-through silk brought that under 2%.
+Motion runs on the clock, not the music, so a short sample misses most of it. Step the whole 240 second evening. Dark folds in the silk once flashed 13% of the centre tile as they swept over the fire; softer, more see-through silk brought that under 2%. Firelit skirt pleats flashed 10.5% of the bottom centre tile in a fast turn; they now blur as the turn speeds up.
 
 ## Trap
 

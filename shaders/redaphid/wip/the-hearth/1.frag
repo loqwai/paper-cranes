@@ -5,13 +5,12 @@
 // The Hearth: a fire in a moonlit palace courtyard, danced around, and drawn by several phones at once.
 // https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-dance&controller=hearth-ears
 //
-// Position and motion come only from the shared clock (h_time, h_scroll, hs_*, h_scarf). Sound changes light only.
+// Position and motion come only from the shared clock (h_time, h_scroll, hs_*, h_scarf). On tiles, sound changes light only.
 precision highp float;
 
 #define DANCERS 3
 #define RIBBON 12
-#define px gPx                          // names the shared body and weather code use
-#define hs_spark h_air
+#define hs_spark h_air                  // names the shared body and weather code use
 #define hs_time h_hour
 
 uniform vec3 iResolution;
@@ -21,19 +20,18 @@ uniform vec4 h_scroll;                  // wrapped clocks: fire, slow, slower, s
 uniform vec4 h_cast[DANCERS];           // back to front: size, which dancer, where their feet are
 uniform vec4 h_scarf[RIBBON * (DANCERS + 1)]; // x, y, half width, how far it is turned towards us
 uniform vec4 h_scarfBox[DANCERS + 1];
+uniform vec4 h_blur;                    // per dancer, back to front: 1 when turning too fast to see a pleat
 uniform float h_behind;                 // how many dancers, counted from the back, are behind the fire
 uniform float h_heat, h_swell, h_beat, h_air, h_hour;
 
 out vec4 fragColor;
 
-const float TAU = 6.2831853;
 const float GROUND = -0.46;
 const float POOL = -0.735;
 const vec2 HEARTH = vec2(0.0, -0.43);
 #define WIDE smoothstep(0.7, 1.5, h_scene.x)   // 0 on a wall of phones, 1 on a landscape projector
 #define MOON (vec2(0.205, 0.665) + vec2(0.30, -0.055) * WIDE)
 
-const vec3 LAPIS = vec3(0.028, 0.055, 0.19);
 const vec3 TEAL = vec3(0.03, 0.27, 0.31);
 const vec3 MOONLIGHT = vec3(0.68, 0.82, 1.0);
 const vec3 GOLD = vec3(1.0, 0.66, 0.22);
@@ -187,7 +185,8 @@ vec3 court(vec2 p, vec3 col, float glow) {
 vec2 flame(vec2 p) {
     vec2 q = p - HEARTH;
     q.x /= 1.0 + 0.55 * WIDE;
-    float tall = 0.86 + 0.22 * h_heat + 0.16 * h_swell;
+    // The fire crosses from phone to phone, so on a tile its height may not follow that phone's own ears.
+    float tall = 0.86 + (h_scene.y > 0.5 ? 0.12 : 0.22 * h_heat + 0.16 * h_swell);
     float y = q.y / tall;
     if (y < -0.03 || y > 1.15 || abs(q.x) > 0.42) return vec2(0);
     float s = h_scroll.x;
@@ -306,6 +305,7 @@ struct Dress { vec3 ink; vec3 coat; vec3 sleeve; vec3 cloth; vec3 pleat; vec3 li
 const vec3 FUR = vec3(0.80, 0.88, 0.94);
 
 // One dancer against the light: colour and coverage.
+float pleatBlur = 0.0;                  // lit pleats sweeping past in a fast turn would flash, so they blur
 vec4 dancer(vec2 p, int who, float S, Dress dress) {
     vec4 box = hs_box[who];
     if (abs(p.x - box.x) > box.z || abs(p.y - box.y) > box.w) return vec4(0);
@@ -344,6 +344,7 @@ vec4 dancer(vec2 p, int who, float S, Dress dress) {
 
     float around = asin(clamp(cloth.y, -1.0, 1.0)) + cloth.w;
     float pleat = pow(0.5 + 0.5 * sin(around * 11.0 + sin(cloth.z * 3.0 + cloth.w) * 0.9), 2.0);
+    pleat = mix(pleat, 0.375, pleatBlur);
     float sheer = smoothstep(0.35, 1.0, cloth.z);
     vec3 skirt = mix(dress.cloth + dress.pleat * pleat * (0.35 + 0.65 * cloth.z), dress.lit, sheer * (0.12 + 0.55 * pleat) * (1.0 - 0.45 * abs(cloth.y)));
     float star = abs(sin(around * 9.0)) * 0.030 + abs(cloth.z - 0.845);
@@ -420,6 +421,7 @@ vec3 performer(vec2 p, vec3 col, int i, vec3 backlight) {
     if (who < 0.5) col = scarf(p, col, DANCERS, who, backlight);
     vec2 foot = (p - role.zw - vec2(0.0, 0.02 * size)) / size;
     col *= 1.0 - 0.6 * exp(-dot(foot * vec2(2.6, 11.0), foot * vec2(2.6, 11.0)));
+    pleatBlur = h_blur[slot];
     vec4 her = dancer(p, slot, size, dressOf(who));
     col = mix(col, her.rgb, her.a);
     if (who > 1.5) col = turban(p, col, slot, size);

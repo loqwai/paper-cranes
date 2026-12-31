@@ -162,6 +162,13 @@ const scarf = (time, dancer, hand, length, width, place, frame, w) => {
 
 const FIRE_DEPTH = -0.3
 
+// The skirt trails the body by up to 0.6 s, so it is as fast as the fastest turn in that time.
+const blurOf = (time, frame) => {
+    const turns = [0, 0.2, 0.4, 0.6].map(ago => frame(time - ago, joints => joints.turn))
+    const fastest = Math.max(...turns.slice(1).map((turn, i) => Math.abs(turns[i] - turn) / 0.2))
+    return smooth(0.4, 1.1, fastest)
+}
+
 export function make() {
     const frames = Array.from({ length: DANCERS }, (_, i) => framesOf(keysOf(i), POSE))
     let ahead = 0
@@ -189,6 +196,7 @@ export function make() {
             h_cast: cast.flatMap(({ i, place }) => [place.size, i, place.x, place.y]),
             h_scarf: scarves.flatMap(s => s.points),
             h_scarfBox: scarves.flatMap(s => s.box),
+            h_blur: cast.map(({ frame }) => blurOf(time, frame)).concat(0),
             h_behind: cast.filter(({ place }) => place.depth < FIRE_DEPTH).length,
             h_hour: time % 3600,
         }
