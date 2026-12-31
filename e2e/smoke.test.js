@@ -89,6 +89,37 @@ describe.skipIf(!hasTarget())('smoke', () => {
     await close()
   })
 
+  it('unfolding a foldable shows more shaders at the same text size', async () => {
+    const { page, close } = await env.newPage({ viewport: PHONE, name: 'list-unfolded' })
+    await page.goto(`${env.base}/list.html`)
+    await page.getByTitle('Peek').first().waitFor()
+    const measure = () => page.evaluate(() => ({
+      title: getComputedStyle(document.querySelector('.row-name')).fontSize,
+      inView: [...document.querySelectorAll('.shader-list>li')].filter(row => row.getBoundingClientRect().bottom < innerHeight).length,
+    }))
+    const folded = await measure()
+    await page.setViewportSize({ width: 768, height: 860 })
+    const unfolded = await measure()
+    await close()
+    expect(unfolded.title).toBe(folded.title)
+    expect(unfolded.inView).toBeGreaterThan(folded.inView * 1.5)
+  })
+
+  it('closing Peek leaves nothing for Back to undo', async () => {
+    const { page, close } = await env.newPage({ viewport: PHONE, name: 'list-peek-close' })
+    await page.goto(`${env.base}/plasma-not-the-list`)
+    await page.goto(`${env.base}/list.html`)
+    await page.getByTitle('Peek').first().click()
+    await page.locator('.perform-bar button', { hasText: 'Close' }).click()
+    await until(() => page.evaluate(() => !history.state?.peek), { what: 'the Peek entry to go' })
+    await page.locator('.find-input').fill('iris')
+    await until(() => page.url().includes('filter=iris'), { what: 'the search in the URL' })
+    await page.goBack()
+    const left = !page.url().includes('/list')
+    await close()
+    expect(left).toBe(true)
+  })
+
   it('a search started mid-list shows its best match', async () => {
     const { page, close } = await env.newPage({ viewport: PHONE, name: 'list-search' })
     await page.goto(`${env.base}/list.html`)
