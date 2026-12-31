@@ -52,7 +52,10 @@
 <main id="grid"><p id="note">Loading…</p></main>
 <script type="module">
 const grid = document.querySelector('#grid')
-const manyNote = (synced) => synced ? 'lines up in tests, not yet tried on real phones' : 'phones may not line up yet'
+const manyNotes = ({ manyChecked, synced }) => {
+  if (manyChecked) return [`flash checked ${manyChecked}, not yet tried on real phones`, synced ? 'lines up in tests' : 'phones may not line up yet']
+  return ['flashing not checked yet', synced ? 'lines up in tests, not yet tried on real phones' : 'phones may not line up yet']
+}
 const buttons = [...document.querySelectorAll('.filters button')]
 
 const el = (tag, props = {}, ...kids) => {
@@ -61,7 +64,7 @@ const el = (tag, props = {}, ...kids) => {
   return node
 }
 
-const card = ({ id, name, line, label, status, link, many, synced, warn, w, h }, i) => {
+const card = ({ id, name, line, label, status, link, many, manyChecked, synced, warn, w, h }, i) => {
   const src = `sheets/${id}.webp`
   const img = el('img', { loading: i < 2 ? 'eager' : 'lazy', alt: `Pictures of ${name}`, width: w, height: h, src })
   return el('article', { id },
@@ -75,7 +78,7 @@ const card = ({ id, name, line, label, status, link, many, synced, warn, w, h },
       ...(warn ? [el('p', { className: 'warn', textContent: warn })] : []),
       el('div', { className: 'buttons' },
         el('a', { className: 'go', href: link, textContent: many ? 'One screen' : 'Open' }),
-        ...(many ? [el('a', { className: 'go many', href: many }, 'Many phones', el('small', { textContent: 'flashing not checked yet' }), el('small', { textContent: manyNote(synced) }))] : []))))
+        ...(many ? [el('a', { className: 'go many', href: many }, 'Many phones', ...manyNotes({ manyChecked, synced }).map((textContent) => el('small', { textContent })))] : []))))
 }
 
 const sha256 = async (url) => {
@@ -104,7 +107,10 @@ try {
   const load = async (file) => (await fetch(file, { cache: 'no-cache' })).json()
   const [listed, checks] = await Promise.all([load('variants.json'), load('checks.json')])
   const render = (passed, which) => {
-    const variants = listed.map((v) => ({ ...v, status: v.status === 'checked' && passed.has(v.check) ? 'checked' : 'rough' }))
+    const variants = listed.map((v) => {
+      const valid = v.status === 'checked' && passed.has(v.check)
+      return { ...v, status: valid ? 'checked' : 'rough', manyChecked: valid && v.manyChecked }
+    })
     const checked = variants.filter((v) => v.status === 'checked').length
     buttons[0].textContent = `All ${variants.length}`
     buttons[1].textContent = `Flash checked ${checked}`

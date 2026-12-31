@@ -11,7 +11,8 @@
     "label": "best on the projector",
     "synced": true,
     "pin": true,
-    "check": "palace"
+    "check": "palace",
+    "manyChecked": "at 240 bpm"
   },
   {
     "id": "palace-3",
@@ -24,7 +25,8 @@
     "h": 950,
     "synced": true,
     "pin": true,
-    "check": "palace"
+    "check": "palace",
+    "manyChecked": "at 240 bpm"
   },
   {
     "id": "palace-1",
