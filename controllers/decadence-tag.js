@@ -15,8 +15,7 @@
  * STICKERS CARRY THESE LINKS. Do not change what this file, decadence-hourglass.js, wavelet-ease.js or
  * 2.frag draw for an existing link; make a new file instead.
  */
-import { make as makeStory } from './decadence-hourglass.js'
-import { listenLive, makeDj } from './decadence-dj.js'
+import * as hourglass from './decadence-hourglass.js'
 
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x))
 // the arc from red round to violet; magenta lies outside it
@@ -26,9 +25,9 @@ const tint = (hue, swayed, centre) => (hue > 0 ? clamp(hue + 0.6 * (swayed - cen
 
 export function make() {
   const fresh = !globalThis.__decadenceStory
-  const story = makeStory()
-  const dj = makeDj()
-  listenLive()
+  // a phone may still hold an older decadence-hourglass, whose make is the bare story
+  const story = (hourglass.makeStory ?? hourglass.make)()
+  const dj = hourglass.followDj?.() ?? { steer: (_, o) => o, paint: (o) => o }
   let placed = !fresh
   return (f) => {
     if (!placed) { placed = true; globalThis.__decadenceStory.pos = f.dv_start > 0 ? f.dv_start % 6 : 0 }

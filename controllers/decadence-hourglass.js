@@ -39,6 +39,9 @@
  *   ds_new ds_year ds_yearW     midnight gold 0..1, the new year, how visible its numerals are
  *
  * knob_5 STORY: 0 = auto. Above 0.02 it holds act floor(k × 6).
+ *
+ * LIVE DJ. A sticker's link lets decadence-dj lay his moves over the story. Without him, and on the
+ * link with the room camera and the recorder, the story comes out exactly as makeStory tells it.
  */
 
 const SECS_PER_ACT = 34
@@ -150,7 +153,7 @@ const makeEars = () => {
   }
 }
 
-export function make() {
+export function makeStory() {
   // State lives on the page so a hot swap resumes the story instead of restarting it.
   const S = (globalThis.__decadenceStory ??= {
     lastT: null, time: 0, pos: 0, sustE: 0, trend: 0, buildT: 0, armed: 0, frame: 1 / 60,
@@ -267,6 +270,19 @@ export function make() {
       ds_count: M.count, ds_tick: M.tick, ds_new: M.gold, ds_year: newYear, ds_yearW: M.yearW,
     }
   }
+}
+
+// decadence-dj, once it has loaded; until then, or if it never does, the story as it is
+export const followDj = () => {
+  const dj = { steer: (f, o) => o, paint: (o) => o }
+  const own = typeof location === 'undefined' || /controller=decadence-(room|tap)?(light|cam|rec)/.test(location.search)
+  if (!own) import('./decadence-dj.js').then((m) => { Object.assign(dj, m.makeDj()); m.listenLive() }).catch((e) => console.warn('no live DJ:', e.message))
+  return dj
+}
+
+export function make() {
+  const story = makeStory(), dj = followDj()
+  return (f) => dj.paint(dj.steer(f, story(f)))
 }
 
 export { ACTS }
