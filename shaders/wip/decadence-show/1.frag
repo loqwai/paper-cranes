@@ -2,18 +2,19 @@
 // @mobile: true
 // @name: sands of eternity
 // @tags: decadence, story, sand, rave
-// https://visuals.beadfamous.com/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-sands&controller=decadence-roomcam&controller=decadence-rec&fullscreen=true
+// https://visuals.beadfamous.com/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&controller=decadence-roomlight&controller=decadence-rec&fullscreen=true
 //
 //  SANDS OF ETERNITY. One hourglass of glowing sand, six acts, one continuous story:
 //  DUSK, HOURGLASS, SANDSTORM, TEMPLE, SHATTER, ETERNITY, and round again.
-//  controllers/decadence-sands.js decides what is on; this file only paints it.
+//  controllers/decadence-hourglass.js decides what is on; this file only paints it.
 //  Each act is skipped when its level is zero, so a frame pays for one or two of them.
 
 uniform float ds_dune, ds_glass, ds_flow, ds_storm, ds_temple, ds_shatter, ds_eternity, ds_trail;
 uniform float ds_hueA, ds_hueB, ds_gold;
 uniform float ds_fill, ds_ang;
 uniform float ds_wind, ds_fall, ds_swirl, ds_spin, ds_blow, ds_loop;
-uniform float ds_e, ds_b, ds_tr, ds_kick, ds_burst, ds_dt;
+uniform float ds_b0, ds_b1, ds_b2, ds_b3, ds_b4, ds_b5;      // the wavelet octave bands, low to high
+uniform float ds_e, ds_b, ds_kick, ds_snare, ds_melody, ds_burst, ds_dt;
 uniform float ds_count, ds_tick, ds_new, ds_year, ds_yearW;
 
 #define PI  3.14159265
@@ -22,6 +23,18 @@ uniform float ds_count, ds_tick, ds_new, ds_year, ds_yearW;
 
 // The palette, in linear light. Dim sand goes to violet, never to brown.
 vec3 GOLD, AMBER, NIGHT, NEON, SHADE;
+
+float band(float i) {                                         // band i, gliding between neighbours
+    return i < 1. ? mix(ds_b0, ds_b1, i) : i < 2. ? mix(ds_b1, ds_b2, i - 1.) : i < 3. ? mix(ds_b2, ds_b3, i - 2.)
+         : i < 4. ? mix(ds_b3, ds_b4, i - 3.) : mix(ds_b4, ds_b5, min(i - 4., 1.));
+}
+
+// Violet light over gold sand sums to pink. Whichever of red and blue is the lesser gives way.
+vec3 noMagenta(vec3 c) {
+    float r = min(c.r, max(c.g, .42 * c.b)), b = min(c.b, max(c.g, .1 * c.r));
+    float blue = smoothstep(-.25, .25, (c.b - c.r) / (c.b + c.r + 1e-4));
+    return vec3(mix(c.r, r, blue), c.g, mix(b, c.b, blue));
+}
 
 mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 
@@ -46,7 +59,8 @@ float grains(vec2 uv, float keep, float tw) {
 
 // brightness 0..1 to sand colour: violet shade, amber, gold
 vec3 sand(float l) {
-    return mix(mix(SHADE, AMBER, smoothstep(.2, .62, l)), GOLD, smoothstep(.5, 1., l)) * (.3 + .8 * l);
+    vec3 lit = mix(AMBER, GOLD, smoothstep(.5, 1., l)) * (.3 + .8 * l);
+    return SHADE * .5 * smoothstep(.5, .1, l) + lit * smoothstep(.18, .5, l);
 }
 
 // ── DUSK: sky and dunes ──────────────────────────────────────────────────────────────────
@@ -57,31 +71,31 @@ vec3 sky(vec2 p) {
     float band = sin(p.x * 1.7 + p.y * 2.3 + sin(p.y * 1.9 + ds_wind * .11) * 1.4);
     c += mix(NIGHT, NEON, .5 + .5 * band) * .06 * smoothstep(-1., 1., band);
     float st = grains(p * 13. + 40., .3, ds_wind * 3.) + .6 * grains(p * 23. + 7., .3, ds_wind * 4.);
-    return c + st * (.25 + .5 * ds_tr) * mix(vec3(1), NEON, .4) * smoothstep(-.1, .5, y);
+    return c + st * (.2 + 1.1 * ds_b5) * mix(vec3(1), NEON, .4) * smoothstep(-.1, .5, y);
 }
 
 vec3 dunes(vec3 c, vec2 p) {
     float sink = (1. - ds_dune) * 1.1;
-    c += mix(AMBER, NIGHT, .35) * exp(-5. * abs(p.y + .5 + sink * .4)) * .5 * ds_dune;
+    c += mix(NEON, NIGHT, .4) * exp(-5. * abs(p.y + .5 + sink * .4)) * (.3 + .35 * ds_b) * ds_dune;
     for (int i = 0; i < 3; i++) {
-        float k = float(i);
+        float k = float(i), mine = band(3. - k);
         float x = p.x * (1.15 - .22 * k) + k * 2.7 + ds_wind * (.012 + .014 * k);
         float a = x * 1.5 + .5 * sin(x * 1.1 + k);
         float ridge = 1. - abs(sin(a));                       // a sharp crest between two soft slopes
         float h = -.62 - .27 * k + (.3 - .03 * k) * ridge * ridge + .05 * sin(x * 3.1) - sink;
         float d = h - p.y;
         // spindrift: grains torn off the crest, moving with the wind
-        float gust = exp(-max(-d, 0.) * (9. - 4. * ds_e)) * step(d, 0.) * (.35 + ridge);
+        float gust = exp(-max(-d, 0.) * (10. - 7. * mine)) * step(d, 0.) * (.35 + ridge);
         vec2 g = vec2(p.x * 9. - ds_wind * (7. + 2. * k), (p.y - h) * 30. + sin(p.x * 5. + ds_wind * 2.) * .8);
-        c += AMBER * gust * grains(g, .5, ds_wind * 5.) * (.9 + 1.6 * ds_e) * ds_dune;
-        c += AMBER * gust * .07 * (1. + ds_e) * ds_dune;
+        c += AMBER * gust * grains(g, .5, ds_wind * 5.) * (.6 + 2.6 * mine) * ds_dune;
+        c += AMBER * gust * (.04 + .16 * mine) * ds_dune;
         if (d <= 0.) continue;
         float ripple = .5 + .5 * sin(d * 70. / (1. + d * 2.) + sin(x * 6. + d * 4.) * 2.2);
         // the edge between the lit and the shaded face snakes down from the crest
         float fold = a + .55 * d * sin(d * 5. + k * 2.) + .25 * d;
         float lit = smoothstep(-.05, .1 + d * .5, -sin(fold) * cos(fold) * 2.);
-        float l = (.1 + .62 * lit) * (.75 + .25 * ripple) * exp(-d * 1.3) + .7 * exp(-d * 45.);
-        l += grains(p * vec2(38., 46.) + k * 9., .22, ds_wind * 4. + p.x * 9.) * (.25 + .6 * ds_tr) * lit;
+        float l = (.1 + .62 * lit) * (.75 + .25 * ripple) * exp(-d * 1.3) + (.45 + .9 * mine) * exp(-d * (45. - 25. * mine));
+        l += grains(p * vec2(38., 46.) + k * 9., .22, ds_wind * 4. + p.x * 9.) * (.2 + .8 * ds_b5) * lit;
         vec3 body = sand(clamp(l * (.75 + .12 * k), 0., 1.) * .8) + NIGHT * .05 * (1. - lit);
         c = mix(c, body, smoothstep(0., .012, d) * smoothstep(0., .15, ds_dune));
     }
@@ -106,7 +120,7 @@ vec3 hourglass(vec3 c, vec2 q) {
     // the wall: a bright line, a soft inner fresnel, a glow outside
     vec3 rim = mix(NEON, NIGHT, .5 + .5 * sin(q.y * 3.2 + ds_wind * .7));
     c += rim * exp(-abs(d) * 110.) * inY * (.5 + 1.3 * lit) * ds_glass;
-    c += rim * exp(-abs(d) * 14.) * inY * (.1 + .3 * lit + .3 * ds_kick) * ds_glass;
+    c += rim * exp(-abs(d) * 14.) * inY * (.08 + .2 * lit + .35 * ds_b2 + .45 * ds_kick + .8 * ds_tick) * ds_glass;
     c += vec3(.8, .95, 1.) * inside * exp(-abs(q.x / w + .72 * cos(ds_ang)) * 26.) * smoothstep(.12, .4, abs(q.y)) * .5 * ds_glass;
 
     // sand: the top drains to a dimple, the bottom grows to a cone. sqrt keeps the area honest.
@@ -121,26 +135,31 @@ vec3 hourglass(vec3 c, vec2 q) {
     vec2 m = q * (isTop * 2. - 1.);                           // the two bulbs match, so a finished turn leaves no jump
     float strata = .5 + .5 * sin(m.y * 34. + sin(m.x * 7. + ds_fall * .4) * 1.6);
     float l = .42 + .14 * strata + .5 * exp(-min(max(dT, dB), 1.) * 22.) + .3 * exp(d * 16.);
-    l += (grains(s * vec2(24., 40.), .5, ds_fall * 5.) + .6 * grains(s * vec2(41., 60.) + 5., .5, ds_fall * 7.)) * (.35 + .5 * ds_e);
+    l += (grains(s * vec2(24., 40.), .5, ds_fall * 5.) + .6 * grains(s * vec2(41., 60.) + 5., .5, ds_fall * 7.)) * (.25 + .9 * ds_b4);
     c = mix(c, sand(clamp(l, 0., 1.35)) * (.75 + .35 * ds_b + .3 * ds_kick), sandIn * lit);
     c += AMBER * inside * lit * .06;
 
     // the stream, from the neck to the pile, and its splash
     float run = ds_flow * lit * smoothstep(.0, .004, ds_fill);
-    float sw = .010 + .016 * ds_b + .012 * ds_kick;
+    float sw = .008 + .022 * ds_b + .022 * ds_kick;
     float col = smoothstep(.03, 0., q.y) * smoothstep(-.012, .012, q.y - surfB);
     float fall = grains(vec2(q.x / sw * .8 + 3.5, q.y * 13. + ds_fall * 11.), .9, 0.);
     c += GOLD * run * col * (exp(-r / sw) * (.8 + .8 * ds_b) + exp(-r * r / (sw * sw * 5.)) * fall * 1.4);
     vec2 sp = vec2(q.x, q.y - surfB);
-    float splash = exp(-dot(sp, sp) * (90. - 50. * ds_b)) * inside;
-    c += GOLD * run * splash * (.3 + .9 * ds_b + .7 * ds_kick);
+    float splash = exp(-dot(sp, sp) * (90. - 40. * ds_b - 30. * ds_kick)) * inside;
+    c += GOLD * run * splash * (.2 + .9 * ds_b + 1.3 * ds_kick);
+    // snare: sparks thrown off the neck, flying further as the hit dies
+    vec2 sk = vec2(atan(q.x, q.y) * 5., log(length(q) + .02) * 5. + ds_snare * 6.);
+    c += mix(GOLD, NEON, .35) * grains(sk * 1.7, .75, 0.) * ds_snare * exp(-abs(length(q) - .75 + .6 * ds_snare) * 4.) * 2.6 * lit;
     c += AMBER * run * splash * grains(sp * 34. + vec2(0., -ds_fall * 3.), .5, ds_fall * 9.) * 1.5;
 
     // end plates and posts
     float plate = max(abs(q.x) - .5, abs(abs(q.y) - .935) - .035);
-    float notch = .6 + .4 * step(.25, abs(fract(q.x * 14.) - .5));
-    c = mix(c, sand(.5 + .4 * notch * step(plate, -.012)) * (.35 + .65 * lit), smoothstep(.006, -.006, plate) * smoothstep(.1, .5, ds_glass));
-    c += AMBER * exp(-max(plate, 0.) * 26.) * .28 * ds_glass;
+    float notch = step(.25, abs(fract(q.x * 14.) - .5));      // the end plates are a meter: bass in the middle, highs outside
+    float meter = band(floor(abs(q.x) * 14. + .5) * .72);
+    c += GOLD * notch * step(plate, -.012) * smoothstep(.15, .8, meter) * lit * 1.6;
+    c = mix(c, sand(.42 + .1 * notch + .75 * notch * meter * step(plate, -.012)) * (.35 + .65 * lit), smoothstep(.006, -.006, plate) * smoothstep(.1, .5, ds_glass));
+    c += AMBER * exp(-max(plate, 0.) * (26. - 10. * ds_kick)) * (.14 + .3 * ds_e + .3 * ds_kick) * ds_glass;
     float post = max(abs(abs(q.x) - .465) - .006, abs(q.y) - .9);
     c += AMBER * exp(-max(post, 0.) * 120.) * .5 * ds_glass;
     return c;
@@ -156,19 +175,19 @@ vec3 storm(vec2 p) {
         q += (.62 / k) * sin(q.yx * k * vec2(1.25, 1.5) + ds_swirl * vec2(1., .8) + k * vec2(1.7, 4.1));
         amp += sin(q.x + q.y) / k;
     }
-    float band = q.x * 1.6 + q.y * .7;
-    float line = pow(.5 + .5 * sin(band * 3.2), 7.);
-    float fine = pow(.5 + .5 * sin(band * 11. + amp * 2.), 5.);
+    float flow = q.x * 1.6 + q.y * .7;
+    float line = pow(.5 + .5 * sin(flow * 3.2), 8. - 5. * ds_b);   // bass thickens the currents
+    float fine = pow(.5 + .5 * sin(flow * 11. + amp * 2.), 5.);
     float hue = .5 + .5 * sin(amp * 1.5 + ds_swirl * .3);
     vec3 neon = mix(NIGHT, NEON, smoothstep(.25, .75, hue));
-    vec3 c = neon * (line * (.5 + .5 * ds_e) + .16 * fine + .05);
+    vec3 c = neon * (line * (.35 + .5 * ds_b1 + .5 * ds_kick) + fine * (.08 + .5 * ds_b3 + .5 * ds_snare) + .04);
     float gold = smoothstep(.45, .9, .5 + .5 * sin(amp * 2.3 + 2.));
-    c = mix(c, GOLD * (line * .8 + fine * .3), gold * .75);
-    vec2 g = vec2(band * 5. , (q.y - q.x) * 6. - ds_swirl * 5.);
+    c = mix(c, GOLD * (line * (.5 + .6 * ds_b2) + fine * (.15 + .5 * ds_snare)), gold * .75);
+    vec2 g = vec2(flow * 5. , (q.y - q.x) * 6. - ds_swirl * 5.);
     float gr = grains(g * 1.6, .45, ds_swirl * 9.) + .7 * grains(g * 3.1 + 11., .4, ds_swirl * 12.);
-    c += mix(GOLD, neon, .25) * gr * (.5 + .9 * ds_e + .5 * ds_tr) * (.35 + line);
+    c += mix(GOLD, neon, .25) * gr * (.3 + 1.1 * ds_b5 + .7 * ds_b4) * (.35 + line);
     float reach = ds_storm * 2.6;                             // it spreads out from the neck
-    return c * smoothstep(reach, reach - .9, length(p)) * (1. + .5 * ds_kick);
+    return c * smoothstep(reach, reach - .9, length(p));
 }
 
 // ── TEMPLE: gyroscope rings of glyphs round a sundial ────────────────────────────────────
@@ -194,12 +213,12 @@ vec3 temple(vec2 p) {
     float turn = a + ds_spin * .5;
     float rays = abs(fract(turn * 12. / TAU) - .5);
     float dial = smoothstep(.012, .0, abs(r - .2)) + smoothstep(.01, 0., abs(r - .235));
-    dial += smoothstep(.09, .03, rays * r * 1.6) * smoothstep(.25, .27, r) * smoothstep(.42 + .06 * ds_b, .3, r);
+    dial += smoothstep(.09, .03, rays * r * 1.6) * smoothstep(.25, .27, r) * smoothstep(.36 + .12 * ds_b, .3, r);
     dial += smoothstep(.13 + .02 * ds_kick, .09, r) * .9;
-    c += GOLD * dial * dust * .75 + AMBER * exp(-r * 6.) * (.35 + .5 * ds_b + .5 * ds_kick);
+    c += GOLD * dial * dust * (.5 + .4 * ds_b + .4 * ds_kick) + AMBER * exp(-r * 6.) * (.2 + .5 * ds_b + .9 * ds_kick);
 
     for (int i = 0; i < 4; i++) {
-        float k = float(i), R = .5 + .165 * k;
+        float k = float(i), R = .5 + .165 * k, mine = band(1. + k);
         float dir = mod(k, 2.) * 2. - 1.;
         float az = k * 1.3 + ds_spin * .35 * dir, tilt = .35 + .55 * (.5 + .5 * sin(ds_spin * .5 + k * 1.9));
         vec3 n = vec3(sin(tilt) * cos(az), sin(tilt) * sin(az), cos(tilt));
@@ -214,18 +233,19 @@ vec3 temple(vec2 p) {
         float band = smoothstep(1.04, .96, abs(v));
         float gl = smoothstep(.1, .03, glyph(id, vec2(fract(x) - .5, v * .58)));
         float edge = smoothstep(.14, .04, abs(abs(v) - .95));
-        float pulse = smoothstep(.75, 1., sin(id.x * 2.4 + ds_spin * 4. + k)) * (.4 + ds_e + ds_kick);
+        float note = abs(fract(id.x / cells - ds_melody + .25 * k + .5) - .5);   // the melody lights the glyph it stands on
+        float pulse = 1.5 * smoothstep(.09, .02, note) * ds_e + .8 * ds_snare * step(.6, h12(id + floor(ds_spin * 9.)));
         float near = .55 + .45 * clamp(z / R + .3, -1., 1.);
-        vec3 body = SHADE * .3 * band + sand(.5 + .3 * near) * edge * dust + mix(AMBER, GOLD, near) * gl * band * dust * (.5 + .5 * near + pulse);
-        body += mix(NEON, NIGHT, .5 + .5 * sin(ang * 2. + k)) * exp(-max(abs(v) - 1., 0.) * 3.5) * .16;
+        vec3 body = SHADE * .3 * band + sand(.5 + .3 * near) * edge * dust + mix(AMBER, GOLD, near) * gl * band * dust * (.3 + .3 * near + 1.1 * mine + pulse);
+        body += mix(NEON, NIGHT, .5 + .5 * sin(ang * 2. + k)) * exp(-max(abs(v) - 1., 0.) * 3.5) * (.08 + .4 * mine);
         c = mix(c, body, band * .85 * hold) + body * (1. - band * .85);
     }
     float a2 = atan(p.y, p.x), r2 = length(p);                // light shafts fill the hall behind the rings
     float shaft = pow(.5 + .5 * sin(a2 * 6. + ds_spin * .6 + sin(r2 * 2. - ds_spin) * .5), 4.);
     float shaft2 = pow(.5 + .5 * sin(a2 * 9. - ds_spin * .8), 6.);
-    c += (mix(NIGHT, AMBER, exp(-r2 * 1.1)) * shaft + NEON * .7 * shaft2) * (.16 + .3 * ds_b + .3 * ds_kick) * smoothstep(.12, .5, r2) * exp(-r2 * .45);
+    c += (mix(NIGHT, NEON, exp(-r2 * 1.1)) * shaft + NEON * .7 * shaft2) * (.12 + .4 * ds_b2 + .35 * ds_kick) * smoothstep(.12, .5, r2) * exp(-r2 * .45);
     vec2 g = p * rot(ds_spin * .2);
-    c += GOLD * grains(g * 15., .3, ds_spin * 14.) * (.2 + .8 * loose + .5 * ds_tr) * smoothstep(1.7, .3, length(p));
+    c += GOLD * grains(g * 15., .3, ds_spin * 14.) * (.2 + .8 * loose + 1.1 * ds_b5) * smoothstep(1.7, .3, length(p));
     return c * hold;
 }
 
@@ -243,7 +263,7 @@ vec3 shatter(vec2 p) {
         vec2 f = fract(uv) - .5;
         float s = smoothstep(.34, 0., abs(f.x + (h.x - .5) * .4)) * smoothstep(-.5, .35, f.y) * smoothstep(.5, .4, f.y);
         vec3 tint = h.y < mix(.62, 1., ds_new) ? GOLD : h.y < .82 ? NEON : NIGHT * 1.4;
-        c += tint * s * step(.45, h.z) * smoothstep(.03, .4, r) * (.65 + .8 * ds_e + .6 * ds_burst);
+        c += tint * s * step(.45, h.z) * smoothstep(.03, .4, r) * (.45 + 1.1 * band(1. + 2. * k) + .6 * ds_burst);
     }
     for (int i = 0; i < 3; i++) {                             // shards: tumbling triangles, zooming
         float k = float(i), z = fract(ds_blow * .22 + k / 3.);
@@ -252,24 +272,23 @@ vec3 shatter(vec2 p) {
         vec2 f = (fract(q) - .5 - (h.xy - .5) * .3) * rot(h.z * TAU + ds_blow * (h.x - .5) * 3.);
         f.x *= 1. + .8 * sin(ds_blow * 2. + h.y * TAU);
         float d = max(max(dot(f, vec2(.87, .5)), dot(f, vec2(-.87, .5 + .3 * h.x))), -f.y) - .1 - .09 * h.y;
-        float fade = smoothstep(0., .25, z) * smoothstep(1., .75, z) * step(.35, h.z);
+        vec2 cell = abs(fract(q) - .5);                       // a shard's glow ends before its cell does
+        float fade = smoothstep(0., .25, z) * smoothstep(1., .75, z) * step(.35, h.z) * smoothstep(.5, .36, max(cell.x, cell.y));
         vec3 ir = mix(NEON, mix(NIGHT, GOLD, h.x), .5 + .5 * sin(f.x * 9. + h.y * 9. + ds_blow));
-        c += ir * fade * (exp(-abs(d) * 55.) * 1.1 + .2 * smoothstep(0., -.02, d) + .1 * exp(-max(d, 0.) * 14.));
+        c += ir * fade * (exp(-abs(d) * 55.) * (.7 + 1.6 * ds_snare) + .2 * smoothstep(0., -.02, d) + .1 * exp(-max(d, 0.) * 14.));
     }
-    float wave = r - (1. - ds_burst) * 2.6 - .05;             // the ring of the break itself
-    c += mix(GOLD, NEON, smoothstep(-.05, .12, wave)) * exp(-abs(wave) * 11.) * ds_burst * 1.4;
     float core = exp(-r * (4.2 - 2. * ds_new - .8 * ds_b));
-    vec3 heart = mix(mix(NIGHT, AMBER, smoothstep(.15, .5, core)), GOLD, smoothstep(.35, .8, core));
-    c += heart * core * (.9 + .6 * ds_b + 1.2 * ds_burst + 1.1 * ds_new);
+    vec3 heart = NIGHT * smoothstep(.3, .1, core) + mix(AMBER, GOLD, smoothstep(.35, .8, core)) * smoothstep(.2, .55, core);
+    c += heart * core * (.6 + .8 * ds_b + .7 * ds_kick + 1.2 * ds_burst + 1.1 * ds_new);
     c += mix(NIGHT, NEON, .5 + .5 * sin(a * TAU * 3. + lr * 3. - ds_blow)) * .1;
     return c;
 }
 
 // ── ETERNITY: a river of sand round a lemniscate, which is an hourglass on its side ──────
 vec3 eternity(vec2 p, float halfW) {
-    float a = mix(1.02, min(1.02, halfW * .88), smoothstep(.35, .95, abs(sin(ds_ang))));
+    float a = mix(1.02, min(1.02, halfW * .8), smoothstep(.35, .95, abs(sin(ds_ang))));
     vec2 q = p * rot(ds_ang + PI / 2.) / a;
-    q *= 1. - .03 * ds_kick;
+    q *= 1. - .1 * ds_kick;
     float r2 = dot(q, q) + 1e-4;
     float F = r2 * r2 - (q.x * q.x - q.y * q.y);
     vec2 G = 4. * r2 * q - 2. * vec2(q.x, -q.y);
@@ -278,7 +297,7 @@ vec3 eternity(vec2 p, float halfW) {
     float t = atan(s, sqrt(1. - s * s));                      // the curve's own parameter, sin t = y / x
     if (q.x < 0.) t = PI + t;
     float u = t / TAU;
-    float wid = .075 + .035 * sin(t * 2. + ds_loop) + .03 * ds_b;
+    float wid = .075 + .035 * sin(t * 2. + ds_loop) + .05 * ds_b;
     // above and below the crossing the parameter jumps, and no curve is there to need it
     float seam = smoothstep(1.7, .95, abs(q.y) / (abs(q.x) + .02));
     float body = exp(-d * d / (wid * wid)) * seam;
@@ -289,19 +308,20 @@ vec3 eternity(vec2 p, float halfW) {
         g.x = mod(g.x, n);
         sparkle += grains(g, .6, ds_loop * 11.) * exp(-d * d / (wid * wid * (1.4 + 1.6 * k)));
     }
-    float comet = pow(.5 + .5 * cos(t - ds_loop * 2.4), 6.);
+    // everything along the curve repeats twice round it, so the two branches agree where they cross
+    float comet = pow(.5 + .5 * cos(t * 2. - ds_loop * 2.4), 6.);
     float strand = pow(.5 + .5 * sin(d * 60. + sin(t * 2. - ds_loop) * 3.), 3.);
-    vec3 edge = mix(NEON, NIGHT, .5 + .5 * sin(t + ds_loop * .7));
-    vec3 c = mix(edge, AMBER, body) * body * (.18 + .3 * strand + .2 * ds_e);
-    c += GOLD * sparkle * seam * (.75 + .5 * ds_e) + GOLD * body * comet * .7;
-    c += mix(edge, NIGHT, 1. - seam) * exp(-abs(d) * 7.) * (.2 + .3 * ds_b);
+    vec3 edge = mix(NEON, NIGHT, .5 + .5 * sin(t * 2. + ds_loop * .7));
+    vec3 c = (edge * (1. - body) + AMBER * body) * body * (.12 + strand * (.15 + .7 * ds_b2) + .15 * ds_b1);
+    c += GOLD * sparkle * seam * (.4 + 1.1 * ds_b5 + .8 * ds_snare) + GOLD * body * comet * (.4 + .8 * ds_b3);
+    c += mix(edge, NIGHT, 1. - seam) * exp(-abs(d) * 7.) * (.12 + .45 * ds_b);
     c += GOLD * exp(-r2 * 70.) * (.5 + .6 * ds_b + .6 * ds_kick);
     // the curves around it (Cassini ovals, the same family) carry the current out to the screen's edge
     float L = .5 * log(r2 * r2 - 2. * (q.x * q.x - q.y * q.y) + 1.);
     float line = pow(.5 + .5 * sin(L * 11. - ds_loop * 1.6), 14.) * smoothstep(.05, .5, abs(L)) * exp(-abs(L) * .55);
     float along = .35 + .65 * pow(.5 + .5 * sin(atan(q.y, q.x) * 3. + L * 4. - ds_loop * 2.), 2.);
-    c += mix(NIGHT, NEON, .5 + .5 * sin(L * 2.5 - ds_loop * .5)) * line * along * (.55 + .7 * ds_e);
-    c += AMBER * line * grains(q * 26., .5, ds_loop * 9.) * 1.6;
+    c += mix(NIGHT, NEON, .5 + .5 * sin(L * 2.5 - ds_loop * .5)) * line * along * (.1 + .5 * ds_b4);
+    c += mix(AMBER, NEON, .3) * line * grains(q * 26., .6, ds_loop * 9.) * (.7 + 1.6 * ds_b3);
     return c;
 }
 
@@ -356,10 +376,12 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float unit = min(.36 * res.y, .8 * res.x);                // the glass fits a tall screen and a square one
     vec2 p = (fragCoord - .5 * res) / unit;
     float halfW = .5 * res.x / unit;
+    float far = length(p), wave = far - (1. - ds_burst) * 3.;  // a drop bends the picture outward as it passes
+    p -= p / (far + .05) * exp(-wave * wave * 30.) * ds_burst * .16;
 
     GOLD  = max(oklch2rgb(vec3(.86, .165, ds_gold + .08)), 0.);
     AMBER = max(oklch2rgb(vec3(.72, .175, ds_gold - .32)), 0.);
-    SHADE = max(oklch2rgb(vec3(.36, .15, ds_hueA + .35)), 0.);
+    SHADE = max(oklch2rgb(vec3(.36, .15, min(ds_hueA + .1, 5.2))), 0.);
     NIGHT = max(oklch2rgb(vec3(.62, .235, ds_hueA)), 0.);
     NEON  = max(oklch2rgb(vec3(.80, .155, ds_hueB)), 0.);
 
@@ -369,8 +391,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         vec3 s = storm(p);
         c = c * (1. - .7 * ds_storm * smoothstep(0., .5, max(s.r, max(s.g, s.b)))) + s * min(1., ds_storm * 1.5);
     }
-    if (ds_glass > ON) c = hourglass(c, p * rot(ds_ang) * (1. - .025 * ds_kick));
-    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * mix(1.2, 1., smoothstep(.6, 1., halfW)));
+    if (ds_glass > ON) c = hourglass(c, p * rot(ds_ang) * (1. - .09 * ds_kick));
+    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - .08 * ds_kick));
     if (ds_eternity > ON) c += eternity(p, halfW) * ds_eternity;
     if (ds_shatter > ON) c = c * (1. - .7 * ds_shatter) + shatter(p) * ds_shatter;
 
@@ -385,17 +407,16 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     if (ds_count >= 0.) {
         int n = int(ceil(ds_count));
-        float ring = abs(length(p) - 1.5 * fract(ds_count));  // a ring closes in on every second
-        c += NEON * exp(-ring * 16.) * .9;
         float s = .36 * (1. + .22 * ds_tick) * min(1., halfW / .8);
         c = numerals(c, p, number(p / s, n, n > 9 ? 2 : 1), 1., ds_tick);
     }
     if (ds_yearW > ON) {
-        float s = min(.3, halfW / 3.8);
+        float s = min(.3, halfW / 4.2);
         c = numerals(c, p, number(p / s, int(ds_year + .5), 4), ds_yearW, .15 + .3 * ds_kick);
     }
 
     c *= 1. - .25 * smoothstep(.9, 1.9, length(p));
+    c = noMagenta(max(c, 0.));
     float m = max(c.r, max(c.g, c.b)) + 1e-4;                 // soft ceiling that keeps the hue: no white-out
     c *= (1. - exp(-1.35 * m)) / m;
     fragColor = vec4(sqrt(max(c, 0.)), 1.);

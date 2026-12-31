@@ -4,7 +4,7 @@ One hourglass of glowing sand for Decadence Arizona (Phoenix Raceway, 2026-12-30
 of Eternity"). Original visuals only: no festival logos or artwork. Modelled on `btsm-show`.
 
 ```
-?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-sands&controller=decadence-roomcam&controller=decadence-rec&fullscreen=true
+?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&controller=decadence-roomlight&controller=decadence-rec&fullscreen=true
 ```
 
 | # | act | what you see | `knob_5` |
@@ -50,7 +50,7 @@ All levels are multiplied by `quietGate`. All motion is `phase += rate * dt` in 
 - The palette is in linear light. Dim sand goes to violet, because dim gold is brown.
 - The final soft ceiling lifts dark values. `prevAt` undoes it; without that, trails never fade.
 - Each act is behind a level check, so a frame pays for one or two acts.
-- `decadence-roomcam` and `decadence-rec` are copies of the BTSM ones, not imports. A phone's service
+- `decadence-roomlight` and `decadence-rec` are copies of the BTSM ones, not imports. A phone's service
   worker can hold an old copy of a file, so a new export added to a BTSM file could be missing there.
   The camera steers only the two night hues; the sand stays gold. It is never shown.
 
@@ -67,6 +67,6 @@ The first cut, written on the evening of Dec 30 as the gates opened. Then, the s
   `btsm-show/2`. Not measured on a phone.
 - Testing with sound: Playwright stalls `audioWorklet.addModule`, so every feature stays empty there.
   Launch Chromium directly with `--use-file-for-fake-audio-capture=<wav>` instead.
-- `decadence-story` is now `decadence-sands`; the old name forwards to it. Measured on the preview: a
+- `decadence-story` is now `decadence-hourglass`; the old name forwards to it. Measured on the preview: a
   browser that had opened the first version got the new shader at once, but ran the old controller for
   that whole visit. After changing a controller for a live show, give it a new name.
