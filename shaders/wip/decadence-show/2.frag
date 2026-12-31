@@ -306,6 +306,7 @@ vec3 hourglass(vec3 c, vec2 q) {
 
 // ── SANDSTORM: domain-warped neon currents with grains riding them ───────────────────────
 vec3 storm(vec2 p) {
+    float turn = IS(dv_flow, 5.) ? ds_swirl * .5 : ds_swirl;   // tight contours sweep past fast enough to flash: slow them
     vec2 q = p * 1.25;
     if (IS(dv_flow, 1.)) q = vec2(sqrt(q.x * q.x + .004) * 1.25, q.y);
     if (IS(dv_flow, 2.)) {
@@ -313,22 +314,22 @@ vec3 storm(vec2 p) {
         a = abs(mod(a, w) - .5 * w);
         q = length(q) * vec2(cos(a), sin(a)) * 1.4;
     }
-    if (IS(dv_flow, 3.)) q *= rot(2.6 * log(length(q) + .12) - ds_swirl * .3);
-    if (IS(dv_flow, 4.)) q = vec2(q.x * 2.3, q.y * .5 + ds_swirl * .5);
+    if (IS(dv_flow, 3.)) q *= rot(2.6 * log(length(q) + .12) - turn * .3);
+    if (IS(dv_flow, 4.)) q = vec2(q.x * 2.3, q.y * .5 + turn * .5);
     if (IS(dv_flow, 5.)) q *= .62;
     q += dv_seed * vec2(5.3, 3.7) * (IS(dv_flow, 2.) || IS(dv_flow, 1.) ? .3 : 1.);
-    q *= rot(.5 * exp(-dot(p, p) * .8) * sin(ds_swirl * .5) + ds_swirl * .12);
+    q *= rot(.5 * exp(-dot(p, p) * .8) * sin(turn * .5) + turn * .12);
     float amp = .0;
     for (int i = 1; i < 5; i++) {
         float k = float(i);
-        q += (.62 / k) * sin(q.yx * k * vec2(1.25, 1.5) + ds_swirl * vec2(1., .8) + k * vec2(1.7, 4.1));
+        q += (.62 / k) * sin(q.yx * k * vec2(1.25, 1.5) + turn * vec2(1., .8) + k * vec2(1.7, 4.1));
         amp += sin(q.x + q.y) / k;
     }
     float flow = q.x * 1.6 + q.y * .7;
     if (IS(dv_flow, 5.)) flow *= 3.4;
     float line = pow(.5 + .5 * sin(flow * 3.2), 8. - 5. * ds_b);   // bass thickens the currents
     float fine = pow(.5 + .5 * sin(flow * 11. + amp * 2.), 5.);
-    float hue = .5 + .5 * sin(amp * 1.5 + ds_swirl * .3);
+    float hue = .5 + .5 * sin(amp * 1.5 + turn * .3);
     vec3 neon = mix(NIGHT, NEON, smoothstep(.25, .75, hue));
     vec3 c = neon * (line * (.35 + .5 * ds_b1 + .5 * ds_kick) + fine * (.08 + .5 * ds_b3 + .5 * ds_snare) + .04);
     float gold = smoothstep(.45, .9, .5 + .5 * sin(amp * 2.3 + 2.));
