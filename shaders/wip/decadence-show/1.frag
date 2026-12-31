@@ -2,7 +2,7 @@
 // @mobile: true
 // @name: sands of eternity
 // @tags: decadence, story, sand, rave
-// https://visuals.beadfamous.com/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&controller=decadence-roomlight&controller=decadence-rec&fullscreen=true
+// https://visuals.beadfamous.com/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&controller=decadence-roomlight&controller=decadence-taprec&fullscreen=true
 //
 //  SANDS OF ETERNITY. One hourglass of glowing sand, six acts, one continuous story:
 //  DUSK, HOURGLASS, SANDSTORM, TEMPLE, SHATTER, ETERNITY, and round again.
