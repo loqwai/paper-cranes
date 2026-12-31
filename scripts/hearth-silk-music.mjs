@@ -46,8 +46,8 @@ const measure = async ({ bpm, tile }) => {
                 const t = (performance.now() - start) / 1000
                 small.drawImage(source, 0, 0, W, H)
                 const px = small.getImageData(0, 0, W, H).data
-                frames.push(Array.from({ length: W * H }, (_, i) => Math.round((0.2126 * linear[px[i * 4]] + 0.7152 * linear[px[i * 4 + 1]] + 0.0722 * linear[px[i * 4 + 2]]) * 1000) / 1000
-                    + (strobe && i % W < 12 && Math.floor(t * strobe * 2) % 2 ? 0.12 : 0)))
+                frames.push(Uint16Array.from({ length: W * H }, (_, i) => Math.round((0.2126 * linear[px[i * 4]] + 0.7152 * linear[px[i * 4 + 1]] + 0.0722 * linear[px[i * 4 + 2]]) * 1000)
+                    + (strobe && i % W < 12 && Math.floor(t * strobe * 2) % 2 ? 120 : 0)))
                 times.push(t)
                 const f = window.cranes.controllerFeatures
                 swell.push(f.hs_swell); spark.push(f.hs_spark); dance.push(f.hs_time); energy.push(window.cranes.measuredAudioFeatures.energy)
@@ -56,9 +56,14 @@ const measure = async ({ bpm, tile }) => {
             }
             requestAnimationFrame(step)
         })
-        return { frames, times, swell, spark, dance, energy, drawn: window.cranes.frameCount - drawn, size: [source.width, source.height] }
+        // As one packed string: Firefox hands over millions of separate numbers far too slowly.
+        const packed = await new Promise(done => { const reader = new FileReader(); reader.onload = () => done(reader.result.split(',')[1]); reader.readAsDataURL(new Blob(frames)) })
+        return { packed, spots: W * H, times, swell, spark, dance, energy, drawn: window.cranes.frameCount - drawn, size: [source.width, source.height] }
     }, { seconds, strobe })
     await context.close()
+    const bytes = Buffer.from(run.packed, 'base64')
+    const all = new Uint16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length))
+    run.frames = run.times.map((_, f) => Array.from(all.subarray(f * run.spots, (f + 1) * run.spots), v => v / 1000))
     const mean = run.frames.map(f => f.reduce((a, b) => a + b) / f.length)
     const range = (v) => [Math.min(...v), Math.max(...v)].map(x => Number(x.toFixed(3)))
     const pace = run.dance.flatMap((d, i) => (i >= 60 ? [(d - run.dance[i - 60]) / (run.times[i] - run.times[i - 60])] : [])).filter(v => v > 0)
