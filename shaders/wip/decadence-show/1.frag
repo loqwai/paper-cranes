@@ -2,11 +2,11 @@
 // @mobile: true
 // @name: sands of eternity
 // @tags: decadence, story, sand, rave
-// https://visuals.beadfamous.com/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-story&controller=decadence-roomcam&controller=decadence-rec&fullscreen=true
+// https://visuals.beadfamous.com/?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-sands&controller=decadence-roomcam&controller=decadence-rec&fullscreen=true
 //
 //  SANDS OF ETERNITY. One hourglass of glowing sand, six acts, one continuous story:
 //  DUSK, HOURGLASS, SANDSTORM, TEMPLE, SHATTER, ETERNITY, and round again.
-//  controllers/decadence-story.js decides what is on; this file only paints it.
+//  controllers/decadence-sands.js decides what is on; this file only paints it.
 //  Each act is skipped when its level is zero, so a frame pays for one or two of them.
 
 uniform float ds_dune, ds_glass, ds_flow, ds_storm, ds_temple, ds_shatter, ds_eternity, ds_trail;
@@ -107,10 +107,10 @@ vec3 hourglass(vec3 c, vec2 q) {
     vec3 rim = mix(NEON, NIGHT, .5 + .5 * sin(q.y * 3.2 + ds_wind * .7));
     c += rim * exp(-abs(d) * 110.) * inY * (.5 + 1.3 * lit) * ds_glass;
     c += rim * exp(-abs(d) * 14.) * inY * (.1 + .3 * lit + .3 * ds_kick) * ds_glass;
-    c += vec3(.8, .95, 1.) * inside * exp(-abs(q.x / w + .72) * 26.) * smoothstep(.12, .4, abs(q.y)) * .5 * ds_glass;
+    c += vec3(.8, .95, 1.) * inside * exp(-abs(q.x / w + .72 * cos(ds_ang)) * 26.) * smoothstep(.12, .4, abs(q.y)) * .5 * ds_glass;
 
     // sand: the top drains to a dimple, the bottom grows to a cone. sqrt keeps the area honest.
-    float top = .8 * sqrt(ds_fill), bot = .8 * (1. - sqrt(ds_fill));
+    float top = .885 * sqrt(ds_fill), bot = .8 * (1. - sqrt(ds_fill));
     float r = abs(q.x);
     float surfT = top - .035 * smoothstep(0., .2, top) * exp(-r * r * 34.);
     float surfB = -.89 + bot * (1.06 - .5 * r) - .05 * r * r;
@@ -118,7 +118,8 @@ vec3 hourglass(vec3 c, vec2 q) {
     float sandIn = max(smoothstep(0., .01, dT), smoothstep(0., .01, dB)) * inside;
     float isTop = step(0., q.y);
     vec2 s = vec2(q.x / (.25 + w), q.y + isTop * ds_fall * .16 * ds_flow);
-    float strata = .5 + .5 * sin(q.y * 34. + sin(q.x * 7. + ds_fall * .4) * 1.6);
+    vec2 m = q * (isTop * 2. - 1.);                           // the two bulbs match, so a finished turn leaves no jump
+    float strata = .5 + .5 * sin(m.y * 34. + sin(m.x * 7. + ds_fall * .4) * 1.6);
     float l = .42 + .14 * strata + .5 * exp(-min(max(dT, dB), 1.) * 22.) + .3 * exp(d * 16.);
     l += (grains(s * vec2(24., 40.), .5, ds_fall * 5.) + .6 * grains(s * vec2(41., 60.) + 5., .5, ds_fall * 7.)) * (.35 + .5 * ds_e);
     c = mix(c, sand(clamp(l, 0., 1.35)) * (.75 + .35 * ds_b + .3 * ds_kick), sandIn * lit);

@@ -1,8 +1,8 @@
 /**
  * decadence-roomcam — the room colours the night around the sand.
  *
- * Chain it AFTER decadence-story:
- *   ?wavelet=true&controller=wavelet-ease&controller=decadence-story&controller=decadence-roomcam
+ * Chain it AFTER decadence-sands:
+ *   ?wavelet=true&controller=wavelet-ease&controller=decadence-sands&controller=decadence-roomcam
  *
  * Opens the back camera (front if there is none), samples a tiny frame a few times a second, finds
  * the room's two strongest colours (an Oklab hue histogram weighted by chroma) and pulls the

@@ -4,7 +4,7 @@ One hourglass of glowing sand for Decadence Arizona (Phoenix Raceway, 2026-12-30
 of Eternity"). Original visuals only: no festival logos or artwork. Modelled on `btsm-show`.
 
 ```
-?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-story&controller=decadence-roomcam&controller=decadence-rec&fullscreen=true
+?shader=wip/decadence-show/1&wavelet=true&controller=wavelet-ease&controller=decadence-sands&controller=decadence-roomcam&controller=decadence-rec&fullscreen=true
 ```
 
 | # | act | what you see | `knob_5` |
@@ -67,3 +67,6 @@ The first cut, written on the evening of Dec 30 as the gates opened. Then, the s
   `btsm-show/2`. Not measured on a phone.
 - Testing with sound: Playwright stalls `audioWorklet.addModule`, so every feature stays empty there.
   Launch Chromium directly with `--use-file-for-fake-audio-capture=<wav>` instead.
+- `decadence-story` is now `decadence-sands`; the old name forwards to it. Measured on the preview: a
+  browser that had opened the first version got the new shader at once, but ran the old controller for
+  that whole visit. After changing a controller for a live show, give it a new name.

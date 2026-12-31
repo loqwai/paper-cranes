@@ -1,6 +1,6 @@
 /**
  * decadence-rec — a record button for the show. Chain it LAST:
- *   …&controller=decadence-story&controller=decadence-roomcam&controller=decadence-rec
+ *   …&controller=decadence-sands&controller=decadence-roomcam&controller=decadence-rec
  *
  * A round button top-left: tap to start (it turns into a pulsing red dot and a timer), tap again
  * to stop and the video downloads to the phone. It records what is on screen: the visuals canvas
