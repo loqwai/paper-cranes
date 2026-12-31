@@ -53,7 +53,8 @@
     "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "synced": true,
     "pin": true,
-    "check": "palace"
+    "check": "palace",
+    "manyChecked": "at 240 bpm"
   },
   {
     "id": "palace-4",
@@ -66,7 +67,8 @@
     "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "synced": true,
     "pin": true,
-    "check": "palace"
+    "check": "palace",
+    "manyChecked": "at 240 bpm"
   },
   {
     "id": "palace-5",
@@ -79,7 +81,8 @@
     "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "synced": true,
     "pin": true,
-    "check": "palace"
+    "check": "palace",
+    "manyChecked": "at 240 bpm"
   },
   {
     "id": "plasma",
