@@ -18,6 +18,7 @@
  *             every second beat, and the glow of the bands lets go too slowly to pulse between them.
  *             Shards that sweep past a spot too fast flicker it just the same, so a drop throws them
  *             hard once and then lets them coast slowly, and taps close behind it do not throw again.
+ *             The sandstorm's swirl does the same, so the speed fader can slow it but not hurry it.
  * FORWARD     phases only gain; the glass is one phase too: 0..1 it empties, 1..2 it turns over, and
  *             an empty glass at half a turn is a full one at none, so 2 is 0.
  */
@@ -159,7 +160,7 @@ export function makeDj() {
     for (const k of PHASES) {
       const step = o['ds_' + k] - (last[k] ?? o['ds_' + k])
       last[k] = o['ds_' + k]
-      const rate = k === 'blow' ? mix(Math.min(speed, 1), Math.min(speed, 0.8), drop) : speed
+      const rate = k === 'blow' ? mix(Math.min(speed, 1), Math.min(speed, 0.8), drop) : k === 'swirl' ? Math.min(speed, 1) : speed
       if (rate !== 1) ahead[k] += step * (rate - 1)
       if (k === 'blow' && surge > 0) ahead[k] += dt * surge
       out['ds_' + k] = o['ds_' + k] + ahead[k]

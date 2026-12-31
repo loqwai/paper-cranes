@@ -163,6 +163,19 @@ describe('decadence-dj', () => {
     } })
   })
 
+  it.each([3, 0])('lets the speed fader slow the sandstorm but never hurry it, with act %i', (dj_act) => {
+    const swirled = (dj_speed) => {
+      now = 0                                            // the same music each time
+      delete globalThis.__decadenceStory
+      const r = rig()
+      r.run(20, { dj_on: 1, dj_act, dj_speed, knob_5: 0.42 })
+      return r.frames.at(-1).out.ds_swirl - r.frames[600].out.ds_swirl
+    }
+    const middle = swirled(0.5)
+    for (const fast of [0.6, 0.8, 1]) expect(swirled(fast)).toBeCloseTo(middle, 2)
+    expect(swirled(0)).toBeLessThan(middle * 0.6)
+  })
+
   it('turns the glass forward through every change of act', () => {
     const r = rig()
     r.run(150, (t) => ({ dj_on: 1, dj_act: [2, 6, 2, 0, 3, 6, 0, 5, 2][Math.floor(t / 9) % 9] }))
