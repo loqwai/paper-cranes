@@ -271,7 +271,11 @@
     "w": 1000,
     "h": 846,
     "check": "plasma",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
+    "manyChecked": "at 240 bpm",
+    "synced": true,
+    "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place."
   },
   {
     "id": "plasma-2",
@@ -282,7 +286,11 @@
     "w": 1000,
     "h": 846,
     "check": "plasma",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
+    "manyChecked": "at 240 bpm",
+    "synced": true,
+    "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place."
   },
   {
     "id": "plasma-1",
@@ -293,7 +301,11 @@
     "w": 1000,
     "h": 846,
     "check": "plasma",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
+    "manyChecked": "at 240 bpm",
+    "synced": true,
+    "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place."
   },
   {
     "id": "coal-deep",
