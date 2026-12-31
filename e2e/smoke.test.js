@@ -8,6 +8,17 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { startSmoke, hasTarget, until, untilRendered, PHONE } from './smoke-env.js'
 
 const MISSING = 'does-not-exist-xyz'
+
+// Two fingers spreading apart. Input.synthesizePinchGesture does not zoom headless Chromium; raw touches do.
+const pinchOpen = async (page) => {
+  const cdp = await page.context().newCDPSession(page)
+  const fingers = (gap) => [{ x: 195, y: 400 - gap, id: 0 }, { x: 195, y: 400 + gap, id: 1 }]
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(60) })
+  for (let gap = 66; gap <= 180; gap += 6) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(gap) })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+}
+const pageZoom = (page) => page.evaluate(() => visualViewport.scale)
+
 let env
 if (!hasTarget()) console.warn('[e2e] smoke suite skipped: no dist/ (run `npm run build`) and no E2E_BASE_URL')
 
@@ -58,6 +69,39 @@ describe.skipIf(!hasTarget())('smoke', () => {
     expect(links).toBeGreaterThan(100)
     expect(scrollWidth).toBeLessThanOrEqual(PHONE.width)
     expect(pageErrors).toEqual([])
+  })
+
+  it('pinching a shader in Peek does not zoom the list, and a zoomed list resets on load', async () => {
+    // A phone refuses fullscreen for a pinch; fullscreen would hide the bug.
+    const init = 'Element.prototype.requestFullscreen = () => Promise.reject(new Error("refused"))'
+    const { page, close } = await env.newPage({ viewport: PHONE, init, touch: true, name: 'list-peek-pinch' })
+    await page.goto(`${env.base}/list.html?filter=plasma`)
+    await page.getByTitle('Peek').first().tap()
+    await page.frameLocator('.perform iframe').locator('#visualizer').waitFor()
+    await pinchOpen(page)
+    const inPeek = await pageZoom(page)
+    await page.locator('.perform-bar button', { hasText: 'Close' }).evaluate(button => button.click())
+    await pinchOpen(page)
+    const onList = await until(async () => { const zoom = await pageZoom(page); return zoom > 1 && zoom }, { what: 'the list to pinch zoom' })
+    await page.reload()
+    await page.getByTitle('Peek').first().waitFor()
+    await until(async () => await pageZoom(page) === 1, { what: 'the list to return to 1x' })
+    await close()
+    expect(inPeek).toBe(1)
+    expect(onList).toBeGreaterThan(1)
+  })
+
+  it('a search started mid-list shows its best match', async () => {
+    const { page, close } = await env.newPage({ viewport: PHONE, name: 'list-search' })
+    await page.goto(`${env.base}/list.html`)
+    await page.getByTitle('Peek').first().waitFor()
+    await page.evaluate(() => window.scrollTo(0, 4000))
+    await until(() => page.evaluate(() => window.scrollY > 3000), { what: 'the list to scroll' })
+    await page.locator('.find-input').fill('iris')
+    await until(() => page.evaluate(() => /\d+ matches/.test(document.body.innerText)), { what: 'the results' })
+    const scrollY = await page.evaluate(() => window.scrollY)
+    await close()
+    expect(scrollY).toBe(0)
   })
 
   for (const value of ['null', '{}', '5']) {
