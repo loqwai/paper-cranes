@@ -5,7 +5,7 @@
 import { firefox } from 'playwright'
 import { appendFileSync, readFileSync, writeFileSync } from 'fs'
 import { execSync } from 'child_process'
-import { SATURATED, worstFlashing, worstRedFlashing } from './hearth-silk-swings.mjs'
+import { connectedShare, rednessOf, worstFlashing, worstRedFlashing } from './hearth-silk-swings.mjs'
 
 const [base, scene, ...rest] = process.argv.slice(2)
 const opt = (name, fallback) => { const i = rest.indexOf(`--${name}`); return i < 0 ? fallback : rest[i + 1] }
@@ -36,7 +36,8 @@ const measure = async ({ bpm, tile }) => {
     await page.goto(`${base}/?shader=redaphid/wip/the-hearth/silk-${scene}&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-${scene}&grid=0${tile ? `&tile=${tile}` : ''}${opt('extra', '')}&audio_file=/test-audio/verify-drop${bpm}.wav`, { waitUntil: 'commit' })
     await page.waitForFunction(() => window.cranes?.controllerFeatures?.hs_time !== undefined && window.cranes.waveletProcessor && window.cranes.measuredAudioFeatures?.energy > 0, null, { timeout: 120000 }).catch(async e => { console.log(await page.evaluate(() => ({ keys: Object.keys(window.cranes?.controllerFeatures ?? {}).length, frames: window.cranes?.frameCount, error: window.cranes?.error, url: location.href }))); throw e })
     await assertFresh()
-    const run = await page.evaluate(async ({ seconds, strobe, redStrobe, SATURATED }) => {
+    const run = await page.evaluate(async ({ seconds, strobe, redStrobe, redness }) => {
+        const rednessOf = new Function(`return ${redness}`)()
         const [W, H] = [48, 48]
         const small = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true })
         const source = document.querySelector('canvas')
@@ -51,10 +52,7 @@ const measure = async ({ bpm, tile }) => {
                 const px = small.getImageData(0, 0, W, H).data
                 frames.push(Uint16Array.from({ length: W * H }, (_, i) => Math.round((0.2126 * linear[px[i * 4]] + 0.7152 * linear[px[i * 4 + 1]] + 0.0722 * linear[px[i * 4 + 2]]) * 1000)
                     + (strobe && i % W < 12 && Math.floor(t * strobe * 2) % 2 ? 120 : 0)))
-                reds.push(Uint16Array.from({ length: W * H }, (_, i) => {
-                    const [r, g, b] = [linear[px[i * 4]], linear[px[i * 4 + 1]], linear[px[i * 4 + 2]]]
-                    return Math.round(1000 * Math.max(0, r - g - b)) + (r > 0 && r / (r + g + b) >= 0.8 ? SATURATED : 0)
-                }))
+                reds.push(Uint16Array.from({ length: W * H }, (_, i) => Math.round(10 * rednessOf(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]))))
                 times.push(t)
                 const f = window.cranes.controllerFeatures
                 swell.push(f.hs_swell); spark.push(f.hs_spark); dance.push(f.hs_time); energy.push(window.cranes.measuredAudioFeatures.energy)
@@ -66,12 +64,12 @@ const measure = async ({ bpm, tile }) => {
         // As one packed string: Firefox hands over millions of separate numbers far too slowly.
         const packed = await new Promise(done => { const reader = new FileReader(); reader.onload = () => done(reader.result.split(',')[1]); reader.readAsDataURL(new Blob([...frames, ...reds])) })
         return { packed, spots: W * H, times, swell, spark, dance, energy, drawn: window.cranes.frameCount - drawn, size: [source.width, source.height] }
-    }, { seconds, strobe, redStrobe, SATURATED })
+    }, { seconds, strobe, redStrobe, redness: rednessOf.toString() })
     await context.close()
     const bytes = Buffer.from(run.packed, 'base64')
     const all = new Uint16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length))
     run.frames = run.times.map((_, f) => Float64Array.from(all.subarray(f * run.spots, (f + 1) * run.spots), v => v / 1000))
-    const reds = run.times.map((_, f) => all.subarray((run.times.length + f) * run.spots, (run.times.length + f + 1) * run.spots))
+    const reds = run.times.map((_, f) => Float64Array.from(all.subarray((run.times.length + f) * run.spots, (run.times.length + f + 1) * run.spots), v => v / 10))
     const mean = run.frames.map(f => f.reduce((a, b) => a + b) / f.length)
     const range = (v) => [Math.min(...v), Math.max(...v)].map(x => Number(x.toFixed(3)))
     const pace = run.dance.flatMap((d, i) => (i >= 60 ? [(d - run.dance[i - 60]) / (run.times[i] - run.times[i - 60])] : [])).filter(v => v > 0)
@@ -82,7 +80,8 @@ const measure = async ({ bpm, tile }) => {
         commit, scene, view: `${width}x${height}`, tile, bpm, seconds,
         flashing: Number((worst.share * 100).toFixed(2)), second: Number(worst.second.toFixed(1)),
         red: Number((worstRed.share * 100).toFixed(2)), redSecond: Number(worstRed.second.toFixed(1)),
-        redLit: Number((Math.max(...reds.map(f => f.reduce((n, v) => n + (v >= SATURATED + 62 ? 1 : 0), 0) / f.length)) * 100).toFixed(1)),
+        redLit: Number((Math.max(...reds.map(f => f.reduce((n, v) => n + (v >= 20 ? 1 : 0), 0) / f.length)) * 100).toFixed(1)),
+        connected: Number((connectedShare(worst.spots, run.spots) * 100).toFixed(2)), redConnected: Number((connectedShare(worstRed.spots, run.spots) * 100).toFixed(2)),
         whole: worstFlashing(mean.map(m => [m]), run.times).share > 0,
         slowest: Math.min(...perSecond), fps: Math.round(run.drawn / seconds),
         energy: range(run.energy), swell: range(run.swell), spark: range(run.spark), pace: range(pace), light: range(mean),

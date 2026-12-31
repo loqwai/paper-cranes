@@ -24,15 +24,28 @@ export const worstFlashing = (frames, times) => worstOf(frames[0].length, times,
 })
 
 /**
- * WCAG's red flash. frames: per spot, per frame, 1000 * max(0, R - G - B) in linear light, plus SATURATED when R is 80% or more
- * of R + G + B. A swing is 20/320 or more and passes through saturated red anywhere between its two ends.
+ * The red rule the other lanes count by, so results compare. frames: redness per spot, per frame, from screen values as they are:
+ * 320 * (R - G - B) / 255 where R is 80% or more of R + G + B, otherwise 0. A swing is 20 or more.
  */
-export const SATURATED = 32768
-export const worstRedFlashing = (frames, times) => worstOf(frames[0].length, times, (p) => {
-    const raw = frames.map(f => f[p])
-    const saturated = (a, b) => { for (let f = Math.min(a, b); f <= Math.max(a, b); f++) if (raw[f] >= SATURATED) return true; return false }
-    return swingsOf(raw.map(v => v % SATURATED), times, { step: 62, counts: saturated })
-})
+export const rednessOf = (r, g, b) => (r / (r + g + b + 1) >= 0.8 ? Math.max(0, (r - g - b) / 255 * 320) : 0)
+export const worstRedFlashing = (frames, times) => worstOf(frames[0].length, times, (p) => swingsOf(frames.map(f => f[p]), times, { step: 20, counts: () => true }))
+
+/** Share of the screen in the largest patch of touching spots, on a square grid. */
+export const connectedShare = (spots, count) => {
+    const side = Math.sqrt(count)
+    const left = new Set(spots)
+    let largest = 0
+    for (const first of spots) {
+        if (!left.delete(first)) continue
+        const patch = [first]
+        for (const p of patch) {
+            const x = p % side
+            for (const q of [x > 0 ? p - 1 : -1, x < side - 1 ? p + 1 : -1, p - side, p + side]) if (left.delete(q)) patch.push(q)
+        }
+        largest = Math.max(largest, patch.length)
+    }
+    return largest / count
+}
 
 // The second in which most spots flash more than 3 times, and which spots.
 const worstOf = (count, times, swings) => {
