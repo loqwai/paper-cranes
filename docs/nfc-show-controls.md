@@ -115,8 +115,9 @@ stranger's, the tab has no room, shows no button and sends nothing.
 ## Write the stickers
 
 1. On the Android phone, open `https://visuals.beadfamous.com/nfc-writer.html#show`.
-2. The queue is `s1 KEEP` to `s8 DROP`. Tap **Tap a tag to write**, then hold a blank sticker to
-   the phone. The writer moves to the next one.
+2. The set is `s1 KEEP` to `s8 DROP`. Press **Start** once, then hold blank stickers to the phone
+   one after another. Green is written, red is not. A sticker that already holds something is left
+   alone until you press the button.
 3. Mark each smiley as you go (a dot of nail polish, or position on the arm: KEEP nearest the
    wrist). The labels in the writer are a reminder of the default map, not what the tag carries.
 
