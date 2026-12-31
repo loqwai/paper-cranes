@@ -3,62 +3,74 @@
     "id": "palace-6",
     "name": "Winter Night",
     "line": "A big fire in a dark room. Snow, moonlight and saguaros outside the arches.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 410,
     "label": "best on the projector",
-    "pin": true
+    "pin": true,
+    "check": "palace",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "palace-3",
     "name": "Star Floor",
     "line": "Two rings of dancers around the fire, on a star-tiled floor melting out of the snow.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 410,
-    "pin": true
+    "pin": true,
+    "check": "palace",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "palace-1",
     "name": "Flame Dancers",
     "line": "The flames are the dancers, under a moonlit arch over a pool, with frost and snow outside.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 410,
-    "pin": true
+    "pin": true,
+    "check": "palace",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "palace-2",
     "name": "Arcade",
     "line": "Lamp-lit arches with dancers, around one great fire.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 402,
-    "pin": true
+    "pin": true,
+    "check": "palace",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "palace-4",
     "name": "Rooftops",
     "line": "Snowy roofs, a huge moon, a beacon fire, and dancers swinging fire.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 410,
-    "pin": true
+    "pin": true,
+    "check": "palace",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "palace-5",
     "name": "Glass Window",
     "line": "Fire behind coloured glass, its light thrown across the floor.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 402,
-    "pin": true
+    "pin": true,
+    "check": "palace",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "courtyard",
@@ -146,21 +158,23 @@
     "id": "plasma-8",
     "name": "Living Marble",
     "line": "Fire and ice share the screen, meet at a gold line, and open on the drop.",
-    "status": "redo",
-    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-8&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
+    "status": "checked",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-8&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true
+    "check": "plasma",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "plasma-5",
     "name": "Event Horizon",
     "line": "A black hole with a ring of fire, in a cold blue sky.",
-    "status": "redo",
-    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
+    "status": "checked",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true
+    "check": "plasma",
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "plasma-6",
