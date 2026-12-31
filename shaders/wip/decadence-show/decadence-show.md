@@ -101,9 +101,9 @@ top of the file: glass, frame, land, sky, sand pattern, currents, glyphs, rings,
 `controllers/decadence-tag.js` runs `decadence-hourglass` unchanged, then gives the sticker its palette
 (`dv_a`, `dv_b`, `dv_s`) and its starting place in the story (`dv_start`). No camera, no recorder.
 
-Flash safety in 2.frag, measured on loud tracks at 140, 174 and 240 bpm: no scene punches twice within 0.4 s, contour
-currents (`dv_flow=5`) sweep at half speed, SHATTER's streaks are longer and staggered so they do not blink, and spiral
-streaks (`dv_break=3`) instead fly at 0.3 speed, are not bent by a drop and zoom less on a kick.
+Flash safety in 2.frag, measured on loud tracks at 140, 174 and 240 bpm: no scene punches twice within 0.4 s, falls
+and contour currents (`dv_flow=4` and `5`) sweep at half speed, SHATTER's streaks are longer and staggered so they do not blink, and spiral
+streaks (`dv_break=3`) instead fly at 0.3 speed, are not bent by a drop, zoom less on a kick and pulse half as much with the music.
 
 - The stickers are in `nfc-variants.json`, made by `scripts/nfc/decadence-variants.mjs`, which only ever
   appends. Each one differs from every other in at least two of sky, land, glass, sand and frame, or in

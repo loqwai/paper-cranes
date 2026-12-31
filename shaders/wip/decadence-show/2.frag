@@ -321,7 +321,7 @@ vec3 hourglass(vec3 c, vec2 q) {
 
 // ── SANDSTORM: domain-warped neon currents with grains riding them ───────────────────────
 vec3 storm(vec2 p) {
-    float turn = IS(dv_flow, 5.) ? ds_swirl * .5 : ds_swirl;   // tight contours sweep past fast enough to flash: slow them
+    float turn = dv_flow > 3.5 ? ds_swirl * .5 : ds_swirl;   // falls and contours are packed tight, so they flash at full speed
     vec2 q = p * 1.25;
     if (IS(dv_flow, 1.)) q = vec2(sqrt(q.x * q.x + .004) * 1.25, q.y);
     if (IS(dv_flow, 2.)) {
@@ -449,7 +449,8 @@ vec3 shatter(vec2 p) {
         vec2 f = fract(uv) - .5;
         float s = smoothstep(.34, 0., abs(f.x + (h.x - .5) * .4)) * smoothstep(-.5, .35, f.y) * smoothstep(.5, .4, f.y);
         vec3 tint = h.y < mix(.62, 1., ds_new) ? GOLD : h.y < .82 ? NEON : NIGHT * 1.4;
-        c += tint * s * step(.45, h.z) * smoothstep(.03, .4, r) * (.45 + 1.1 * band(1. + 2. * k) + .6 * ds_burst);
+        float glow = IS(dv_break, 3.) ? .7 + .5 * band(1. + 2. * k) : .45 + 1.1 * band(1. + 2. * k);   // spiral ones fill the screen: a softer pulse
+        c += tint * s * step(.45, h.z) * smoothstep(.03, .4, r) * (glow + .6 * ds_burst);
     }
     for (int i = 0; i < 3; i++) {                             // shards: tumbling triangles, zooming
         float k = float(i), z = fract(ds_blow * .22 + k / 3.);
