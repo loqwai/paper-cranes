@@ -108,6 +108,20 @@ float halfWidth(float y) {
     return .032 + .41 * smoothstep(.02, .64, t) * sqrt(max(0., 1. - .3 * smoothstep(.6, .92, t)));
 }
 
+// ── FLASH SAFETY: the picture punches on a kick, but never within .4 s of the last punch, so fast music or a strobe cannot flash it.
+// The canvas is opaque, so the alpha of four corner pixels keeps the state: age (two bytes), peak, last kick.
+float punch, cornerAlpha = 1.;
+float corner(int x) { return texelFetch(prevFrame, ivec2(x, 0), 0).a; }
+void feelKicks() {
+    float age = min(1., (floor(corner(0) * 255. + .5) * 256. + floor(corner(1) * 255. + .5)) / 65535. + ds_dt / 60.), peak = corner(2);
+    if (ds_kick > corner(3) + .12 && age >= .4) { age = 0.; peak = ds_kick; }
+    punch = peak * pow(1. - min(1., age / .38), 3.);
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    if (px.y > 0 || px.x > 3) return;
+    float bits = floor(age * 65535. + .5);
+    cornerAlpha = px.x == 0 ? floor(bits / 256.) / 255. : px.x == 1 ? mod(bits, 256.) / 255. : px.x == 2 ? peak : ds_kick;
+}
+
 vec3 hourglass(vec3 c, vec2 q) {
     float y = clamp(q.y, -.9, .9);
     float w = halfWidth(y), dw = (halfWidth(y + .01) - halfWidth(y - .01)) * 50.;
@@ -120,7 +134,7 @@ vec3 hourglass(vec3 c, vec2 q) {
     // the wall: a bright line, a soft inner fresnel, a glow outside
     vec3 rim = mix(NEON, NIGHT, .5 + .5 * sin(q.y * 3.2 + ds_wind * .7));
     c += rim * exp(-abs(d) * 110.) * inY * (.5 + 1.3 * lit) * ds_glass;
-    c += rim * exp(-abs(d) * 14.) * inY * (.08 + .2 * lit + .35 * ds_b2 + .45 * ds_kick + .8 * ds_tick) * ds_glass;
+    c += rim * exp(-abs(d) * 14.) * inY * (.08 + .2 * lit + .35 * ds_b2 + .45 * punch + .8 * ds_tick) * ds_glass;
     c += vec3(.8, .95, 1.) * inside * exp(-abs(q.x / w + .72 * cos(ds_ang)) * 26.) * smoothstep(.12, .4, abs(q.y)) * .5 * ds_glass;
 
     // sand: the top drains to a dimple, the bottom grows to a cone. sqrt keeps the area honest.
@@ -136,18 +150,18 @@ vec3 hourglass(vec3 c, vec2 q) {
     float strata = .5 + .5 * sin(m.y * 34. + sin(m.x * 7. + ds_fall * .4) * 1.6);
     float l = .42 + .14 * strata + .5 * exp(-min(max(dT, dB), 1.) * 22.) + .3 * exp(d * 16.);
     l += (grains(s * vec2(24., 40.), .5, ds_fall * 5.) + .6 * grains(s * vec2(41., 60.) + 5., .5, ds_fall * 7.)) * (.25 + .9 * ds_b4);
-    c = mix(c, sand(clamp(l, 0., 1.35)) * (.75 + .35 * ds_b + .3 * ds_kick), sandIn * lit);
+    c = mix(c, sand(clamp(l, 0., 1.35)) * (.75 + .35 * ds_b + .3 * punch), sandIn * lit);
     c += AMBER * inside * lit * .06;
 
     // the stream, from the neck to the pile, and its splash
     float run = ds_flow * lit * smoothstep(.0, .004, ds_fill);
-    float sw = .008 + .022 * ds_b + .022 * ds_kick;
+    float sw = .008 + .022 * ds_b + .022 * punch;
     float col = smoothstep(.03, 0., q.y) * smoothstep(-.012, .012, q.y - surfB);
     float fall = grains(vec2(q.x / sw * .8 + 3.5, q.y * 13. + ds_fall * 11.), .9, 0.);
     c += GOLD * run * col * (exp(-r / sw) * (.8 + .8 * ds_b) + exp(-r * r / (sw * sw * 5.)) * fall * 1.4);
     vec2 sp = vec2(q.x, q.y - surfB);
-    float splash = exp(-dot(sp, sp) * (90. - 40. * ds_b - 30. * ds_kick)) * inside;
-    c += GOLD * run * splash * (.2 + .9 * ds_b + 1.3 * ds_kick);
+    float splash = exp(-dot(sp, sp) * (90. - 40. * ds_b - 30. * punch)) * inside;
+    c += GOLD * run * splash * (.2 + .9 * ds_b + 1.3 * punch);
     // snare: sparks thrown off the neck, flying further as the hit dies
     vec2 sk = vec2(atan(q.x, q.y) * 5., log(length(q) + .02) * 5. + ds_snare * 6.);
     c += mix(GOLD, NEON, .35) * grains(sk * 1.7, .75, 0.) * ds_snare * exp(-abs(length(q) - .75 + .6 * ds_snare) * 4.) * 2.6 * lit;
@@ -159,7 +173,7 @@ vec3 hourglass(vec3 c, vec2 q) {
     float meter = band(floor(abs(q.x) * 14. + .5) * .72);
     c += GOLD * notch * step(plate, -.012) * smoothstep(.15, .8, meter) * lit * 1.6;
     c = mix(c, sand(.42 + .1 * notch + .75 * notch * meter * step(plate, -.012)) * (.35 + .65 * lit), smoothstep(.006, -.006, plate) * smoothstep(.1, .5, ds_glass));
-    c += AMBER * exp(-max(plate, 0.) * (26. - 10. * ds_kick)) * (.14 + .3 * ds_e + .3 * ds_kick) * ds_glass;
+    c += AMBER * exp(-max(plate, 0.) * (26. - 10. * punch)) * (.14 + .3 * ds_e + .3 * punch) * ds_glass;
     float post = max(abs(abs(q.x) - .465) - .006, abs(q.y) - .9);
     c += AMBER * exp(-max(post, 0.) * 120.) * .5 * ds_glass;
     return c;
@@ -180,7 +194,7 @@ vec3 storm(vec2 p) {
     float fine = pow(.5 + .5 * sin(flow * 11. + amp * 2.), 5.);
     float hue = .5 + .5 * sin(amp * 1.5 + ds_swirl * .3);
     vec3 neon = mix(NIGHT, NEON, smoothstep(.25, .75, hue));
-    vec3 c = neon * (line * (.35 + .5 * ds_b1 + .5 * ds_kick) + fine * (.08 + .5 * ds_b3 + .5 * ds_snare) + .04);
+    vec3 c = neon * (line * (.35 + .5 * ds_b1 + .5 * punch) + fine * (.08 + .5 * ds_b3 + .5 * ds_snare) + .04);
     float gold = smoothstep(.45, .9, .5 + .5 * sin(amp * 2.3 + 2.));
     c = mix(c, GOLD * (line * (.5 + .6 * ds_b2) + fine * (.15 + .5 * ds_snare)), gold * .75);
     vec2 g = vec2(flow * 5. , (q.y - q.x) * 6. - ds_swirl * 5.);
@@ -214,8 +228,8 @@ vec3 temple(vec2 p) {
     float rays = abs(fract(turn * 12. / TAU) - .5);
     float dial = smoothstep(.012, .0, abs(r - .2)) + smoothstep(.01, 0., abs(r - .235));
     dial += smoothstep(.09, .03, rays * r * 1.6) * smoothstep(.25, .27, r) * smoothstep(.36 + .12 * ds_b, .3, r);
-    dial += smoothstep(.13 + .02 * ds_kick, .09, r) * .9;
-    c += GOLD * dial * dust * (.5 + .4 * ds_b + .4 * ds_kick) + AMBER * exp(-r * 6.) * (.2 + .5 * ds_b + .9 * ds_kick);
+    dial += smoothstep(.13 + .02 * punch, .09, r) * .9;
+    c += GOLD * dial * dust * (.5 + .4 * ds_b + .4 * punch) + AMBER * exp(-r * 6.) * (.2 + .5 * ds_b + .9 * punch);
 
     for (int i = 0; i < 4; i++) {
         float k = float(i), R = .5 + .165 * k, mine = band(1. + k);
@@ -243,7 +257,7 @@ vec3 temple(vec2 p) {
     float a2 = atan(p.y, p.x), r2 = length(p);                // light shafts fill the hall behind the rings
     float shaft = pow(.5 + .5 * sin(a2 * 6. + ds_spin * .6 + sin(r2 * 2. - ds_spin) * .5), 4.);
     float shaft2 = pow(.5 + .5 * sin(a2 * 9. - ds_spin * .8), 6.);
-    c += (mix(NIGHT, NEON, exp(-r2 * 1.1)) * shaft + NEON * .7 * shaft2) * (.12 + .4 * ds_b2 + .35 * ds_kick) * smoothstep(.12, .5, r2) * exp(-r2 * .45);
+    c += (mix(NIGHT, NEON, exp(-r2 * 1.1)) * shaft + NEON * .7 * shaft2) * (.12 + .4 * ds_b2 + .35 * punch) * smoothstep(.12, .5, r2) * exp(-r2 * .45);
     vec2 g = p * rot(ds_spin * .2);
     c += GOLD * grains(g * 15., .3, ds_spin * 14.) * (.2 + .8 * loose + 1.1 * ds_b5) * smoothstep(1.7, .3, length(p));
     return c * hold;
@@ -279,7 +293,7 @@ vec3 shatter(vec2 p) {
     }
     float core = exp(-r * (4.2 - 2. * ds_new - .8 * ds_b));
     vec3 heart = NIGHT * smoothstep(.3, .1, core) + mix(AMBER, GOLD, smoothstep(.35, .8, core)) * smoothstep(.2, .55, core);
-    c += heart * core * (.6 + .8 * ds_b + .7 * ds_kick + 1.2 * ds_burst + 1.1 * ds_new);
+    c += heart * core * (.6 + .8 * ds_b + .7 * punch + 1.2 * ds_burst + 1.1 * ds_new);
     c += mix(NIGHT, NEON, .5 + .5 * sin(a * TAU * 3. + lr * 3. - ds_blow)) * .1;
     return c;
 }
@@ -288,7 +302,7 @@ vec3 shatter(vec2 p) {
 vec3 eternity(vec2 p, float halfW) {
     float a = mix(1.02, min(1.02, halfW * .75), smoothstep(.35, .95, abs(sin(ds_ang))));
     vec2 q = p * rot(ds_ang + PI / 2.) / a;
-    q *= 1. - .1 * ds_kick;
+    q *= 1. - .1 * punch;
     float r2 = dot(q, q) + 1e-4;
     float F = r2 * r2 - (q.x * q.x - q.y * q.y);
     vec2 G = 4. * r2 * q - 2. * vec2(q.x, -q.y);
@@ -315,7 +329,7 @@ vec3 eternity(vec2 p, float halfW) {
     vec3 c = (edge * (1. - body) + AMBER * body) * body * (.12 + strand * (.15 + .7 * ds_b2) + .15 * ds_b1);
     c += GOLD * sparkle * seam * (.4 + 1.1 * ds_b5 + .8 * ds_snare) + GOLD * body * comet * (.4 + .8 * ds_b3);
     c += mix(edge, NIGHT, 1. - seam) * exp(-abs(d) * 7.) * (.12 + .45 * ds_b);
-    c += GOLD * exp(-r2 * 70.) * (.5 + .6 * ds_b + .6 * ds_kick);
+    c += GOLD * exp(-r2 * 70.) * (.5 + .6 * ds_b + .6 * punch);
     // the curves around it (Cassini ovals, the same family) carry the current out to the screen's edge
     float L = .5 * log(r2 * r2 - 2. * (q.x * q.x - q.y * q.y) + 1.);
     float line = pow(.5 + .5 * sin(L * 11. - ds_loop * 1.6), 14.) * smoothstep(.05, .5, abs(L)) * exp(-abs(L) * .55);
@@ -372,6 +386,7 @@ vec3 prevAt(vec2 uv) {                                        // the buffer is N
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+    feelKicks();
     vec2 res = iResolution.xy;
     float unit = min(.36 * res.y, .8 * res.x);                // the glass fits a tall screen and a square one
     vec2 p = (fragCoord - .5 * res) / unit;
@@ -391,10 +406,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         vec3 s = storm(p);
         c = c * (1. - .7 * ds_storm * smoothstep(0., .5, max(s.r, max(s.g, s.b)))) + s * min(1., ds_storm * 1.5);
     }
-    if (ds_glass > ON) c = hourglass(c, p * rot(ds_ang) * (1. - .09 * ds_kick));
-    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - .08 * ds_kick));
+    if (ds_glass > ON) c = hourglass(c, p * rot(ds_ang) * (1. - .09 * punch));
+    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - .08 * punch));
     if (ds_eternity > ON) c += eternity(p, halfW) * ds_eternity;
-    if (ds_shatter > ON) c = c * (1. - .7 * ds_shatter) + shatter(p * (1. - .05 * ds_kick)) * ds_shatter;
+    if (ds_shatter > ON) c = c * (1. - .7 * ds_shatter) + shatter(p * (1. - .05 * punch)) * ds_shatter;
 
     // trails: last frame, carried along by whatever is moving the sand, taking the brighter of the two
     if (ds_trail > ON && iFrame > 2) {
@@ -412,12 +427,12 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     }
     if (ds_yearW > ON) {
         float s = min(.3, halfW / 4.2);
-        c = numerals(c, p, number(p / s, int(ds_year + .5), 4), ds_yearW, .15 + .3 * ds_kick);
+        c = numerals(c, p, number(p / s, int(ds_year + .5), 4), ds_yearW, .15 + .3 * punch);
     }
 
     c *= 1. - .25 * smoothstep(.9, 1.9, length(p));
     c = noMagenta(max(c, 0.));
     float m = max(c.r, max(c.g, c.b)) + 1e-4;                 // soft ceiling that keeps the hue: no white-out
     c *= (1. - exp(-1.35 * m)) / m;
-    fragColor = vec4(sqrt(max(c, 0.)), 1.);
+    fragColor = vec4(sqrt(max(c, 0.)), cornerAlpha);
 }
