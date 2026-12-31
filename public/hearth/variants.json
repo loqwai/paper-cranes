@@ -155,71 +155,88 @@
     "h": 932
   },
   {
+    "id": "plasma-8",
+    "name": "Living Marble",
+    "line": "Fire and ice share the screen, meet at a gold line, and open on the drop.",
+    "status": "checked",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-8&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
+    "w": 1000,
+    "h": 846,
+    "edges": true,
+    "check": "plasma"
+  },
+  {
     "id": "plasma-5",
     "name": "Event Horizon",
     "line": "A black hole with a ring of fire, in a cold blue sky.",
-    "status": "rough",
-    "link": "https://hearth-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
+    "status": "checked",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true
+    "edges": true,
+    "check": "plasma"
   },
   {
     "id": "plasma-6",
     "name": "Ember Silk",
     "line": "Soft folds of ember light, drifting into blue.",
-    "status": "rough",
-    "link": "https://hearth-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
+    "status": "checked",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true
+    "edges": true,
+    "check": "plasma"
   },
   {
     "id": "plasma-7",
     "name": "Frost and Ember Bands",
     "line": "Bold bands of fire and frost with dark outlines.",
-    "status": "rough",
-    "link": "https://hearth-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-7&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
+    "status": "checked",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-7&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true
+    "edges": true,
+    "check": "plasma"
   },
   {
     "id": "plasma-3",
     "name": "Fire and Ice Marble",
     "line": "Thin layers of fire and ice, gold where they touch.",
-    "status": "rough",
-    "link": "https://hearth-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
+    "status": "checked",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 746,
-    "edges": true
+    "edges": true,
+    "check": "plasma"
   },
   {
     "id": "plasma-4",
     "name": "Aurora Over Coals",
     "line": "Flames on a bed of glowing coals, under northern lights.",
-    "status": "rough",
-    "link": "https://hearth-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
+    "status": "checked",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 746,
-    "edges": true
+    "edges": true,
+    "check": "plasma"
   },
   {
     "id": "plasma-2",
     "name": "Coal in Winter",
     "line": "A burning coal with a cracking crust, against blue ice.",
-    "status": "rough",
-    "link": "https://hearth-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
+    "status": "checked",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 746,
-    "edges": true
+    "edges": true,
+    "check": "plasma"
   },
   {
     "id": "coal-deep",
     "name": "Coal: Deep Winter",
     "line": "A small coal, far out in the ice.",
     "status": "rough",
-    "link": "https://hearth-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&knob_5=0.25&knob_16=0.8&grid=0",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&knob_5=0.25&knob_16=0.8&grid=0",
     "w": 1000,
     "h": 998,
     "edges": true
@@ -229,7 +246,7 @@
     "name": "Coal: Wild Fire",
     "line": "The coal swells, twists and burns bright.",
     "status": "rough",
-    "link": "https://hearth-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&knob_5=1&knob_4=0.3&knob_3=0.8&knob_7=1&grid=0",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&knob_5=1&knob_4=0.3&knob_3=0.8&knob_7=1&grid=0",
     "w": 1000,
     "h": 998,
     "edges": true
@@ -239,7 +256,7 @@
     "name": "Coal: Calm Eclipse",
     "line": "A calm, round coal inside a pale ring.",
     "status": "rough",
-    "link": "https://hearth-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&knob_3=0.1&knob_7=0.35&knob_8=0.4&knob_12=0.9&knob_5=0.5&grid=0",
+    "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&knob_3=0.1&knob_7=0.35&knob_8=0.4&knob_12=0.9&knob_5=0.5&grid=0",
     "w": 1000,
     "h": 998,
     "edges": true
