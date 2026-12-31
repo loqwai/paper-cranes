@@ -11,9 +11,10 @@
        nothing tappable is under 48px, nothing readable is under 17px.
        ------------------------------------------------------------------ */
     :root {
-      --title-size: clamp(19px, 4.6vmin, 30px);
-      --text-size: clamp(15px, 3.6vmin, 22px);
-      --small-size: clamp(12px, 2.9vmin, 15px);
+      /* Fixed, not scaled to the screen: a bigger screen shows more shaders, not bigger ones. */
+      --title-size: 19px;
+      --text-size: 15px;
+      --small-size: 12px;
       --padding: clamp(4px, 1vw, 8px);
       --tap: 52px;
       --bar-height: 66px;
@@ -176,6 +177,14 @@
     }
 
     /* ---------------- Shader rows ---------------- */
+    /* As many phone-width columns as fit: one folded, two on an unfolded or sideways phone. */
+    .shader-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      column-gap: 6px;
+      align-items: start;
+    }
+
     .shader-list>li {
       display: flex;
       flex-direction: column;
@@ -808,6 +817,10 @@
         max-width: 1200px;
         margin: 0 auto;
         padding: 8px 16px;
+      }
+
+      .shader-list {
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .shader-list>li {
