@@ -14,6 +14,26 @@
     --navy: #1a3470;
     --skyblue: #6cb0e8;
     --shadow: #1a1a1a;
+    --coat-gold: #e6c33a;
+    --coat-ember: #d8452e;
+    --coat-aqua: #2fe6dc;
+    --coat-violet: #6a3cff;
+    --coat-acid: #3cf01e;
+    --coat-midnight: #d8d400;
+    --coat-electric: #1a2cff;
+    --coat-copper: #e0904a;
+    --coat-mint: #12d894;
+    --coat-ice: #4aa8ff;
+    --coat-face: #8a4a2a;
+    --coat-halo: #3a6ac0;
+    --coat-gold-2: #e0a01a;
+    --coat-sun: #ffd21a;
+    --coat-ember-2: #f04a14;
+    --coat-ruby: #f01a1a;
+    --coat-mint-2: #12e8b0;
+    --coat-frost: #a8c0e0;
+    --coat-lagoon: #1a9ad8;
+    --coat-fur: #4a5ac0;
     --taco-demo: #f39c12;
     --taco-direct-kick: #e74c3c;
     --taco-cubic-ease: #2ecc71;
@@ -76,6 +96,26 @@
   .current.color-navy { border-left: 4px solid var(--navy); }
   .current.color-skyblue { border-left: 4px solid var(--skyblue); }
   .current.color-shadow { border-left: 4px solid var(--shadow); }
+  .current.color-coat-gold { border-left: 4px solid var(--coat-gold); }
+  .current.color-coat-ember { border-left: 4px solid var(--coat-ember); }
+  .current.color-coat-aqua { border-left: 4px solid var(--coat-aqua); }
+  .current.color-coat-violet { border-left: 4px solid var(--coat-violet); }
+  .current.color-coat-acid { border-left: 4px solid var(--coat-acid); }
+  .current.color-coat-midnight { border-left: 4px solid var(--coat-midnight); }
+  .current.color-coat-electric { border-left: 4px solid var(--coat-electric); }
+  .current.color-coat-copper { border-left: 4px solid var(--coat-copper); }
+  .current.color-coat-mint { border-left: 4px solid var(--coat-mint); }
+  .current.color-coat-ice { border-left: 4px solid var(--coat-ice); }
+  .current.color-coat-face { border-left: 4px solid var(--coat-face); }
+  .current.color-coat-halo { border-left: 4px solid var(--coat-halo); }
+  .current.color-coat-gold-2 { border-left: 4px solid var(--coat-gold-2); }
+  .current.color-coat-sun { border-left: 4px solid var(--coat-sun); }
+  .current.color-coat-ember-2 { border-left: 4px solid var(--coat-ember-2); }
+  .current.color-coat-ruby { border-left: 4px solid var(--coat-ruby); }
+  .current.color-coat-mint-2 { border-left: 4px solid var(--coat-mint-2); }
+  .current.color-coat-frost { border-left: 4px solid var(--coat-frost); }
+  .current.color-coat-lagoon { border-left: 4px solid var(--coat-lagoon); }
+  .current.color-coat-fur { border-left: 4px solid var(--coat-fur); }
   .current.color-taco-demo { border-left: 4px solid var(--taco-demo); }
   .current.color-taco-direct-kick { border-left: 4px solid var(--taco-direct-kick); }
   .current.color-taco-cubic-ease { border-left: 4px solid var(--taco-cubic-ease); }
@@ -358,7 +398,20 @@ const QUEUES = {
     { name: "iris-1-15", url: "https://2cb.pw/iris-1-15", color: "iris" },  // Chaos Bloom
   ],
   coat: [
-    // navy
+    // passed the flash check; settings in shaders/redaphid/the-coat/nfc-variants.json
+    { name: "coat-ice",       url: "https://2cb.pw/coat-ice",           color: "coat-ice" },
+    { name: "coat-acid",      url: "https://2cb.pw/coat-acid",          color: "coat-acid" },
+    { name: "coat-face",      url: "https://2cb.pw/coat-face",          color: "coat-face" },
+    { name: "coat-violet",    url: "https://2cb.pw/coat-violet",        color: "coat-violet" },
+    { name: "coat-gold-2",    url: "https://2cb.pw/coat-gold-2",        color: "coat-gold-2" },
+    { name: "coat-sun",       url: "https://2cb.pw/coat-sun",           color: "coat-sun" },
+    { name: "coat-ruby",      url: "https://2cb.pw/coat-ruby",          color: "coat-ruby" },
+    { name: "coat-fur",       url: "https://2cb.pw/coat-fur",           color: "coat-fur" },
+    { name: "coat-frost",     url: "https://2cb.pw/coat-frost",         color: "coat-frost" },
+    { name: "coat-mint-2",    url: "https://2cb.pw/coat-mint-2",        color: "coat-mint-2" },
+  ],
+  "coat-old": [
+    // not ready yet: these flash too hard or are still being checked. The 30 oldest stay first (see splitCoatTicks).
     { name: "coat-navy-1",  url: "https://2cb.pw/coat-navy-1",  color: "navy" },
     { name: "coat-navy-2",  url: "https://2cb.pw/coat-navy-2",  color: "navy" },
     { name: "coat-navy-3",  url: "https://2cb.pw/coat-navy-3",  color: "navy" },
@@ -369,7 +422,6 @@ const QUEUES = {
     { name: "coat-navy-8",  url: "https://2cb.pw/coat-navy-8",  color: "navy" },
     { name: "coat-navy-9",  url: "https://2cb.pw/coat-navy-9",  color: "navy" },
     { name: "coat-navy-10", url: "https://2cb.pw/coat-navy-10", color: "navy" },
-    // skyblue
     { name: "coat-skyblue-1",  url: "https://2cb.pw/coat-skyblue-1",  color: "skyblue" },
     { name: "coat-skyblue-2",  url: "https://2cb.pw/coat-skyblue-2",  color: "skyblue" },
     { name: "coat-skyblue-3",  url: "https://2cb.pw/coat-skyblue-3",  color: "skyblue" },
@@ -380,7 +432,6 @@ const QUEUES = {
     { name: "coat-skyblue-8",  url: "https://2cb.pw/coat-skyblue-8",  color: "skyblue" },
     { name: "coat-skyblue-9",  url: "https://2cb.pw/coat-skyblue-9",  color: "skyblue" },
     { name: "coat-skyblue-10", url: "https://2cb.pw/coat-skyblue-10", color: "skyblue" },
-    // shadow
     { name: "coat-shadow-1",  url: "https://2cb.pw/coat-shadow-1",  color: "shadow" },
     { name: "coat-shadow-2",  url: "https://2cb.pw/coat-shadow-2",  color: "shadow" },
     { name: "coat-shadow-3",  url: "https://2cb.pw/coat-shadow-3",  color: "shadow" },
@@ -391,8 +442,36 @@ const QUEUES = {
     { name: "coat-shadow-8",  url: "https://2cb.pw/coat-shadow-8",  color: "shadow" },
     { name: "coat-shadow-9",  url: "https://2cb.pw/coat-shadow-9",  color: "shadow" },
     { name: "coat-shadow-10", url: "https://2cb.pw/coat-shadow-10", color: "shadow" },
+    { name: "coat-aqua",      url: "https://2cb.pw/coat-aqua",          color: "coat-aqua" },
+    { name: "coat-midnight",  url: "https://2cb.pw/coat-midnight",      color: "coat-midnight" },
+    { name: "coat-copper",    url: "https://2cb.pw/coat-copper",        color: "coat-copper" },
+    { name: "coat-halo",      url: "https://2cb.pw/coat-halo",          color: "coat-halo" },
+    { name: "coat-ember-2",   url: "https://2cb.pw/coat-ember-2",       color: "coat-ember-2" },
+    { name: "coat-gold",      url: "https://2cb.pw/coat-gold",          color: "coat-gold" },
+    { name: "coat-mint",      url: "https://2cb.pw/coat-mint",          color: "coat-mint" },
+    { name: "coat-ember",     url: "https://2cb.pw/coat-ember",         color: "coat-ember" },
+    { name: "coat-electric",  url: "https://2cb.pw/coat-electric",      color: "coat-electric" },
+    { name: "coat-lagoon",    url: "https://2cb.pw/coat-lagoon",        color: "coat-lagoon" },
   ],
 }
+
+// Coat ticks used to be list positions, and the list has changed twice. On the main site they belong to
+// the older rows, now in coat-old. On the nfc-coat preview they follow PREVIEW_ORDER, so name them once.
+const splitCoatTicks = () => {
+  const key = "coat-nfc-writer-state", split = "coat-nfc-writer-split"
+  const PREVIEW_ORDER = "ice acid face aqua violet midnight electric copper halo gold-2 sun ember-2 ruby mint-2 frost lagoon fur".split(" ").map(look => "coat-" + look)
+  const saved = localStorage.getItem(key)
+  if (!localStorage.getItem(split)) {
+    if (saved && !location.hostname.startsWith("nfc-coat.")) localStorage.setItem("coat-old-nfc-writer-state", saved)
+    localStorage.removeItem(key)
+    localStorage.setItem(split, "1")
+    return
+  }
+  const { index, done } = JSON.parse(saved) ?? {}
+  if (typeof index !== "number") return
+  localStorage.setItem(key, JSON.stringify({ index: PREVIEW_ORDER[index] ?? null, done: done.map(i => PREVIEW_ORDER[i]) }))
+}
+try { splitCoatTicks() } catch (_) {}
 
 // clit-set: 200 tags, 2cb.pw/clit-new/2 .. /201 (clit-new/1 is the hero link, not in the queue).
 // Tags hold only the short link. Generated by scripts/nfc/clit-set-variants.mjs; the KV slugs are put
@@ -441,6 +520,8 @@ const VARIANTS_URLS = {
   taco: "/shaders/redaphid/taco/nfc-variants.json",
   iris: "/shaders/redaphid/iris/nfc-variants.json",
   "clit-set": "/shaders/clit-set/nfc-variants.json",
+  coat: "/shaders/redaphid/the-coat/nfc-variants.json",
+  "coat-old": "/shaders/redaphid/the-coat/nfc-variants.json",
 }
 const variantsUrl = VARIANTS_URLS[QUEUE_NAME] || null
 if (variantsUrl) {
@@ -468,19 +549,24 @@ function previewUrlFor(name) {
 
 let state = loadState()
 
+// Saved by name, so a sticker keeps its tick when the list changes. Older saves hold positions.
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (typeof parsed.index === "number" && Array.isArray(parsed.done)) return parsed
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    if (Array.isArray(saved?.done)) {
+      const at = x => typeof x === "number" ? x : QUEUE.findIndex(item => item.name === x)
+      const done = saved.done.map(at).filter(i => QUEUE[i])
+      const firstLeft = QUEUE.findIndex((_, i) => !done.includes(i))
+      const index = QUEUE[at(saved.index)] ? at(saved.index) : firstLeft < 0 ? QUEUE.length : firstLeft
+      return { index, done }
     }
   } catch (_) {}
   return { index: 0, done: [] }
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  const name = i => QUEUE[i]?.name ?? null
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ index: name(state.index), done: state.done.map(name) }))
 }
 
 function setStatus(msg, kind = "") {
@@ -605,6 +691,10 @@ if (!("NDEFReader" in window)) {
 }
 
 render()
+if (QUEUE_NAME === "coat-old") {
+  document.getElementById("title").textContent = "Coats: not ready yet"
+  setStatus("Not ready yet: these flash too hard or are still being checked. Do not write them.", "err")
+}
 if (ASKED_QUEUE && ASKED_NAME !== QUEUE_NAME) {
   setStatus(`No "${ASKED_QUEUE}" queue here, showing ${QUEUE_NAME}. Queues: ${Object.keys(QUEUES).join(", ")}`, "err")
 }
