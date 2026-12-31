@@ -61,7 +61,8 @@
     "many": "https://hearth.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-dance&controller=hearth-ears",
     "w": 1000,
     "h": 610,
-    "synced": true
+    "synced": true,
+    "warn": "Many phones: the bottom middle phone can flash too much. A fix is coming."
   },
   {
     "id": "silk-1",
