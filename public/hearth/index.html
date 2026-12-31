@@ -34,6 +34,7 @@
   .go { flex: 1 1 130px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6px; min-height: 64px; border-radius: 14px; background: #ff8a3c; color: #1a0a02; font-size: 20px; line-height: 1.15; font-weight: 700; text-decoration: none }
   .many { background: #241810; color: #ffb454; border: 2px solid #ffb454 }
   .go small { font-size: 14px; font-weight: 500 }
+  .go small + small { margin-top: 3px }
   a:focus-visible, button:focus-visible { outline: 3px solid #7fdcff; outline-offset: 3px }
   #note { grid-column: 1 / -1; color: #c9b594; font-size: 19px; padding: 32px 0 }
 </style>
@@ -46,7 +47,7 @@
     <button data-show="all" aria-pressed="true">All</button>
     <button data-show="checked" aria-pressed="false">Flash checked</button>
   </div>
-  <p class="small">Rough: not fully checked for flashing yet.</p>
+  <p class="small">Rough: not fully checked for flashing yet.<br>Flash checked: passed on a computer, as one screen, with fast music with big drops.</p>
 </header>
 <main id="grid"><p id="note">Loading…</p></main>
 <script type="module">
@@ -68,13 +69,28 @@ const card = ({ id, name, line, label, status, link, many, synced, warn, w, h },
     el('div', { className: 'body' },
       el('h2', { textContent: name }),
       el('div', { className: 'marks' },
-        el('span', { className: `mark ${status}`, textContent: status === 'checked' ? 'flash checked' : 'rough' }),
+        el('span', { className: `mark ${status}`, textContent: status === 'checked' ? 'flash checked: one screen' : 'rough' }),
         ...(label ? [el('span', { className: 'mark label', textContent: label })] : [])),
       el('p', { textContent: line }),
       ...(warn ? [el('p', { className: 'warn', textContent: warn })] : []),
       el('div', { className: 'buttons' },
         el('a', { className: 'go', href: link, textContent: many ? 'One screen' : 'Open' }),
-        ...(many ? [el('a', { className: 'go many', href: many }, 'Many phones', el('small', { textContent: manyNote(synced) }))] : []))))
+        ...(many ? [el('a', { className: 'go many', href: many }, 'Many phones', el('small', { textContent: 'flashing not checked yet' }), el('small', { textContent: manyNote(synced) }))] : []))))
+}
+
+const sha256 = async (url) => {
+  const res = await fetch(url, { cache: 'no-cache' })
+  if (!res.ok) throw new Error(`${res.status} ${url}`)
+  const digest = await crypto.subtle.digest('SHA-256', await res.arrayBuffer())
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+// A flash check only counts for the exact files it ran on, and lanes push without warning.
+const stillAsTested = async ({ base, files }) => {
+  try {
+    const same = await Promise.all(Object.entries(files).map(async ([path, sha]) => await sha256(`${base}/${path}`) === sha))
+    return same.every(Boolean)
+  } catch { return false }
 }
 
 const show = (variants, which) => {
@@ -85,13 +101,21 @@ const show = (variants, which) => {
 }
 
 try {
-  const variants = await (await fetch('variants.json', { cache: 'no-cache' })).json()
-  buttons[0].textContent = `All ${variants.length}`
-  const checked = variants.filter((v) => v.status === 'checked').length
-  buttons[1].textContent = `Flash checked ${checked}`
-  document.querySelector('.filters').hidden = !checked
-  buttons.forEach((b) => b.addEventListener('click', () => show(variants, b.dataset.show)))
-  show(variants, 'all')
+  const load = async (file) => (await fetch(file, { cache: 'no-cache' })).json()
+  const [listed, checks] = await Promise.all([load('variants.json'), load('checks.json')])
+  const render = (passed, which) => {
+    const variants = listed.map((v) => ({ ...v, status: v.status === 'checked' && passed.has(v.check) ? 'checked' : 'rough' }))
+    const checked = variants.filter((v) => v.status === 'checked').length
+    buttons[0].textContent = `All ${variants.length}`
+    buttons[1].textContent = `Flash checked ${checked}`
+    document.querySelector('.filters').hidden = !checked
+    buttons.forEach((b) => { b.onclick = () => show(variants, b.dataset.show) })
+    show(variants, which)
+  }
+  render(new Set(), 'all')
+  const passed = new Set()
+  await Promise.all(Object.entries(checks).map(async ([name, check]) => { if (await stillAsTested(check)) passed.add(name) }))
+  if (passed.size) render(passed, 'all')
 } catch {
   grid.replaceChildren(el('p', { id: 'note', textContent: 'Could not load the list. Reload to try again.' }))
 }
