@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0807">
+<title>The Hearth</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  html { color-scheme: dark; -webkit-text-size-adjust: 100% }
+  body { background: #0b0807; color: #f5e8d3; font: 17px/1.4 system-ui, sans-serif; padding: 16px 12px 48px }
+  header, main { max-width: 1240px; margin: 0 auto }
+  h1 { font-size: clamp(30px, 11vw, 52px); line-height: 1.05; color: #ffb454 }
+  header p { color: #c9b594; margin: 6px 0 14px }
+  .filters { display: flex; gap: 8px; margin-bottom: 16px }
+  .filters button { flex: 1; min-width: 0; max-width: 220px; min-height: 52px; border-radius: 14px; border: 2px solid #5a4530; background: #1a120c; color: #f5e8d3; font: 600 17px/1.15 system-ui, sans-serif; padding: 4px }
+  .filters button[aria-pressed=true] { background: #ffb454; border-color: #ffb454; color: #1a0f05 }
+  main { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)) }
+  article { background: #17100b; border: 1px solid #3a2a1c; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column }
+  article img { display: block; width: 100%; height: auto; background: #0b0807 }
+  .body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1 }
+  h2 { font-size: 23px; line-height: 1.15; overflow-wrap: anywhere }
+  .mark { align-self: flex-start; font-size: 15px; font-weight: 600; border-radius: 99px; padding: 3px 11px; border: 2px solid }
+  .rough { color: #ffc46b; border-style: dashed }
+  .checked { color: #6fe3a1 }
+  .body p { color: #d9c7a8 }
+  .go { margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 60px; border-radius: 14px; background: #ff8a3c; color: #1a0a02; font-size: 21px; font-weight: 700; text-decoration: none }
+  a:focus-visible, button:focus-visible { outline: 3px solid #7fdcff; outline-offset: 3px }
+  #note { grid-column: 1 / -1; color: #c9b594; font-size: 19px; padding: 32px 0 }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Hearth</h1>
+  <p>One courtyard, one great fire, many phones.</p>
+  <div class="filters" role="group" aria-label="Show">
+    <button data-show="all" aria-pressed="true">All</button>
+    <button data-show="checked" aria-pressed="false">Flash checked</button>
+  </div>
+</header>
+<main id="grid"><p id="note">Loading…</p></main>
+<script type="module">
+const grid = document.querySelector('#grid')
+const buttons = [...document.querySelectorAll('.filters button')]
+
+const el = (tag, props = {}, ...kids) => {
+  const node = Object.assign(document.createElement(tag), props)
+  node.append(...kids)
+  return node
+}
+
+const card = ({ id, name, line, status, link, w, h }, i) => {
+  const src = `sheets/${id}.webp`
+  const img = el('img', { src, alt: `Contact sheet: ${name}`, width: w, height: h, loading: i < 2 ? 'eager' : 'lazy' })
+  return el('article', { id },
+    el('a', { href: src, ariaLabel: `Full contact sheet, ${name}` }, img),
+    el('div', { className: 'body' },
+      el('h2', { textContent: name }),
+      el('span', { className: `mark ${status}`, textContent: status === 'checked' ? 'flash checked' : 'rough' }),
+      el('p', { textContent: line }),
+      el('a', { className: 'go', href: link, textContent: 'Open' })))
+}
+
+const show = (variants, which) => {
+  const shown = variants.filter((v) => which === 'all' || v.status === which)
+  buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === which))
+  if (shown.length) return grid.replaceChildren(...shown.map(card))
+  grid.replaceChildren(el('p', { id: 'note', textContent: which === 'all' ? 'The first one is on its way.' : 'None checked yet.' }))
+}
+
+try {
+  const variants = await (await fetch('variants.json', { cache: 'no-cache' })).json()
+  buttons[0].textContent = `All ${variants.length}`
+  buttons[1].textContent = `Flash checked ${variants.filter((v) => v.status === 'checked').length}`
+  buttons.forEach((b) => b.addEventListener('click', () => show(variants, b.dataset.show)))
+  show(variants, 'all')
+} catch {
+  grid.replaceChildren(el('p', { id: 'note', textContent: 'Could not load the list. Reload to try again.' }))
+}
+</script>
+</body>
+</html>
