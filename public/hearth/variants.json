@@ -107,10 +107,9 @@
     "line": "One dancer before a winter moon, a long fire-gold silk streaming round the scene.",
     "status": "rough",
     "link": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-1&grid=0",
-    "many": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-1",
     "w": 1000,
     "h": 932,
-    "synced": true
+    "warn": "Many phones: can flash too much. A fix is coming."
   },
   {
     "id": "silk-2",
@@ -118,10 +117,8 @@
     "line": "Dancers in lamplit arches under a snowy roof, moving one after another.",
     "status": "rough",
     "link": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-2&grid=0",
-    "many": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-2",
     "w": 1000,
-    "h": 932,
-    "synced": true
+    "h": 932
   },
   {
     "id": "silk-3",
@@ -129,10 +126,8 @@
     "line": "Two dancers by the fire, their giant shadows on the wall, snow outside.",
     "status": "rough",
     "link": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-3&grid=0",
-    "many": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-3",
     "w": 1000,
-    "h": 932,
-    "synced": true
+    "h": 932
   },
   {
     "status": "rough",
@@ -140,10 +135,8 @@
     "name": "Winter Garden",
     "line": "Three dancers circle a fire, seen from above, with snow all round.",
     "link": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-4&grid=0",
-    "many": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-4",
     "w": 1000,
-    "h": 932,
-    "synced": true
+    "h": 932
   },
   {
     "status": "rough",
@@ -151,10 +144,8 @@
     "name": "Whirling Skirt",
     "line": "One skirt opens until it fills the screen.",
     "link": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-5&grid=0",
-    "many": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-5",
     "w": 1000,
-    "h": 932,
-    "synced": true
+    "h": 932
   },
   {
     "id": "plasma-5",
