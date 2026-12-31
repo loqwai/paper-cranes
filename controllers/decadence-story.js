@@ -86,7 +86,7 @@ export function make() {
   // State lives on the page so a hot swap resumes the story instead of restarting it.
   const S = (globalThis.__decadenceStory ??= {
     lastT: null, time: 0, pos: 0, sustE: 0, trend: 0, buildT: 0, armed: 0,
-    kPeak: 0, kT: 9, kRefr: 0, kick: 0, burst: 0, pw: 0, pwT: 0, forceW: 0, forceAct: 0,
+    kPeak: 0, kT: 9, kRefr: 0, kick: 0, frame: 1 / 60, beats: 0, gap: 0, loud: 0, sinceDrop: 99, burst: 0, pw: 0, pwT: 0, forceW: 0, forceAct: 0,
     holdFill: 1, holdFlip: 0, pretendAt: null, rang: false, log: [],
     ph: { wind: 0, fall: 0, swirl: 0, spin: 0, blow: 0, loop: 0 },
   })
@@ -105,10 +105,20 @@ export function make() {
     const tr = clamp01(num(f.waveletBand5Spring)) * gate
     const breath = (0.5 + 0.5 * Math.sin(S.time * 0.9)) * (1 - gate)   // a quiet room still breathes
     S.sustE += (eZ - S.sustE) * ease(dt, 3)
-    S.trend += (num(f.energySlope) * num(f.energyRSquared) * 3000 - S.trend) * ease(dt, 1.5)
+    // the slope is per frame, so a 120 Hz phone reads half what a 60 Hz one does: put it back in seconds
+    S.frame += (dt - S.frame) * ease(dt, 2)
+    S.trend += (num(f.energySlope) * num(f.energyRSquared) * 50 / Math.max(S.frame, 1 / 240) - S.trend) * ease(dt, 1.5)
     S.kRefr -= dt
     S.kT += dt
+    // the kick coming back after a loud gap, in music that had a beat, is a drop too
+    S.loud += (gate - S.loud) * ease(dt, 2)
+    S.beats *= Math.exp(-dt / 20)
+    S.gap += dt
+    let kickIsBack = false
     if (num(f.wavelet_bassHit) > 0.9 && S.kRefr <= 0) {
+      kickIsBack = S.gap > 3.5 && S.beats > 4 && S.loud > 0.6
+      S.beats += 1
+      S.gap = 0
       S.kRefr = 0.12
       S.kPeak = Math.max(S.kick, clamp01(0.55 + 0.25 * num(f.wavelet_bassHit)) * gate)
       S.kT = 0
@@ -139,11 +149,16 @@ export function make() {
 
     // ── the drop ──
     const confirmed = f.wavelet_confirmedDrop == null ? eZ > 0.8 : num(f.wavelet_confirmedDrop) > 1.0
-    if (S.armed && confirmed && eZ - S.sustE > 0.4 && M.lock < 0.5) {
+    S.sinceDrop += dt
+    const drop = kickIsBack || (S.armed && confirmed && eZ - S.sustE > 0.4)
+    if (drop && S.sinceDrop > 16 && M.lock < 0.5) {
+      S.sinceDrop = 0
       S.armed = 0
       S.buildT = 0
-      if (S.pwT <= 0) { S.burst = 1; S.log.push({ t: +S.time.toFixed(1), at: ACTS[Math.floor(S.pos) % N].name }) }
+      S.burst = 1
       S.pwT = 1
+      S.log.push({ t: +S.time.toFixed(1), at: ACTS[Math.floor(S.pos) % N].name, cause: kickIsBack ? 'kick is back' : 'build' })
+      if (S.log.length > 40) S.log.shift()
     }
     S.pwT = Math.max(0, S.pwT - dt / 12)
     S.pw += ((S.pwT > 0 ? 1 : 0) - S.pw) * ease(dt, S.pwT > 0 ? 0.5 : 5)

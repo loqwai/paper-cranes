@@ -68,7 +68,6 @@ vec3 dunes(vec3 c, vec2 p) {
         float x = p.x * (1.15 - .22 * k) + k * 2.7 + ds_wind * (.012 + .014 * k);
         float a = x * 1.5 + .5 * sin(x * 1.1 + k);
         float ridge = 1. - abs(sin(a));                       // a sharp crest between two soft slopes
-        float slope = -sign(sin(a)) * cos(a);
         float h = -.62 - .27 * k + (.3 - .03 * k) * ridge * ridge + .05 * sin(x * 3.1) - sink;
         float d = h - p.y;
         // spindrift: grains torn off the crest, moving with the wind
@@ -78,7 +77,9 @@ vec3 dunes(vec3 c, vec2 p) {
         c += AMBER * gust * .07 * (1. + ds_e) * ds_dune;
         if (d <= 0.) continue;
         float ripple = .5 + .5 * sin(d * 70. / (1. + d * 2.) + sin(x * 6. + d * 4.) * 2.2);
-        float lit = smoothstep(-.35, .7, slope);
+        // the edge between the lit and the shaded face snakes down from the crest
+        float fold = a + .55 * d * sin(d * 5. + k * 2.) + .25 * d;
+        float lit = smoothstep(-.05, .1 + d * .5, -sin(fold) * cos(fold) * 2.);
         float l = (.1 + .62 * lit) * (.75 + .25 * ripple) * exp(-d * 1.3) + .7 * exp(-d * 45.);
         l += grains(p * vec2(38., 46.) + k * 9., .22, ds_wind * 4. + p.x * 9.) * (.25 + .6 * ds_tr) * lit;
         vec3 body = sand(clamp(l * (.75 + .12 * k), 0., 1.) * .8) + NIGHT * .05 * (1. - lit);
@@ -111,7 +112,7 @@ vec3 hourglass(vec3 c, vec2 q) {
     // sand: the top drains to a dimple, the bottom grows to a cone. sqrt keeps the area honest.
     float top = .8 * sqrt(ds_fill), bot = .8 * (1. - sqrt(ds_fill));
     float r = abs(q.x);
-    float surfT = top + .02 * smoothstep(0., .2, top) * (1. - 2.6 * exp(-r * 11.));
+    float surfT = top - .035 * smoothstep(0., .2, top) * exp(-r * r * 34.);
     float surfB = -.89 + bot * (1.06 - .5 * r) - .05 * r * r;
     float dT = min(surfT - q.y, q.y + .01), dB = surfB - q.y;
     float sandIn = max(smoothstep(0., .01, dT), smoothstep(0., .01, dB)) * inside;
@@ -218,6 +219,10 @@ vec3 temple(vec2 p) {
         body += mix(NEON, NIGHT, .5 + .5 * sin(ang * 2. + k)) * exp(-max(abs(v) - 1., 0.) * 3.5) * .16;
         c = mix(c, body, band * .85 * hold) + body * (1. - band * .85);
     }
+    float a2 = atan(p.y, p.x), r2 = length(p);                // light shafts fill the hall behind the rings
+    float shaft = pow(.5 + .5 * sin(a2 * 6. + ds_spin * .6 + sin(r2 * 2. - ds_spin) * .5), 4.);
+    float shaft2 = pow(.5 + .5 * sin(a2 * 9. - ds_spin * .8), 6.);
+    c += (mix(NIGHT, AMBER, exp(-r2 * 1.1)) * shaft + NEON * .7 * shaft2) * (.16 + .3 * ds_b + .3 * ds_kick) * smoothstep(.12, .5, r2) * exp(-r2 * .45);
     vec2 g = p * rot(ds_spin * .2);
     c += GOLD * grains(g * 15., .3, ds_spin * 14.) * (.2 + .8 * loose + .5 * ds_tr) * smoothstep(1.7, .3, length(p));
     return c * hold;
@@ -253,7 +258,8 @@ vec3 shatter(vec2 p) {
     float wave = r - (1. - ds_burst) * 2.6 - .05;             // the ring of the break itself
     c += mix(GOLD, NEON, smoothstep(-.05, .12, wave)) * exp(-abs(wave) * 11.) * ds_burst * 1.4;
     float core = exp(-r * (4.2 - 2. * ds_new - .8 * ds_b));
-    c += mix(AMBER, GOLD, core) * core * (.7 + .5 * ds_b + .8 * ds_burst + .5 * ds_new);
+    vec3 heart = mix(mix(NIGHT, AMBER, smoothstep(.15, .5, core)), GOLD, smoothstep(.35, .8, core));
+    c += heart * core * (.9 + .6 * ds_b + 1.2 * ds_burst + 1.1 * ds_new);
     c += mix(NIGHT, NEON, .5 + .5 * sin(a * TAU * 3. + lr * 3. - ds_blow)) * .1;
     return c;
 }
@@ -272,7 +278,9 @@ vec3 eternity(vec2 p, float halfW) {
     if (q.x < 0.) t = PI + t;
     float u = t / TAU;
     float wid = .075 + .035 * sin(t * 2. + ds_loop) + .03 * ds_b;
-    float body = exp(-d * d / (wid * wid));
+    // above and below the crossing the parameter jumps, and no curve is there to need it
+    float seam = smoothstep(1.7, .95, abs(q.y) / (abs(q.x) + .02));
+    float body = exp(-d * d / (wid * wid)) * seam;
     float sparkle = 0.;
     for (int i = 0; i < 3; i++) {
         float k = float(i), n = 40. + 22. * k;
@@ -284,8 +292,9 @@ vec3 eternity(vec2 p, float halfW) {
     float strand = pow(.5 + .5 * sin(d * 60. + sin(t * 2. - ds_loop) * 3.), 3.);
     vec3 edge = mix(NEON, NIGHT, .5 + .5 * sin(t + ds_loop * .7));
     vec3 c = mix(edge, AMBER, body) * body * (.18 + .3 * strand + .2 * ds_e);
-    c += GOLD * sparkle * (.75 + .5 * ds_e) + GOLD * body * comet * .7;
-    c += edge * exp(-abs(d) * 7.) * (.2 + .3 * ds_b);
+    c += GOLD * sparkle * seam * (.75 + .5 * ds_e) + GOLD * body * comet * .7;
+    c += mix(edge, NIGHT, 1. - seam) * exp(-abs(d) * 7.) * (.2 + .3 * ds_b);
+    c += GOLD * exp(-r2 * 70.) * (.5 + .6 * ds_b + .6 * ds_kick);
     // the curves around it (Cassini ovals, the same family) carry the current out to the screen's edge
     float L = .5 * log(r2 * r2 - 2. * (q.x * q.x - q.y * q.y) + 1.);
     float line = pow(.5 + .5 * sin(L * 11. - ds_loop * 1.6), 14.) * smoothstep(.05, .5, abs(L)) * exp(-abs(L) * .55);
@@ -324,9 +333,11 @@ float number(vec2 p, int n, int places) {
 vec3 numerals(vec3 c, vec2 p, float d, float w, float glow) {
     float stroke = smoothstep(.13, .1, d);
     float gr = .75 + .55 * grains(p * 42., .8, ds_fall * 12.);
-    c *= 1. - .8 * w * exp(-max(d - .1, 0.) * 2.2);
-    c += AMBER * w * exp(-max(d - .1, 0.) * 5.) * (.35 + glow);
-    return mix(c, GOLD * gr * (1. + glow), stroke * w);
+    float out1 = max(d - .1, 0.);
+    c = mix(c, SHADE * .12, w * .9 * smoothstep(.34, .16, d));  // a dark violet edge, so gold reads on gold
+    c *= 1. - .6 * w * exp(-out1 * 1.6);
+    c += AMBER * w * exp(-out1 * 5.) * smoothstep(.12, .3, d) * (.3 + glow);
+    return mix(c, mix(GOLD, vec3(1., .9, .55), .3) * gr * (3. + 2. * glow), stroke * w);
 }
 
 vec3 prevAt(vec2 uv) {                                        // the buffer is NEAREST, so filter by hand
@@ -362,6 +373,15 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (ds_eternity > ON) c += eternity(p, halfW) * ds_eternity;
     if (ds_shatter > ON) c = c * (1. - .7 * ds_shatter) + shatter(p) * ds_shatter;
 
+    // trails: last frame, carried along by whatever is moving the sand, taking the brighter of the two
+    if (ds_trail > ON && iFrame > 2) {
+        vec2 v = vec2(-p.y, p.x) * .0035 * ds_storm + p * (.013 + .012 * ds_burst) * ds_shatter + vec2(.002, .0006) * ds_dune;
+        v += vec2(sin(p.y * 4. + ds_swirl), cos(p.x * 4. - ds_swirl)) * .003 * ds_storm;
+        vec3 old = prevAt(((p - v * ds_dt) * unit + .5 * res) / res);
+        float keep = pow(.72 + .22 * ds_trail, ds_dt);
+        c = max(c, old * keep - .0015);
+    }
+
     if (ds_count >= 0.) {
         int n = int(ceil(ds_count));
         float ring = abs(length(p) - 1.5 * fract(ds_count));  // a ring closes in on every second
@@ -372,15 +392,6 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (ds_yearW > ON) {
         float s = min(.3, halfW / 3.8);
         c = numerals(c, p, number(p / s, int(ds_year + .5), 4), ds_yearW, .15 + .3 * ds_kick);
-    }
-
-    // trails: last frame, carried along by whatever is moving the sand, taking the brighter of the two
-    if (ds_trail > ON && iFrame > 2) {
-        vec2 v = vec2(-p.y, p.x) * .0035 * ds_storm + p * (.013 + .012 * ds_burst) * ds_shatter + vec2(.002, .0006) * ds_dune;
-        v += vec2(sin(p.y * 4. + ds_swirl), cos(p.x * 4. - ds_swirl)) * .003 * ds_storm;
-        vec3 old = prevAt(((p - v * ds_dt) * unit + .5 * res) / res);
-        float keep = pow(.72 + .22 * ds_trail, ds_dt);
-        c = max(c, old * keep - .0015);
     }
 
     c *= 1. - .25 * smoothstep(.9, 1.9, length(p));

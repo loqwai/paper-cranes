@@ -57,4 +57,13 @@ All levels are multiplied by `quietGate`. All motion is `phase += rate * dt` in 
 ## Iterations
 
 ### 1.frag
-The first cut, written on the evening of Dec 30 as the gates opened.
+The first cut, written on the evening of Dec 30 as the gates opened. Then, the same evening:
+
+- Drops. The BTSM rule never fired on a test build and drop: it reads the energy slope per frame, so a
+  120 Hz phone sees half the rise a 60 Hz one does. The slope is now per second, and the kick coming
+  back after a loud gap of 3.5 s or more counts as a drop too. At most one drop in 16 s.
+- The numerals draw over the trails with a dark edge, so gold reads on gold.
+- Cost: 0.31 to 0.53 ms of GPU time a frame at 768x860 on a desktop card, against 0.83 to 0.96 ms for
+  `btsm-show/2`. Not measured on a phone.
+- Testing with sound: Playwright stalls `audioWorklet.addModule`, so every feature stays empty there.
+  Launch Chromium directly with `--use-file-for-fake-audio-capture=<wav>` instead.
