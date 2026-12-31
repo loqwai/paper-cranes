@@ -128,7 +128,7 @@ void main() {
     float flame = 0.05 + 0.36 * smoothstep(0.0, 1.2, warm) + 0.42 * shade * smoothstep(0.0, 0.4, warm) + 0.16 * grain * hot + band;
     float front = abs(warm) - 1.0 * (1.0 - KICK);
     float lit = RIM_HIT * exp(-front * front * 9.0);
-    flame += (0.22 + 0.9 * lit) * leaf + 0.12 * LOUD - 0.06 - p_light.x * 0.10 + p_light.z * 0.16;
+    flame += (0.22 + (h_scene.y > 0.5 ? 0.1 : 0.9) * lit) * leaf + 0.12 * LOUD - 0.06 - p_light.x * 0.10 + p_light.z * 0.16;
     vec3 col = fire(clamp(flame, 0.0, 1.12)) * FIRE_GLOW * hot;
 
     float waves = (0.5 + 0.5 * sin(r * 14.0 - p_ring.y)) * smoothstep(0.05, 0.25, r) * smoothstep(1.0, 0.45, r);
