@@ -123,7 +123,10 @@ recorder does not load it. `controllers/decadence-live.js` brings the values.
 | `dj_drop` | each rise throws SHATTER over whatever plays for 8 s. The first value a phone sees never does |
 | `dj_energy` | 0 calms what the phone hears, 1 lifts it |
 | `dj_hue` | pulls night, neon and sand 65% of the way to shared anchors: 0 teal and gold, 1 violet and orange |
-| `dj_speed` | 0.4 to 2.5 times the motion; the shards of SHATTER stop at 1.25, faster ones flicker |
+| `dj_speed` | 0.4 to 2.5 times the motion; the shards of SHATTER never go faster than their own pace, and at 0.8 of it during a drop: faster ones flicker |
+
+While he leads, kicks, snares and drops together show at most one hit every 0.42 s, so faster music shows every
+second beat. Without a DJ the hits are as they were.
 
 His drop beats the midnight countdown, the countdown beats his act. Through the last hour he can still
 choose acts, with the glass showing the real time left; from five minutes before midnight it takes over.

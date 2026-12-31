@@ -26,16 +26,37 @@ const rig = (sound = room) => {
   }
   return { run, frames }
 }
+const HITS = /^ds_(e|b\d?|kick|snare)$/                // what he always has in hand while he leads
 const flashesIn = (frames) => frames.filter(({ out }, i) => i && out.ds_kick > frames[i - 1].out.ds_kick + 0.1 && frames[i - 1].out.ds_shatter > 0.04).map((x) => x.t)
 const mostPerSecond = (ts) => Math.max(0, ...ts.map((t) => ts.filter((u) => u >= t && u < t + 1).length))
 
 describe('decadence-dj', () => {
-  it('passes the story through untouched with no DJ, with dj_on 0, and with everything neutral', () => {
-    for (const set of [{}, { dj_on: 0, dj_act: 4, dj_drop: 9, dj_energy: 1, dj_hue: 1, dj_speed: 0 }, { dj_on: 1, dj_act: 0, dj_drop: 3, dj_energy: 0.5, dj_hue: 0.5, dj_speed: 0.5 }]) {
+  it('passes the story through untouched with no DJ and with dj_on 0', () => {
+    for (const set of [{}, { dj_on: 0, dj_act: 4, dj_drop: 9, dj_energy: 1, dj_hue: 1, dj_speed: 0 }]) {
       const r = rig()
       r.run(240, set)
       for (const { o, out } of r.frames) expect(out).toEqual(o)
     }
+  })
+
+  it('changes only the hits and their glow while he leads with everything neutral', () => {
+    const r = rig()
+    r.run(40, { dj_on: 1, dj_act: 0, dj_drop: 3, dj_energy: 0.5, dj_hue: 0.5, dj_speed: 0.5 })
+    for (const { o, out } of r.frames) for (const k in o) {
+      if (HITS.test(k)) expect(out[k], k).toBeGreaterThanOrEqual(0)
+      else expect(out[k], k).toBe(o[k])
+    }
+  })
+
+  it.each([140, 174, 240, 300])('shows under 3 hits a second at %i bpm, and never none', (bpm) => {
+    const fast = (t) => { const b = (t * bpm / 60) % 1, h = Math.exp(-b * 6), q = Math.exp(-((b + 0.5) % 1) * 6); return { energy: 0.015 + 0.04 * h, waveletBand0: 0.25 * h, waveletBand1: 0.3 * h, waveletBand4: 0.2 * q, waveletBass: 0.4 * h, wavelet_bassHit: b < 0.09 ? 0.5 : 0 } }
+    const r = rig(fast)
+    r.run(6, { dj_on: 1, dj_act: 5 })
+    const from = r.frames.length
+    r.run(20, { dj_on: 1, dj_act: 5 })
+    const hits = r.frames.slice(from).filter(({ out }, i) => ['ds_kick', 'ds_snare'].some((k) => out[k] > r.frames[from + i - 1].out[k] + 0.1)).length
+    expect(hits / 20).toBeLessThan(3)
+    expect(hits / 20).toBeGreaterThan(1.2)
   })
 
   it('glides to his act in about a second, without a cut, and stays', () => {
@@ -54,7 +75,7 @@ describe('decadence-dj', () => {
     r.run(20, { dj_on: 1, dj_act: 6, dj_energy: 0.9, dj_hue: 0.1 })
     r.run(20, release)
     const { o, out } = r.frames.at(-1)
-    for (const k in o) if (!PHASES.includes(k)) expect(out[k], k).toBeCloseTo(o[k], 5)
+    for (const k in o) if (!PHASES.includes(k) && !(release.dj_on && HITS.test(k))) expect(out[k], k).toBeCloseTo(o[k], 5)
   })
 
   it('lets go when dj_beat stops changing, and not before', () => {
