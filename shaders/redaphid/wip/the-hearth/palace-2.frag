@@ -9,12 +9,14 @@ uniform float hp_clock; // hearth-palace
 
 // ---- shared by every palace-N.frag: tile, music, fire, dancer, arch, girih ----
 #define TAU 6.2831853
+// Always 0, but the compiler cannot know: it keeps loops as loops, and the page starts several times faster.
+#define ZERO min(0,int(iTime))
 float gHit, gSpark, gSlow, gSwell, gPx;
 
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
-float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=mat2(1.6,1.2,-1.2,1.6)*p+7.3; a*=.5; } return s; }
+float fbm(vec2 p){ float a=.5,s=0.; for(int i=ZERO;i<4;i++){ s+=a*vnoise(p); p=mat2(1.6,1.2,-1.2,1.6)*p+7.3; a*=.5; } return s; }
 float smin(float a,float b,float k){ float h=clamp(.5+.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }
 float fill(float d){ return smoothstep(gPx,-gPx,d); }
 float line(float d,float w){ return smoothstep(gPx,-gPx,abs(d)-w); }
@@ -30,7 +32,7 @@ vec3 fireRamp(float t){
 // Light snow, three depths. Near flakes are larger and fall faster.
 float snow(vec2 p,float T){
   float s=0.;
-  for(int i=0;i<3;i++){
+  for(int i=ZERO;i<3;i++){
     float k=float(i),z=9.-2.6*k;
     vec2 u=vec2(p.x*z+.45*sin(T*.23+p.y*2.+k*2.)+k*3.7,p.y*z+T*(.42+.10*k)); vec2 c=floor(u); float h=hash(c+k*19.);
     vec2 at=vec2(.2+.6*fract(h*37.),.2+.6*fract(h*91.));
@@ -51,7 +53,7 @@ vec2 dancer(vec2 q,float ph){
   d=smin(d,length((q-head)*vec2(1.12,.92))-.047,.012);
   vec2 back=vec2(-.10*cos(ph-.9),-.17);
   d=smin(d,seg(q,head+vec2(0,.012),head+back,.040,.008),.02);
-  for(int i=0;i<2;i++){
+  for(int i=ZERO;i<2;i++){
     float m=i==0?1.:-1.;
     float A=.22+.50*sin(ph*.5+(i==0?0.:2.3)),B=A+.62+.40*sin(ph*.5+(i==0?.9:3.2));
     vec2 sh=chest+vec2(.052*m,.040),el=sh+.16*vec2(m*cos(A),sin(A)),ha=el+.17*vec2(m*cos(B),sin(B));
@@ -119,7 +121,7 @@ vec3 costume(float k){ return k<.25?vec3(.02,.30,.34):k<.5?vec3(.05,.10,.42):k<.
 // A lit figure in a long dress; light comes from L (unit vector).
 vec4 figure(vec2 q,float ph,vec3 cloth,vec2 L){
   vec2 d=vec2(1.); float side=0.;
-  for(int i=0;i<2;i++){ vec2 e=dancer(q+(i==0?L*.030:vec2(0)),ph); if(i==0) side=whole(e); else d=e; }
+  for(int i=ZERO;i<2;i++){ vec2 e=dancer(q+(i==0?L*.030:vec2(0)),ph); if(i==0) side=whole(e); else d=e; }
   float w=whole(d);
   if(w>.03) return vec4(0);
   float px=gPx*4.5, a=smoothstep(px,-px,w);
@@ -224,7 +226,7 @@ vec3 picture(vec2 p,float T){
     vec3 fc=fireRamp(heat*(1.+.12*gHit));
     col=mix(col,fc*1.15,smoothstep(.05,.45,heat))+fc*.2;
     // Two figures in front of the fire, dark against it
-    for(int i=0;i<2;i++){
+    for(int i=ZERO;i<2;i++){
       float m=i==0?-1.:1.;
       vec4 d=figure((h-vec2(m*(.142+.010*sin(T*.45)),-.405))/.30,T*1.05+m*1.3,vec3(.035,.06,.13),vec2(-m*.95,.3));
       col=mix(col,d.rgb*vec3(.85,.72,.6),d.a);
@@ -232,7 +234,7 @@ vec3 picture(vec2 p,float T){
     vec2 b=h-vec2(0.,-.352);
     col=mix(col,vec3(.09,.035,.015)+vec3(.9,.45,.12)*line(b.y-.014,.003),fill(max(length(b*vec2(.42,1.))-.055,b.y-.018)));
     col=mix(col,vec3(.10,.04,.018)+vec3(.25,.10,.02)*exp(-abs(h.x)*8.),smoothstep(-.400,-.402,h.y));
-    for(int i=0;i<2;i++){
+    for(int i=ZERO;i<2;i++){
       float k=float(i); vec2 s=vec2(h.x*26.+k*3.3+.5*sin(h.y*16.+T),h.y*15.-T*(1.3+.5*k)); vec2 id=floor(s); float q=hash(id+k*9.);
       col+=vec3(1.,.55,.16)*smoothstep(.11,0.,length((fract(s)-vec2(.15+.7*fract(q*37.),.25+.5*fract(q*91.)))*vec2(1.,.7)))*step(.74,q)*(.8+2.*gHit)*smoothstep(.17,.05,abs(h.x));
     }
