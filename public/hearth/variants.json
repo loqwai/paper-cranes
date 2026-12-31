@@ -3,7 +3,7 @@
     "id": "palace-6",
     "name": "Winter Night",
     "line": "A big fire in a dark room. Snow, moonlight and saguaros outside the arches.",
-    "status": "rough",
+    "status": "checked",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "w": 1000,
@@ -11,72 +11,78 @@
     "label": "best on the projector",
     "synced": true,
     "pin": true,
-    "manyChecked": "at 240 bpm"
+    "manyChecked": "at 240 bpm",
+    "check": "palace"
   },
   {
     "id": "palace-3",
     "name": "Star Floor",
     "line": "Two rings of dancers around the fire, on a star-tiled floor melting out of the snow.",
-    "status": "rough",
+    "status": "checked",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "w": 1000,
     "h": 410,
     "synced": true,
     "pin": true,
-    "manyChecked": "at 240 bpm"
+    "manyChecked": "at 240 bpm",
+    "check": "palace"
   },
   {
     "id": "palace-1",
     "name": "Flame Dancers",
     "line": "The flames are the dancers, under a moonlit arch over a pool, with frost and snow outside.",
-    "status": "rough",
+    "status": "checked",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 410,
     "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "synced": true,
     "pin": true,
-    "manyChecked": "at 240 bpm"
+    "manyChecked": "at 240 bpm",
+    "check": "palace"
   },
   {
     "id": "palace-2",
     "name": "Arcade",
     "line": "Lamp-lit arches with dancers, around one great fire.",
-    "status": "rough",
+    "status": "checked",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
-    "h": 410,
+    "h": 402,
     "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "synced": true,
     "pin": true,
-    "manyChecked": "at 240 bpm"
+    "manyChecked": "at 240 bpm",
+    "check": "palace"
   },
   {
     "id": "palace-4",
     "name": "Rooftops",
     "line": "Snowy roofs, a huge moon, a beacon fire, and dancers swinging fire.",
-    "status": "rough",
+    "status": "checked",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 410,
     "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "synced": true,
     "pin": true,
-    "manyChecked": "at 240 bpm"
+    "manyChecked": "at 240 bpm",
+    "check": "palace"
   },
   {
     "id": "palace-5",
     "name": "Glass Window",
     "line": "Fire behind coloured glass, its light thrown across the floor.",
-    "status": "rough",
+    "status": "checked",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
-    "h": 410,
+    "h": 402,
     "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "synced": true,
     "pin": true,
-    "manyChecked": "at 240 bpm"
+    "manyChecked": "at 240 bpm",
+    "check": "palace"
   },
   {
     "id": "plasma",
@@ -109,7 +115,8 @@
     "link": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-1&grid=0",
     "many": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-1",
     "w": 1000,
-    "h": 932
+    "h": 932,
+    "synced": true
   },
   {
     "id": "silk-2",
@@ -119,7 +126,8 @@
     "link": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-2&grid=0",
     "many": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-2",
     "w": 1000,
-    "h": 932
+    "h": 932,
+    "synced": true
   },
   {
     "id": "silk-3",
@@ -129,7 +137,8 @@
     "link": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-3&grid=0",
     "many": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-3",
     "w": 1000,
-    "h": 932
+    "h": 932,
+    "synced": true
   },
   {
     "status": "rough",
@@ -139,7 +148,8 @@
     "link": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-4&grid=0",
     "many": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-4",
     "w": 1000,
-    "h": 932
+    "h": 932,
+    "synced": true
   },
   {
     "status": "rough",
@@ -149,7 +159,8 @@
     "link": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-5&grid=0",
     "many": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-5",
     "w": 1000,
-    "h": 932
+    "h": 932,
+    "synced": true
   },
   {
     "id": "plasma-5",

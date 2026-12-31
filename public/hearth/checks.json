@@ -1,17 +1,17 @@
 {
   "palace": {
     "base": "https://hearth-show.paper-cranes-visuals.pages.dev",
-    "commit": "ec4ffdf1",
+    "commit": "0713c19e",
     "files": {
       "shaders/redaphid/wip/the-hearth/palace-1.frag": "bd50bff4415a5de83a87ad99d2ab8e2472b52082f8ec92c134dca7f6b5b19709",
-      "shaders/redaphid/wip/the-hearth/palace-2.frag": "3dd494471a289baa2ac9d7e244f5877a91e52ba2e9aa91d065b85be552ffa31b",
+      "shaders/redaphid/wip/the-hearth/palace-2.frag": "17cb5a2f1ff176137b7b73e41d987672936079628d5a94561968079cbd7b1193",
       "shaders/redaphid/wip/the-hearth/palace-3.frag": "4dd5f753e7c38db6e641b268639af6b175d52e9c69dd9fa5a2ecaa96460eac90",
       "shaders/redaphid/wip/the-hearth/palace-4.frag": "853b7ce05a1902143165c88874341cc5ae1f5a0b88aebd0dd01147a9b1a155f5",
-      "shaders/redaphid/wip/the-hearth/palace-5.frag": "078c475ef3becf1c079b3808b22bcbfa5e753a8cd96df9a9f68babf7fb8a9d6d",
+      "shaders/redaphid/wip/the-hearth/palace-5.frag": "617b4e64b299bc0f60c68756445fe169465a88d70c099d0750b9840b392a7806",
       "shaders/redaphid/wip/the-hearth/palace-6.frag": "bcf52434327bae7137d0f805e6e79b0b7da463ded0eb40794c305de378da31df",
       "controllers/hearth-mosaic.js": "73c8184d1f83c54517a121d8f8338969fe8054409c943f57401e924473a177e2",
       "controllers/hearth-ears.js": "b6dc3b14fd2504b285c2f28434128cb8238cf7e3e89867af7fb589ec0802cc62",
-      "controllers/hearth-palace.js": "3c7444291a1ea0a8ca94c9f7e28918b73e4c3221d0231511ed6acd2e6c4d71c1",
+      "controllers/hearth-palace.js": "de62cf2c237ec8eae0b37127047bb88368f5a62db4d2179baa31c3af2f11669e",
       "controllers/wavelet-ease.js": "a959fd932e1da33b13f292118e6893e57428af396fb89b682b305cf6be0a23c4",
       "assets/index.js": "dfbcac4a1364e353524ef1ae760871d41bb46083198b8be6953adc5af432c070",
       "assets/Visualizer.js": "32a46911ec23bf4d9a221d6202711abd6c43086c74c2c31fe5527c13a9182061",
