@@ -84,17 +84,17 @@
   {
     "id": "palace-3",
     "name": "Star Floor",
-    "line": "A tiled floor from above, stars opening and closing around the fire.",
+    "line": "Two rings of dancers around the fire, on a star-tiled floor melting out of the snow.",
     "status": "rough",
     "link": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "w": 1000,
-    "h": 1026
+    "h": 950
   },
   {
     "id": "palace-1",
     "name": "Flame Dancers",
-    "line": "The flames are the dancers, under a moonlit arch over a pool, in light snow.",
+    "line": "The flames are the dancers, under a moonlit arch over a pool, with frost and snow outside.",
     "status": "rough",
     "link": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
@@ -108,13 +108,13 @@
     "status": "rough",
     "link": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
-    "h": 1588,
+    "h": 950,
     "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace"
   },
   {
     "id": "palace-4",
     "name": "Rooftops",
-    "line": "Snow, a huge moon, a beacon fire, and dancers swinging fire.",
+    "line": "Snowy roofs, a huge moon, a beacon fire, and dancers swinging fire.",
     "status": "rough",
     "link": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
@@ -128,7 +128,7 @@
     "status": "rough",
     "link": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
-    "h": 1588,
+    "h": 950,
     "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace"
   }
 ]
