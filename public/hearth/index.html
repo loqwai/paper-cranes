@@ -91,8 +91,10 @@ const sha256 = async (url) => {
 }
 
 // A flash check only counts for the exact files it ran on, and lanes push without warning.
-const stillAsTested = async ({ base, files }) => {
+const stillAsTested = async ({ base, files, lands }) => {
   try {
+    // A redirect can move to another look without any file changing.
+    if (lands && (await fetch(lands.from, { cache: 'no-store' })).url !== lands.at) return false
     const same = await Promise.all(Object.entries(files).map(async ([path, sha]) => await sha256(`${base}/${path}`) === sha))
     return same.every(Boolean)
   } catch { return false }

@@ -115,11 +115,14 @@
     "id": "plasma",
     "name": "Plasma",
     "line": "Always the newest draft.",
-    "status": "rough",
+    "status": "checked",
     "link": "https://2cb.pw/hearth",
     "w": 1000,
     "h": 460,
-    "pin": true
+    "pin": true,
+    "check": "draft",
+    "checkedFor": "one screen",
+    "edges": true
   },
   {
     "id": "silk-1",
