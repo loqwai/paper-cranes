@@ -89,6 +89,15 @@ float snow(vec2 p, float near) {
     return min(sum, 1.0);
 }
 
+// Snow lying on the ground, deeper away from the fire. bare is where it begins to settle.
+vec3 snowfield(vec3 col, vec2 p, float bare, vec3 snowLight) {
+    float drift = fbm(p * 2.6 + 7.0);
+    float lies = smoothstep(bare, bare + 0.55, length(p) + (drift - 0.5) * 0.75);
+    float relief = fbm(p * 6.0 + 1.0) - fbm(p * 6.0 + vec2(1.05, 1.05));
+    vec3 white = snowLight * (0.80 + 1.5 * relief);
+    return mix(col, white, lies * 0.86);
+}
+
 // Frost grown in from the upper corners of the whole picture, as on a cold window.
 float frost(vec2 p, float halfWidth) {
     vec2 c = vec2(halfWidth - abs(p.x), 1.0 - p.y);

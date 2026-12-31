@@ -53,7 +53,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float t = hs_time, warmth = 0.85 + 0.35 * hs_swell;
     float r = length(p);
     float light = exp(-r * 1.75) * (0.98 + 0.05 * sin(t * 1.3));
-    vec3 col = garden(p, light);
+    vec3 col = snowfield(garden(p, light), p, mix(0.62, 0.90, smoothstep(0.7, 1.5, hs_half)), vec3(0.88, 0.70, 0.66));
     vec3 lamp = vec3(0.52, 0.86, 1.15) + vec3(2.3, 1.25, 0.42) * light * warmth;
 
     // Long shadows run away from the fire.
@@ -112,5 +112,6 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     col = col * (1.0 - 0.9 * smoothstep(0.05, 0.6, fire)) + fireColor(fire) * 1.1 * warmth;
     col += vec3(0.8, 0.30, 0.06) * exp(-r * 6.0) * 0.55 * warmth;
     col += (EMBER + GOLD) * embers(p) * smoothstep(0.8, 0.1, r) * (0.5 + 0.6 * hs_spark);
+    col += vec3(0.80, 0.88, 0.96) * snow(p + 5.3, 0.4) * 0.42 * smoothstep(0.15, 0.6, r);
     fragColor = vec4(finish(col, fragCoord), 1.0);
 }

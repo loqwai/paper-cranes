@@ -50,7 +50,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float ring = exp(-abs(r - R) * 3.0);
     vec3 col = mix(vec3(0.012, 0.045, 0.085), vec3(0.018, 0.115, 0.135), inside(st * 0.19));
     col += GOLD * 0.22 * smoothstep(0.04, 0.015, abs(st));
-    col *= 0.55 + 1.1 * ring;
+    col = snowfield(col * (0.55 + 1.1 * ring), p, mix(0.50, 0.95, smoothstep(0.7, 1.5, hs_half)), vec3(0.42, 0.55, 0.72) + vec3(0.40, 0.18, 0.04) * ring);
     col += vec3(0.42, 0.22, 0.03) * ring * ring * 0.5 * warmth;
     float flick = fbm(vec2(a * 2.546, r * 3.0 - t * 0.5) + 3.0);
     col *= smoothstep(-0.02, 0.16, r - R * 1.02) * 0.6 + 0.4;
@@ -86,6 +86,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     col = mix(col, her.rgb, her.a);
 
     col += (EMBER + GOLD) * embers(p) * 0.4 * (0.6 + 0.8 * hs_spark);
+    col += vec3(0.80, 0.88, 0.96) * snow(p + 5.3, 0.4) * 0.32 * smoothstep(0.15, 0.6, r);
     col *= 1.0 - 0.28 * smoothstep(0.5, 1.2, r);
     fragColor = vec4(finish(col, fragCoord), 1.0);
 }

@@ -135,6 +135,15 @@ float snow(vec2 p, float near) {
     return min(sum, 1.0);
 }
 
+// Snow lying on the ground, deeper away from the fire. bare is where it begins to settle.
+vec3 snowfield(vec3 col, vec2 p, float bare, vec3 snowLight) {
+    float drift = fbm(p * 2.6 + 7.0);
+    float lies = smoothstep(bare, bare + 0.55, length(p) + (drift - 0.5) * 0.75);
+    float relief = fbm(p * 6.0 + 1.0) - fbm(p * 6.0 + vec2(1.05, 1.05));
+    vec3 white = snowLight * (0.80 + 1.5 * relief);
+    return mix(col, white, lies * 0.86);
+}
+
 // Frost grown in from the upper corners of the whole picture, as on a cold window.
 float frost(vec2 p, float halfWidth) {
     vec2 c = vec2(halfWidth - abs(p.x), 1.0 - p.y);
@@ -184,12 +193,13 @@ vec4 aboveDancer(vec2 q, vec2 toLight, float s) {
     float form = (0.40 + 0.60 * sqrt(up)) * (0.72 + 0.40 * facing);
     vec3 skin = vec3(0.66, 0.36, 0.19) * form;
     vec3 blouse = vec3(0.90, 0.74, 0.50) * form;
-    vec3 bodice = mix(blouse, skin, smoothstep(0.455, 0.47, abs(q.x)));
+    vec3 bodice = mix(blouse, skin, smoothstep(0.900, 0.915, abs(q.x)));
     bodice *= 1.0 - 0.35 * smoothstep(0.04, 0.0, abs(q.x) - 0.0) * step(q.y, 0.0);
     float neck = abs(length(q * vec2(0.85, 1.0) - vec2(0.0, 0.02)) - 0.205);
     bodice = mix(bodice, GOLD * 0.85, smoothstep(0.020, 0.010, neck));
     float ring = min(min(abs(q.x - 0.86), abs(q.x + 0.86)), min(abs(abs(q.x) - 0.47), abs(abs(q.x) - 0.81)));
     bodice = mix(bodice, GOLD * (0.9 + 0.4 * hs_spark), smoothstep(0.020, 0.012, ring) * step(arms, 0.0));
+    bodice = mix(bodice, vec3(0.85, 0.90, 0.95) * form, smoothstep(0.045, 0.035, abs(abs(q.x) - 0.90)) * step(arms, 0.0));
     vec3 col = bodice;
     vec3 dark = vec3(0.030, 0.018, 0.022) + vec3(0.42, 0.20, 0.08) * smoothstep(-0.02, -0.07, min(hair, braid)) * (0.25 + 0.35 * facing);
     col = mix(col, dark, clamp(0.5 - min(hair, braid) / pix, 0.0, 1.0));
@@ -244,7 +254,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float ring = exp(-abs(r - R) * 3.0);
     vec3 col = mix(vec3(0.012, 0.045, 0.085), vec3(0.018, 0.115, 0.135), inside(st * 0.19));
     col += GOLD * 0.22 * smoothstep(0.04, 0.015, abs(st));
-    col *= 0.55 + 1.1 * ring;
+    col = snowfield(col * (0.55 + 1.1 * ring), p, mix(0.50, 0.95, smoothstep(0.7, 1.5, hs_half)), vec3(0.42, 0.55, 0.72) + vec3(0.40, 0.18, 0.04) * ring);
     col += vec3(0.42, 0.22, 0.03) * ring * ring * 0.5 * warmth;
     float flick = fbm(vec2(a * 2.546, r * 3.0 - t * 0.5) + 3.0);
     col *= smoothstep(-0.02, 0.16, r - R * 1.02) * 0.6 + 0.4;
@@ -280,6 +290,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     col = mix(col, her.rgb, her.a);
 
     col += (EMBER + GOLD) * embers(p) * 0.4 * (0.6 + 0.8 * hs_spark);
+    col += vec3(0.80, 0.88, 0.96) * snow(p + 5.3, 0.4) * 0.32 * smoothstep(0.15, 0.6, r);
     col *= 1.0 - 0.28 * smoothstep(0.5, 1.2, r);
     fragColor = vec4(finish(col, fragCoord), 1.0);
 }

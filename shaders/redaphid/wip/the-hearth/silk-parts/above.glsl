@@ -36,12 +36,13 @@ vec4 aboveDancer(vec2 q, vec2 toLight, float s) {
     float form = (0.40 + 0.60 * sqrt(up)) * (0.72 + 0.40 * facing);
     vec3 skin = vec3(0.66, 0.36, 0.19) * form;
     vec3 blouse = vec3(0.90, 0.74, 0.50) * form;
-    vec3 bodice = mix(blouse, skin, smoothstep(0.455, 0.47, abs(q.x)));
+    vec3 bodice = mix(blouse, skin, smoothstep(0.900, 0.915, abs(q.x)));
     bodice *= 1.0 - 0.35 * smoothstep(0.04, 0.0, abs(q.x) - 0.0) * step(q.y, 0.0);
     float neck = abs(length(q * vec2(0.85, 1.0) - vec2(0.0, 0.02)) - 0.205);
     bodice = mix(bodice, GOLD * 0.85, smoothstep(0.020, 0.010, neck));
     float ring = min(min(abs(q.x - 0.86), abs(q.x + 0.86)), min(abs(abs(q.x) - 0.47), abs(abs(q.x) - 0.81)));
     bodice = mix(bodice, GOLD * (0.9 + 0.4 * hs_spark), smoothstep(0.020, 0.012, ring) * step(arms, 0.0));
+    bodice = mix(bodice, vec3(0.85, 0.90, 0.95) * form, smoothstep(0.045, 0.035, abs(abs(q.x) - 0.90)) * step(arms, 0.0));
     vec3 col = bodice;
     vec3 dark = vec3(0.030, 0.018, 0.022) + vec3(0.42, 0.20, 0.08) * smoothstep(-0.02, -0.07, min(hair, braid)) * (0.25 + 0.35 * facing);
     col = mix(col, dark, clamp(0.5 - min(hair, braid) / pix, 0.0, 1.0));
