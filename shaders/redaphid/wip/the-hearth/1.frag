@@ -269,7 +269,8 @@ vec3 bodyParts(vec2 p, int who, float size) {
     cuffAt = 1.0;
     for (int part = 0; part < 4; part++) {
       vec4 box = h_part[who * 4 + part];
-      if (p.x < box.x || p.y < box.y || p.x > box.z || p.y > box.w) continue;
+      // An empty box means an older hearth-dance from the phone's cache, which sends none: measure every part.
+      if (box.z > box.x && (p.x < box.x || p.y < box.y || p.x > box.z || p.y > box.w)) continue;
       int from = part == 0 ? 0 : part == 1 ? 15 : part == 2 ? 22 : 32;
       int to = part == 0 ? 15 : part == 1 ? 22 : part == 2 ? 32 : NODES;
       for (int i = from; i < to; i++) {
