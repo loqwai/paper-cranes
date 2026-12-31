@@ -1,0 +1,42 @@
+# The Hearth: plasma
+
+Winter cold against hearth fire, from `redaphid/wip/plasma-event-horizon/4`. No file was ever called "plasma advanced". That one has the most knobs of any plasma and the settings Aaron saved while playing it.
+
+## Open it
+
+https://2cb.pw/hearth always opens the newest draft. It points at `/draft` on the `hearth-plasma` preview, and `public/_redirects` decides what `/draft` opens.
+
+`?shader=redaphid/wip/the-hearth/plasma-1&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma`
+
+For a mosaic, use `&tile=1` to `&tile=9` on nine phones. See `the-hearth.md` for the other mosaic settings.
+
+## Colour
+
+Everything has a temperature: moonlight, ice, teal, lapis, night, ember, gold. Fire and ice only meet through night, so no blend can pass through magenta.
+
+## Knobs
+
+Numbers and meanings are those of `plasma-event-horizon/4`. An untouched knob rests at the saved value.
+
+| Knob | Name | Saved | Here |
+|---|---|---|---|
+| 1 | SHAPE TWIST | 0.346 | how fast the fire turns over |
+| 2 | COLOR SPIN | 0.031 | bands sliding along the temperature scale |
+| 3 | FRACTAL DENSITY | 0.488 | how tightly the folds pack |
+| 4 | WARM DEPTH | 1 | darker, deeper embers |
+| 5 | THEME ICE-FIRE | 0.85 | reach of the fire: 0 mostly winter, 1 mostly hearth |
+| 6 | RADIATION RATE | 1 | speed of the slow rings, at most one every 2 s |
+| 7 | WAVE STRENGTH | 0.882 | depth of the folds |
+| 8 | SOFTNESS | 0.976 | soft or hard edge to the plasma |
+| 9 | FRACTAL EVOLVE | 0 | slow change of the folds themselves |
+| 10 | LENS STRENGTH | 0.622 | pull towards the centre |
+| 11 | DRIFT SPEED | 0.362 | slow wandering of the shape |
+| 12 | PHOTON RING | 0.528 | radius of the moonlight ring |
+| 13 | DROP FLARE | 0 | extra glow in the swell of a drop |
+| 14 | BRIGHT LIFT | 0.394 | overall lift |
+| 15 | BEAT PUNCH | 0.417 | beat on the thin rim and ring only |
+| 16 | VOID INNER | 0.102 | where the cold light fades to night |
+
+## Sound
+
+Large areas follow loudness over about a second (`h_heat`) and one long rise on a drop (`h_swell`). The beat reaches only the thin rim, the ring, snow and sparks. In a mosaic, sound and moved knobs change light only.
