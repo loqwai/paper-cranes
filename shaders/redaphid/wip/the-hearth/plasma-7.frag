@@ -34,6 +34,7 @@ uniform vec4 p_turn;    // two turning angles, flow, falling clock
 uniform vec4 p_fold;    // three slow fold offsets, fold density
 uniform vec4 p_shape;   // fold strength, softness, lens, reach of the fire
 uniform vec4 p_ring;    // ring radius, radiation phase, colour spin phase, where the void begins
+uniform float p_pour;   // the slow clock, for tiles
 uniform vec4 p_light;   // warm depth, drop flare, bright lift, beat punch
 
 out vec4 fragColor;
@@ -63,7 +64,7 @@ float hash(vec2 p) {
 }
 
 float folds(vec3 p) {
-    vec3 q = p * p_fold.w * (1.0 + p_fold.x * 0.3) + p_turn.z;
+    vec3 q = p * p_fold.w * (1.0 + p_fold.x * 0.3) + (h_scene.y > 0.5 ? p_pour : p_turn.z);
     float one = sin(q.x + p_fold.x + sin(q.z + p_fold.y + sin(q.y + p_fold.z)));
     vec3 h = q * 0.5 + p_fold.yzx;
     return tanh((one + 0.5 * sin(h.x + sin(h.z + sin(h.y)))) * 0.6);
@@ -103,8 +104,11 @@ void main() {
     vec3 a = vec3(uv * 0.55, 0.7);
     vec2 one = vec2(folds(a), folds(a.yxz + 3.1));
     vec2 q = uv + 0.16 * p_shape.x * one;
-    vec2 c1 = 0.42 * vec2(sin(p_turn.x), 0.6 * cos(p_turn.y));
-    float wave = sin(length(q - c1) * 9.0 - p_turn.z) + sin(length(q + c1.yx * vec2(1.6, 0.8)) * 7.0 + p_turn.z * 0.5) + 0.8 * sin(q.x * 5.0 + 2.0 * one.y);
+    vec2 swing = h_scene.y > 0.5 ? vec2(p_pour, p_pour * 0.5) : p_turn.xy;
+    vec2 c1 = 0.42 * vec2(sin(swing.x), 0.6 * cos(swing.y));
+    // Layers that glide on one screen flash past on a tile, so a tile runs on the slow clock.
+    float flow = h_scene.y > 0.5 ? p_pour : p_turn.z;
+    float wave = sin(length(q - c1) * 9.0 - flow) + sin(length(q + c1.yx * vec2(1.6, 0.8)) * 7.0 + flow * 0.5) + 0.8 * sin(q.x * 5.0 + 2.0 * one.y);
     float warm = 0.40 * wave + (p_shape.w - 0.31) * 1.6 - 0.10;
 
     const float N = 3.2;

@@ -130,10 +130,10 @@ void main() {
     float front = abs(warm) - 1.1 * (1.0 - KICK);
     float lit = RIM_HIT * exp(-front * front * 9.0);
 
-    float x = 0.10 + 0.52 * silk + 0.30 * body + 0.16 * thread + band + 0.30 * lit * thread;
+    float x = 0.10 + 0.52 * silk + 0.30 * body + 0.16 * thread + band + (h_scene.y > 0.5 ? 0.06 : 0.30) * lit * thread;
     x = x * (0.45 + 0.55 * dusk) - p_light.x * 0.06 + p_light.z * 0.12;
     vec3 col = fire(clamp(x, 0.0, 0.86)) * min(FIRE_GLOW, 1.25) * hot;
-    col += ice(clamp(x * 0.95 + 0.4 * SNAP * thread * dusk, 0.0, 1.08)) * COLD_GLOW * 1.1 * cool;
+    col += ice(clamp(x * 0.95 + (h_scene.y > 0.5 ? 0.12 : 0.4) * SNAP * thread * dusk, 0.0, 1.08)) * COLD_GLOW * 1.1 * cool;
 
     float snow = motes(p, 0.15, -1.0, 3.0) + 0.7 * motes(p * 1.03 + 5.0, 0.085, -1.0, 17.0);
     float sparks = motes(p + 9.0, 0.11, 1.0, 41.0);
