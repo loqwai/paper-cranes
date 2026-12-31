@@ -1289,6 +1289,8 @@ const List = () => {
 
 render(html`<${List} />`, document.getElementsByTagName('main')[0])
 resetPageZoom()
+// Back can restore the page from memory, zoom included, without running this script again
+window.addEventListener('pageshow', (event) => event.persisted && resetPageZoom())
 
 // Reload the page when shader files change on disk
 if (import.meta.hot) {
