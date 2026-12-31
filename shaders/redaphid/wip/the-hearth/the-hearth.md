@@ -39,7 +39,8 @@ The figure is the series' shared body: `controllers/hearth-silk-body.js` for the
 | Signal | Drives | Why |
 |---|---|---|
 | `h_heat`, loudness over about 1 s | glow on the court, and flame height on a screen showing the whole picture | large areas must move slowly |
-| `h_swell`, one long rise and fall | the drop | one clean swell, no strobe |
+| `h_tension`, climbs while the bass is away | holds the fire back in a build, on a screen showing the whole picture | leaves room for the drop |
+| `h_swell`, one long rise and fall | the bass coming back | one clean swell, no strobe |
 | `h_beat`, bass | lamp cores | small details may hit on the beat |
 | `h_air`, treble | ember brightness | small details |
 

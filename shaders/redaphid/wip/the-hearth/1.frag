@@ -22,7 +22,9 @@ uniform vec4 h_scarf[RIBBON * (DANCERS + 1)]; // x, y, half width, how far it is
 uniform vec4 h_scarfBox[DANCERS + 1];
 uniform vec4 h_blur;                    // per dancer, back to front: 1 when turning too fast to see a pleat
 uniform float h_behind;                 // how many dancers, counted from the back, are behind the fire
-uniform float h_heat, h_swell, h_beat, h_air, h_hour;
+uniform float h_heat, h_swell, h_beat, h_air, h_hour, h_tension;
+// A build is loud but the fire should hold back for the drop. Phones hear builds differently, so tiles do not.
+#define HEAT (h_heat * (1.0 - 0.55 * h_tension * (1.0 - h_scene.y)))
 
 out vec4 fragColor;
 
@@ -155,7 +157,7 @@ vec3 arcade(vec2 p, vec3 col, float glow) {
     float deep = ink(d);
     vec3 within = mix(vec3(0.012, 0.026, 0.062), vec3(0.05, 0.09, 0.13), smoothstep(-0.46, -0.13, p.y));
     float lamp = length((q - vec2(0.0, -0.215)) * vec2(1.0, 0.8));
-    within += GOLD * (0.38 * exp(-lamp * 26.0) + 0.8 * soft(lamp, 0.0065)) * (0.75 + 0.5 * h_heat);
+    within += GOLD * (0.38 * exp(-lamp * 26.0) + 0.8 * soft(lamp, 0.0065)) * (0.75 + 0.5 * HEAT);
     vec2 l = q * 90.0;
     float lattice = min(abs(fract(l.x + l.y) - 0.5), abs(fract(l.x - l.y) - 0.5));
     within += TEAL * 0.22 * step(-0.215, p.y) * smoothstep(0.12, 0.0, lattice);
@@ -174,7 +176,7 @@ vec3 court(vec2 p, vec3 col, float glow) {
     float far = smoothstep(1.75, 0.7, z);
     float near = exp(-length((p - HEARTH - vec2(0, -0.05)) * vec2(1.0, 2.2)) * 3.6);
     vec3 floorCol = mix(vec3(0.045, 0.075, 0.150), vec3(0.030, 0.130, 0.170), inner * far);
-    floorCol += (EMBER * 0.40 + GOLD * 0.22) * near * (0.45 + 0.9 * h_heat) * (0.72 + 0.28 * inner * far);
+    floorCol += (EMBER * 0.40 + GOLD * 0.22) * near * (0.45 + 0.9 * HEAT) * (0.72 + 0.28 * inner * far);
     floorCol += GOLD * line * far * (0.05 + near * 0.35);
     return mix(col, floorCol, a);
 }
@@ -186,7 +188,7 @@ vec2 flame(vec2 p) {
     vec2 q = p - HEARTH;
     q.x /= 1.0 + 0.55 * WIDE;
     // The fire crosses from phone to phone, so on a tile its height may not follow that phone's own ears.
-    float tall = 0.86 + (h_scene.y > 0.5 ? 0.12 : 0.22 * h_heat + 0.16 * h_swell);
+    float tall = 0.86 + (h_scene.y > 0.5 ? 0.12 : 0.22 * HEAT + 0.16 * h_swell);
     float y = q.y / tall;
     if (y < -0.03 || y > 1.15 || abs(q.x) > 0.42) return vec2(0);
     float s = h_scroll.x;
@@ -360,7 +362,7 @@ vec4 dancer(vec2 p, int who, float S, Dress dress) {
 }
 
 Dress dressOf(float who) {
-    float warm = 0.8 + 0.4 * h_heat;
+    float warm = 0.8 + 0.4 * HEAT;
     vec3 low = GOLD * warm, high = mix(GOLD, MOONLIGHT, 0.55) * 0.8;
     if (who < 0.5) return Dress(vec3(0.034, 0.026, 0.044), vec3(0.020, 0.150, 0.170), vec3(0.030, 0.215, 0.235), vec3(0.012, 0.075, 0.095), vec3(0.02, 0.17, 0.18),
         vec3(0.90, 0.40, 0.09), vec3(0.62, 0.17, 0.04), low, high, -0.2, 0.3);
@@ -490,7 +492,7 @@ vec3 lamps(vec2 p, vec3 col) {
         float r = 0.030 * (q.y < 0.0 ? sqrt(max(0.0, 1.0 - pow(q.y / 0.048, 2.0))) : pow(max(0.0, 1.0 - q.y / 0.062), 0.8));
         float bulb = max(abs(q.x) - r, abs(q.y - 0.005) - 0.058);
         float glowHere = exp(-length(q) * 15.0);
-        col += GOLD * glowHere * (0.16 + 0.16 * h_heat);
+        col += GOLD * glowHere * (0.16 + 0.16 * HEAT);
         vec2 c = fract(vec2(q.x / max(r, 0.004) * 1.6, q.y * 62.0)) - 0.5;
         float holes = smoothstep(0.05, -0.05, star8(c, 0.24));
         vec3 brass = mix(vec3(0.16, 0.085, 0.03), vec3(1.0, 0.74, 0.34) * (0.75 + 0.25 * h_beat), holes);
@@ -502,7 +504,7 @@ vec3 lamps(vec2 p, vec3 col) {
 
 vec3 picture(vec2 p) {
     float fromFire = length((p - HEARTH - vec2(0, 0.22)) * vec2(1.0 - 0.38 * WIDE, 0.72));
-    float glow = exp(-fromFire * 2.7) * (0.55 + 0.75 * h_heat + 0.45 * h_swell);
+    float glow = exp(-fromFire * 2.7) * (0.55 + 0.75 * HEAT + 0.45 * h_swell);
 
     vec3 col = sky(p);
     col = palace(p, col, glow);
