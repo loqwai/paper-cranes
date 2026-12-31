@@ -1,0 +1,205 @@
+// @fullscreen: true
+// @mobile: true
+// @name: hearth palace 1
+// @tags: hearth, mosaic, palace, fire
+uniform vec4 h_view;   // hearth-mosaic: centre x, centre y, width, height of what this phone shows
+uniform vec2 h_scene;  // hearth-mosaic: half width of the whole picture, 1 when this phone is one tile
+uniform float h_heat, h_swell, h_beat, h_air; // hearth-ears
+uniform float hp_clock; // hearth-palace
+
+// ---- shared by every palace-N.frag: tile, music, fire, dancer, arch, girih ----
+#define TAU 6.2831853
+float gHit, gSpark, gSlow, gSwell, gPx;
+
+float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=mat2(1.6,1.2,-1.2,1.6)*p+7.3; a*=.5; } return s; }
+float smin(float a,float b,float k){ float h=clamp(.5+.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }
+float fill(float d){ return smoothstep(gPx,-gPx,d); }
+float line(float d,float w){ return smoothstep(gPx,-gPx,abs(d)-w); }
+
+vec3 fireRamp(float t){
+  t=clamp(t,0.,1.);
+  vec3 c=mix(vec3(0),vec3(.36,.045,.008),smoothstep(0.,.25,t));
+  c=mix(c,vec3(.95,.33,.05),smoothstep(.2,.5,t));
+  c=mix(c,vec3(1.,.70,.22),smoothstep(.45,.75,t));
+  return mix(c,vec3(1.,.90,.62),smoothstep(.75,1.,t));
+}
+
+float seg(vec2 p,vec2 a,vec2 b,float ra,float rb){ vec2 pa=p-a,ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); return length(pa-ba*h)-mix(ra,rb,h); }
+
+// A dancer in a long full skirt. Feet at y=0, top of the head near y=.95. x = distance to the body, y = distance to the skirt.
+vec2 dancer(vec2 q,float ph){
+  float s=sin(ph);
+  vec2 hip=vec2(.055*s,.50),waist=vec2(.02*s,.62),chest=vec2(-.03*s,.72),neck=vec2(-.03*s,.80),head=vec2(-.015*s+.025*cos(ph*.5),.895);
+  float d=seg(q,hip,waist,.066,.040);
+  d=smin(d,seg(q,waist,chest,.040,.058),.03);
+  d=smin(d,seg(q,chest,neck,.045,.020),.03);
+  d=smin(d,length((q-head)*vec2(1.12,.92))-.047,.012);
+  vec2 back=vec2(-.10*cos(ph-.9),-.17);
+  d=smin(d,seg(q,head+vec2(0,.012),head+back,.040,.008),.02);
+  for(int i=0;i<2;i++){
+    float m=i==0?1.:-1.;
+    float A=.22+.50*sin(ph*.5+(i==0?0.:2.3)),B=A+.62+.40*sin(ph*.5+(i==0?.9:3.2));
+    vec2 sh=chest+vec2(.052*m,.040),el=sh+.16*vec2(m*cos(A),sin(A)),ha=el+.17*vec2(m*cos(B),sin(B));
+    d=smin(d,seg(q,sh,el,.023,.016),.016);
+    d=smin(d,seg(q,el,ha,.016,.006),.010);
+  }
+  float t=clamp((.53-q.y)/.50,0.,1.);
+  float cx=mix(hip.x,.10*sin(ph-1.1),t*t);
+  float w=.066+.22*pow(t,1.35)+.018*t*sin(q.y*14.+ph*2.);
+  float k=max((abs(q.x-cx)-w)*.80,max(q.y-.53,.022+.014*sin((q.x-cx)*26.+ph*1.5)-q.y));
+  return vec2(d,k);
+}
+float whole(vec2 d){ return smin(d.x,d.y,.02); }
+
+// Pointed arch: half width w, straight sides up to y=h, apex at h+1.55*w.
+float arch(vec2 p,float w,float h){ p.x=abs(p.x); float c=.7*w; return p.y<h?p.x-w:length(vec2(p.x+c,p.y-h))-(w+c); }
+
+// Twelve-fold girih (polygons in contact on the 3.12.12 tiling). th = contact angle.
+// x: distance to the strap line, y: >0 inside a star, z: 1 in the big polygon, w: distance from the star centre.
+vec4 girih(vec2 p,float th,float off){
+  const vec2 S=vec2(1.,1.7320508);
+  vec2 a=mod(p,S)-S*.5,b=mod(p-S*.5,S)-S*.5;
+  vec2 g=dot(a,a)<dot(b,b)?a:b;
+  float r0=length(g),n=12.,r=.5,big=1.;
+  float an=atan(g.y,g.x),sec=TAU/12.;
+  float af=abs(mod(an+sec*.5,sec)-sec*.5);
+  vec2 f=r0*vec2(cos(af),sin(af));
+  if(f.x>.5){
+    big=0.; r=.0773503;
+    float ta=floor(an/(TAU/6.))*(TAU/6.)+TAU/12.;
+    vec2 o=g-.5773503*vec2(cos(ta),sin(ta));
+    float a3=atan(o.y,o.x)-ta-3.14159265; sec=TAU/3.;
+    a3=abs(mod(a3+sec*.5,sec)-sec*.5);
+    r0=length(o); f=r0*vec2(cos(a3),sin(a3));
+  }
+  float ct=cos(th),st=sin(th);
+  float e=(f.x-r)*ct;
+  float l1=e+(f.y-off)*st,l2=e+(f.y+off)*st;
+  return vec4(min(abs(l1),abs(l2)),-l1,big,r0);
+}
+
+vec3 picture(vec2 p,float T);
+
+void mainImage(out vec4 fragColor,in vec2 fragCoord){
+  bool alone=h_scene.y<.5;
+  vec2 view=h_view.w>0.?h_view.zw:vec2(.9,2.),px=view/iResolution.xy;
+  float unit=alone?max(px.x,px.y):min(px.x,px.y);
+  // On a wall the mic only drives detail inside a phone: it fades to nothing at the edge, so tiles always join.
+  vec2 e=min(fragCoord,iResolution.xy-fragCoord)/iResolution.x;
+  float inside=alone?1.:smoothstep(0.,.22,min(e.x,e.y));
+  gHit=h_beat*inside; gSpark=h_air*inside; gSlow=alone?h_heat:.45; gSwell=alone?h_swell:0.;
+  gPx=.7*unit;
+  vec3 c=picture(h_view.xy+(fragCoord-.5*iResolution.xy)*unit,h_view.w>0.?hp_clock:iTime);
+  c=1.-exp(-c*1.55);
+  c+=(hash(fragCoord+fract(iTime))-.5)/255.;
+  fragColor=vec4(clamp(c,0.,.97),1.);
+}
+
+// The Hearth, palace 1: the flames are dancers.
+#define FLOOR (-.60)
+#define BAY 1.06
+
+// Heat of one dancer made of fire, standing at the origin, height h.
+float flameDancer(vec2 q,float h,float ph,float T){
+  q/=h;
+  if(abs(q.x)>.75||q.y<-.1||q.y>1.75) return 0.;
+  float up=smoothstep(.0,1.3,q.y);
+  vec2 n=vec2(vnoise(vec2(q.x*5.+ph,q.y*4.-T*1.7)),vnoise(vec2(q.x*11.-ph,q.y*8.-T*2.9)))-.5;
+  vec2 w=q+vec2(n.x*.075+n.y*.05,0.)*(.30+.55*up);
+  float d=whole(dancer(w,ph));
+  vec2 w2=q+vec2(n.x*.20+n.y*.07,-.10-.08*n.y)*(.5+up);
+  float d2=whole(dancer(w2,ph-.35));
+  vec2 w3=q+vec2(n.x*.34+n.y*.10,-.27-.10*n.x)*(.6+up);
+  float d3=whole(dancer(w3,ph-.8));
+  float lick=fbm(vec2(q.x*7.+ph,q.y*3.2-T*2.3));
+  // Long strands that rise through the body, so that the figure is flame and not a cut-out
+  float strand=vnoise(vec2((w.x+.06*sin(q.y*6.-T*1.3))*26.,q.y*3.-T*2.1))*.6+vnoise(vec2(w.x*55.,q.y*5.-T*3.1))*.4;
+  float body=smoothstep(.012,-.022,d);
+  float core=smoothstep(.0,-.11,d);
+  float heat=body*(.40+.30*core+.36*(strand-.42)+.14*smoothstep(.5,.0,q.y)*core);
+  heat=max(heat,.50*exp(-max(d,0.)*34.)*(.45+.8*lick));
+  // Two older poses, lifted and torn: they are only thin tongues above the figure
+  float tear=fbm(vec2(w2.x*13.-ph,q.y*4.5-T*3.0)),tear2=fbm(vec2(w3.x*10.+ph,q.y*3.6-T*2.6)+9.);
+  heat=max(heat,.60*smoothstep(.07,-.05,d2)*smoothstep(.40,.72,tear)*smoothstep(1.15,.80,q.y));
+  heat=max(heat,.48*smoothstep(.09,-.05,d3)*smoothstep(.44,.76,tear2)*smoothstep(1.12,.75,q.y));
+  heat*=smoothstep(.75,.62,abs(q.x));
+  return heat*smoothstep(-.03,.04,q.y);
+}
+
+vec3 above(vec2 p,float T){
+  float bay=round(p.x/BAY); vec2 q=vec2(p.x-bay*BAY,p.y);
+  float breath=.5+.5*sin(T*.55+bay*1.1);
+  float glow=.75+.25*breath+.35*gSlow+.55*gSwell;
+
+  // Sky, moon and the far palace
+  vec3 col=mix(vec3(.018,.060,.120),vec3(.006,.012,.050),smoothstep(-.4,.9,p.y));
+  float cl=fbm(vec2(p.x*2.2+T*.012,p.y*4.6));
+  vec2 mp=p-vec2(0.,.545); float md=length(mp);
+  float moon=fill(md-.185);
+  col+=vec3(.10,.17,.25)*exp(-md*3.4)*(.6+.8*cl);
+  col=mix(col,vec3(.74,.80,.80)*(.50+.62*fbm(mp*9.+3.))*(1.-.35*smoothstep(.09,.185,md)),moon*(1.-.45*smoothstep(.5,.75,cl)));
+  vec2 sg=floor(p*46.); float st=hash(sg);
+  col+=(1.-moon)*step(.972,st)*smoothstep(.45,.0,length(fract(p*46.)-.5))*vec3(.6,.7,.8)*(.45+.4*sin(T*.9+st*400.)+.8*gSpark)*smoothstep(-.25,.2,p.y);
+  float far=1.;
+  vec2 fq=vec2(mod(p.x+.11,.44)-.22,p.y+.33);
+  far=min(max(abs(fq.x)-.085,fq.y+.04),max(arch(fq,.075,-.03),-.06-fq.y));
+  far=min(far,max(abs(abs(fq.x)-.17)-.016,fq.y-.06)); far=min(far,fq.y+.10);
+  col=mix(col,vec3(.012,.026,.055)+vec3(.10,.035,.01)*smoothstep(.1,-.25,fq.y),fill(far));
+  col+=vec3(1.,.55,.15)*.5*fill(max(abs(mod(fq.x,.05)-.025)-.006,abs(fq.y+.065)-.010))*step(abs(fq.x),.09);
+
+  // Firelight in the air
+  vec2 hq=(q-vec2(0.,-.22))*vec2(1.25,.9);
+  col+=vec3(.52,.15,.025)*glow*exp(-dot(hq,hq)*5.5);
+
+  // Wall around the arch
+  float A=arch(q-vec2(0,.0),.435,.18);
+  float wall=smoothstep(-gPx,gPx,A);
+  if(wall>0.){
+    float th=radians(68.+9.*sin(T*.21-length(p)*3.));
+    vec4 g=girih(p*5.2+vec2(.5,.866),th,.045);
+    float lit=glow*(.18+.95*exp(-A*5.5)*smoothstep(1.35,-.3,p.y))+.10;
+    vec3 tile=mix(vec3(.010,.045,.125),vec3(.010,.115,.130),smoothstep(-.01,.01,g.y));
+    tile=mix(tile,vec3(.30,.085,.018),step(.5,g.z)*smoothstep(.17,.155,g.w));
+    tile=tile*(.55+1.3*lit);
+    float gold=smoothstep(gPx*5.2+.012,.012,g.x);
+    tile=mix(tile,vec3(.98,.60,.19)*(.10+.62*lit)*(1.+.7*gHit),gold);
+    col=mix(col,tile,wall);
+    col=mix(col,vec3(1.,.63,.22)*(.25+.75*lit),line(A-.020,.0075)+line(A-.046,.0035));
+    col=mix(col,vec3(.006,.022,.055),line(A-.034,.0065)*.8);
+  }
+  // The dancers in the fire
+  float big=bay==0.?1.:.80, ph=T*1.15+bay*1.9;
+  float heat=flameDancer(q-vec2(0.,FLOOR+.06),.92*big*(1.+.05*gSwell),ph,T);
+  float side=flameDancer(vec2(abs(q.x)-.285,q.y-FLOOR-.03),.50*big,ph*1.0+1.7+sign(q.x)*.9,T*1.1+sign(q.x)*3.);
+  heat=max(heat,side*.92);
+  float bed=fbm(vec2(q.x*9.,(q.y-FLOOR)*5.-T*2.));
+  heat=max(heat,smoothstep(.17,.0,q.y-FLOOR-.02+.35*abs(q.x)*abs(q.x))*bed*1.25*smoothstep(.40,.30,abs(q.x)));
+  heat*=1.+.10*gHit+.18*gSwell;
+  vec3 f=fireRamp(heat)*1.2;
+  col=mix(col,f,smoothstep(.04,.42,heat))+f*.25;
+
+  // Sparks
+  for(int i=0;i<2;i++){
+    float k=float(i); vec2 sp=vec2(q.x*13.+k*5.3+.6*sin(p.y*7.+T*.8+k),q.y*8.-T*(1.1+.5*k)); vec2 id=floor(sp);
+    float r=hash(id+k*17.+bay*3.);
+    float s=smoothstep(.16,.0,length(fract(sp)-vec2(.3+.4*r,.5)))*step(.80,r);
+    col+=vec3(1.,.55,.16)*s*(1.1+2.2*gHit+gSwell)*smoothstep(.42,.1,abs(q.x))*smoothstep(.85,.0,q.y)*smoothstep(FLOOR,FLOOR+.2,q.y);
+  }
+  // The brazier
+  float bowl=max(length((q-vec2(0.,FLOOR+.055))*vec2(.235,1.))-.082,q.y-FLOOR-.050);
+  col=mix(col,vec3(.05,.022,.012)+vec3(.85,.38,.09)*(line(q.y-FLOOR-.040,.006)+.45*line(q.y-FLOOR-.010,.004)*step(.4,fract(q.x*22.))),fill(bowl));
+  return col;
+}
+
+vec3 picture(vec2 p,float T){
+  if(p.y>FLOOR) return above(p,T);
+  float dep=FLOOR-p.y;
+  vec2 r=vec2(p.x+(.006+.045*dep)*sin(dep*95./(1.+2.*dep)-T*1.6+2.*sin(p.x*7.+T*.3)),FLOOR+dep*1.12+.006*sin(p.x*40.+T));
+  vec3 c=above(r,T)*vec3(.34,.36,.46)*exp(-dep*1.1);
+  c+=vec3(.006,.020,.034);
+  c+=vec3(.95,.55,.18)*line(dep-.008,.004)*.7;
+  return c;
+}
