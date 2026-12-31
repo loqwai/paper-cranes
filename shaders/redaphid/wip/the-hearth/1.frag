@@ -23,8 +23,10 @@ uniform vec4 h_scarfBox[DANCERS + 1];
 uniform vec4 h_blur;                    // per dancer, back to front: 1 when turning too fast to see a pleat
 uniform float h_behind;                 // how many dancers, counted from the back, are behind the fire
 uniform float h_heat, h_swell, h_beat, h_air, h_hour, h_tension;
-// A build is loud but the fire should hold back for the drop. Phones hear builds differently, so tiles do not.
-#define HEAT (h_heat * (1.0 - 0.55 * h_tension * (1.0 - h_scene.y)))
+// A build turns the courtyard cold so the drop can warm it. Phones hear builds differently, so tiles do not.
+#define ALONE (1.0 - h_scene.y)
+#define TENSE (h_tension * ALONE)
+#define HEAT (h_heat * (1.0 - 0.55 * TENSE))
 
 out vec4 fragColor;
 
@@ -189,7 +191,7 @@ vec2 flame(vec2 p) {
     vec2 q = p - HEARTH;
     q.x /= 1.0 + 0.55 * WIDE;
     // The fire crosses from phone to phone, so on a tile its height may not follow that phone's own ears.
-    float tall = 0.86 + (h_scene.y > 0.5 ? 0.12 : 0.22 * HEAT + 0.16 * h_swell);
+    float tall = 0.86 + (h_scene.y > 0.5 ? 0.12 : 0.22 * HEAT + 0.24 * h_swell - 0.50 * TENSE);
     float y = q.y / tall;
     if (y < -0.03 || y > 1.15 || abs(q.x) > 0.42) return vec2(0);
     float w = 0.265 * pow(max(0.0, 1.0 - y), 0.72) * smoothstep(-0.10, 0.12, y);
@@ -430,6 +432,7 @@ vec3 turban(vec2 p, vec3 col, int slot, float size) {
     return mix(col, wound, inside(d * size));
 }
 
+float fireShows = 0.0;                  // how much of this pixel is flame that no dancer hides
 vec3 performer(vec2 p, vec3 col, int i, vec3 backlight) {
     // The added zero must stay: with a constant offset the D3D compiler drops a dancer's forearms.
     int slot = i + int(h_scene.x * 0.001);
@@ -441,6 +444,7 @@ vec3 performer(vec2 p, vec3 col, int i, vec3 backlight) {
     pleatBlur = h_blur[slot];
     vec4 her = dancer(p, slot, size, dressOf(who));
     col = mix(col, her.rgb, her.a);
+    fireShows *= 1.0 - her.a;
     if (who > 1.5) col = turban(p, col, slot, size);
     return scarf(p, col, slot, who, backlight);
 }
@@ -455,9 +459,10 @@ float snow(vec2 p, float near) {
         vec2 q = p * s + vec2(sin(p.y * 2.2 + hs_time * 0.23 + f * 2.0) * 0.5 + f * 3.7, hs_time * (0.42 + 0.10 * f));
         vec2 id = floor(q);
         float h = hash(id + f * 17.0);
-        if (h < mix(0.74, 0.86, near)) continue;
+        float rare = mix(0.74, 0.86, near), here = h < rare ? smoothstep(0.0, 0.05, h - rare + 0.42 * TENSE) : 1.0;
+        if (here <= 0.0) continue;
         vec2 at = vec2(hash(id + 2.3), hash(id + 6.1)) * 0.6 + 0.2;
-        sum += smoothstep(0.085, 0.02, length(fract(q) - at)) * (0.55 + 0.45 * h);
+        sum += here * smoothstep(0.085, 0.02, length(fract(q) - at)) * (0.55 + 0.45 * h);
     }
     return min(sum, 1.0);
 }
@@ -518,9 +523,17 @@ vec3 lamps(vec2 p, vec3 col) {
     return col;
 }
 
+// How cold it is here, 0 to 1. Cold closes in from the edges, and warmth comes back from the fire outward.
+float coldAt(float fromFire) {
+    float away = clamp(fromFire / (0.95 + 0.75 * WIDE), 0.0, 1.0);
+    return smoothstep(0.0, 1.0, TENSE * 1.9 - 0.8 * (1.0 - away));
+}
+
 vec3 picture(vec2 p) {
     float fromFire = length((p - HEARTH - vec2(0, 0.22)) * vec2(1.0 - 0.38 * WIDE, 0.72));
-    float glow = exp(-fromFire * 2.7) * (0.55 + 0.75 * HEAT + 0.45 * h_swell);
+    float glow = exp(-fromFire * (2.7 - 0.9 * h_swell * ALONE)) * (0.55 + 0.75 * HEAT + (0.45 + 0.25 * ALONE) * h_swell);
+    float cold = coldAt(fromFire);
+    glow *= 1.0 - 0.6 * cold;
 
     // Each of these hides the one before it, so start from the first that shows.
     vec3 col = vec3(0);
@@ -536,12 +549,16 @@ vec3 picture(vec2 p) {
     for (int i = 0; i <= DANCERS; i++) {
         if (i == int(h_behind + 0.5)) {
             col = mix(col, fire, f.x * 0.96);
+            fireShows = f.x;
             col = brazier(p, col);
         }
         if (i < DANCERS) col = performer(p, col, i, backlight);
     }
     col += embers(p);
     col = lamps(p, col);
+    // The flame itself stays warm, a small bright heart in the cold.
+    float chill = cold * (1.0 - 0.75 * fireShows);
+    col = mix(col, dot(col, vec3(0.30, 0.55, 0.15)) * vec3(0.50, 0.86, 1.45), 0.62 * chill) * (1.0 - 0.42 * chill);
     col += vec3(0.80, 0.88, 0.96) * snow(p + 5.3, 1.0) * 0.4;
     col = frame(p, col, glow);
     return mix(col, vec3(0.62, 0.79, 0.93), 0.5 * frost(p, h_scene.x));
