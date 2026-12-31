@@ -1,0 +1,17 @@
+{
+  "name": "decadence-show",
+  "about": "Sands of Eternity: one hourglass, six acts, the decadence-hourglass controller moves the story on the music. Notes: shaders/wip/decadence-show/decadence-show.md. Force an act with knob_5 = (n + 0.5) / 6.",
+  "shader": "wip/decadence-show/1",
+  "controllers": ["wavelet-ease", "decadence-hourglass", "decadence-roomlight", "decadence-taprec"],
+  "url": "wavelet=true",
+  "panic": "wip/decadence-show/1",
+  "beats": [
+    { "n": 1, "name": "dusk", "shader": "wip/decadence-show/1", "params": { "knob_5": 0.08 } },
+    { "n": 2, "name": "hourglass", "shader": "wip/decadence-show/1", "params": { "knob_5": 0.25 } },
+    { "n": 3, "name": "sandstorm", "shader": "wip/decadence-show/1", "params": { "knob_5": 0.42 } },
+    { "n": 4, "name": "temple", "shader": "wip/decadence-show/1", "params": { "knob_5": 0.58 } },
+    { "n": 5, "name": "shatter", "shader": "wip/decadence-show/1", "params": { "knob_5": 0.75 } },
+    { "n": 6, "name": "eternity", "shader": "wip/decadence-show/1", "params": { "knob_5": 0.92 } },
+    { "n": 7, "name": "auto", "shader": "wip/decadence-show/1", "params": { "knob_5": 0 } }
+  ]
+}
