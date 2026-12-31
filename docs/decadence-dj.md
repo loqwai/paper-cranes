@@ -50,6 +50,7 @@ and its Let go button becomes "Take over".
 - One room: 32 viewers, one of which is the DJ page's own listener. `ROOMS` in `src/dj/rooms.js` is the one
   setting. The relay's limit of 32 is deliberate, so raising `ROOMS` is Aaron's decision. Then run `dj-key.mjs`
   on the same link file, which keeps the key, and deploy.
-- Phones that find the room full play their own story. They try again for half a minute, then about once a minute.
+- Phones that find the room full play their own story. They try again for half a minute, then every 45 to 135 s.
+- Phones can take every place, the DJ page's included. He can still lead; the page says "full".
 - A locked phone gives its place back and asks again when it is unlocked.
 - After 8 s without a message, a phone goes back to its own story.

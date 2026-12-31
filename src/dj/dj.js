@@ -20,7 +20,7 @@ const SAYS = {
   joining: () => ['Connecting', ''],
   on: () => [
     state.on ? 'You are leading' : !rivalLeads() ? 'Connected' : ousted ? 'No longer leading' : 'Not leading',
-    rivalLeads() ? 'Another DJ page leads' : `${link.phones} ${link.phones === 1 ? 'phone' : 'phones'}${state.on ? '' : '. Press anything to lead'}`,
+    rivalLeads() ? 'Another DJ page leads' : `${link.phones} ${link.phones === 1 ? 'phone' : 'phones'}${link.full ? ', full' : ''}${state.on ? '' : '. Press anything to lead'}`,
   ],
   lost: () => ['No connection', 'Trying again. Phones play on their own'],
   badkey: () => ['Old link', 'Open the newest DJ link from the board'],

@@ -33,7 +33,7 @@ const DROP_FRESH = 1500     // ms: an older drop, heard after a reconnect, is no
 const ACT_GAP = 700         // ms between changes of act
 const GLIDE = 0.35          // s for a slider's value to reach the picture
 const SLEW = 1              // the most a value moves in a second
-const FULL = 60000          // ms between tries once a room has refused a phone for half a minute
+const FULL = 90000          // ms between tries, give or take half, once a room has refused a phone for half a minute
 const IDLE = 4 * 60000      // ms: a silent socket may be dead, and only a new one can tell
 
 const RANGES = { s: [0, 1e14], on: [0, 1], act: [0, 6], drop: [0, 1e14], ago: [0, 1e14], energy: [0, 1], hue: [0, 1], speed: [0, 1] }
