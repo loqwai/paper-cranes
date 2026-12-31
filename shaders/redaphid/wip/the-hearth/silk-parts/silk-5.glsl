@@ -85,6 +85,19 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec4 her = aboveDancer(q, rot(hs_her) * vec2(0.6, 0.8), reach);
     col = mix(col, her.rgb, her.a);
 
+    // The hearth: a small fire in a brass bowl, carried on her head at the still centre of the turn.
+    float bowl = 0.38 * reach;
+    col += vec3(0.85, 0.36, 0.08) * exp(-r / reach * 1.9) * 0.55 * warmth;
+    col *= 1.0 - 0.5 * smoothstep(bowl * 1.25, bowl, r) * step(bowl, r);
+    float wave_ = 0.5 + 0.5 * cos((a - hs_her) * 12.0);
+    vec3 brass = GOLD * (0.42 + 0.34 * smoothstep(bowl * 0.70, bowl, r) + 0.10 * wave_);
+    brass = mix(brass, vec3(0.05, 0.02, 0.015), smoothstep(bowl * 0.80, bowl * 0.74, r));
+    col = mix(col, brass, inside(r - bowl));
+    vec2 way = p / max(r, 1e-3);
+    float tongue = fbm(way * 1.5 + vec2(r / bowl * 1.6 - t * 1.1, t * 0.3)) * 0.6 + fbm(p / bowl * 2.2 + vec2(t * 0.4, -t * 0.5)) * 0.4;
+    float fire = clamp((0.62 + 0.10 * hs_swell - r / bowl) * 1.6 + (tongue - 0.45) * 1.7, 0.0, 1.0) * smoothstep(1.05, 0.70, r / bowl);
+    col = col * (1.0 - 0.9 * smoothstep(0.05, 0.5, fire)) + fireColor(fire) * 1.1 * warmth;
+
     col += (EMBER + GOLD) * embers(p) * 0.4 * (0.6 + 0.8 * hs_spark);
     col += vec3(0.80, 0.88, 0.96) * snow(p + 5.3, 0.4) * 0.32 * smoothstep(0.15, 0.6, r);
     col *= 1.0 - 0.28 * smoothstep(0.5, 1.2, r);

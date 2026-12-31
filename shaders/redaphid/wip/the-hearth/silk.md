@@ -22,20 +22,25 @@ For a projector or any lone landscape screen, add `grid=0` instead. Each scene h
 
 ## Sound
 
+`makeEars` in `controllers/hearth-silk-cloth.js` reads `controllers/hearth-ears.js`, so all Hearth looks land together.
+
 | signal | drives | speed |
 |---|---|---|
-| `energySpring` x `quietGate` | brightness of fire, silk and windows, up to about a third | 1 s average |
-| `trebleNormalized` x `quietGate` | trims, silk creases, embers | 0.12 s, small details only |
+| loudness | brightness of fire, silk and windows | about 1 s |
+| bass away, then back | light holds back, then one long swell, at most every 14 s | seconds |
+| treble | trims, silk creases, embers | fast, small details only |
 
 On a tile, movement never follows the microphone: two phones hear different things and the picture would tear.
-A lone screen has no neighbours, so there `makeEars` runs its own dance clock, 0.9 to 1.4 times normal speed with the
-1 s loudness, and gives one slow swell when the music lands, at most every 14 s. Silk in scenes 1 and 3 flies fuller with both.
+A lone screen has no neighbours, so there the dance keeps its own clock and quickens with loudness and the swell, and
+the silk in scenes 1 and 3 flies fuller.
 
 ## Scenes
 
 Winter is outside and the hearth inside: snow falls and lies by position and clock alone, frost grows in the upper
 corners. Wide versions: 1 adds lamplit rooms, 2 one row of five large arches, 3 a window onto the snow, 4 and 5 a
 snowy court.
+
+While the shader compiles, `controllers/hearth-silk-ember.js` lays a dim ember glow over the black page.
 
 - **silk-1, the veil dancer.** One sheet of saffron silk comes in from the top of the picture, runs through
   one hand, behind her back, through the other hand and out at the bottom. Its lining is teal, so a turn shows.
@@ -51,21 +56,16 @@ snowy court.
 
 ## Flash safety
 
-`node scripts/hearth-silk-music.mjs <local server> N --bpm 140,174,240 [--tile T --view 412x915]` plays a synthesized
-track through the real page in Firefox (Chromium under Playwright never loads the audio worklet) and measures the screen.
-The area above 3 flashes a second must stay below 10%. A run that draws under about 30 frames a second proves nothing.
-Run it with `--strobe 5` first: it must report about 25%, or the check itself is broken.
-`hearth-silk-flash.mjs` is the quick version without a browser page.
+`node scripts/hearth-silk-music.mjs <local server> N --bpm 140,174,240 [--tile 1,2,3 --view 412x915 --at 3]` plays drop
+tracks through the real page in Firefox (Chromium under Playwright never loads the audio worklet) and measures the screen.
+The area above 3 flashes a second must stay below 10%; aim for 5%. A run does not count when no music reached the scene, a
+second drew fewer than 30 frames, or the server sends an old controller. `--strobe 5` must report about 25%. `--map` and
+`--trace` show where a spot flashes and why: use them before changing anything. `hearth-silk-flash.mjs` is quicker but draws
+small, so it misses thin trims.
 
-Highest result over 140, 174 and 240 bpm, about 34 s each:
+What has flashed so far, all of it movement and none of it light:
 
-| scene | projector view | tile |
-|---|---|---|
-| silk-1 | 1.7% | 7.6% (tile 5), 2.7% (tile 8) |
-| silk-2 | 1.1% | 4.8% (tile 5) |
-| silk-3 | 0.6% | 2.2% (tile 8) |
-| silk-4 | 1.4% | 1.3% (tile 5) |
-| silk-5 | 7.8% | 6.8% (tile 1) |
-
-Turning patterns are the risk, not the light. The first silk-5 failed at 32% because 32 embroidered stars passed each
-point too often; that is why its cloth turns in 27 s and silk-4's skirts have only 8 petals.
+- Folds of silk and pleats sweeping past in fast moves. They soften with speed (`foldBlur`, `pleatBlur`).
+- Narrow gathered silk swinging across the moon. Its creases are always soft.
+- The dance itself at full speed, so everything runs at three quarters (`TEMPO`).
+- The 32 embroidered stars of silk-5, so its cloth turns slowly.

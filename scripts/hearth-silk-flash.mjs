@@ -1,6 +1,6 @@
 // Flash check for one hearth silk scene: draws a stretch small at 30 fps with the light signals pushed to
 // their worst case, then counts opposing brightness swings of 10% or more per spot in any second.
-// node scripts/hearth-silk-flash.mjs <n> [--from 0] [--seconds 26] [--tile 0] [--strobe 5: self test, must report a large area]
+// node scripts/hearth-silk-flash.mjs <n> [--from 0] [--seconds 26] [--tile 0] [--bpm 240] [--strobe 5: self test, must report a large area]
 import { chromium } from 'playwright'
 import { readFileSync } from 'fs'
 import { worstFlashing } from './hearth-silk-swings.mjs'
@@ -11,6 +11,7 @@ const [n, ...rest] = process.argv.slice(2)
 const opt = (name, fallback) => { const i = rest.indexOf(`--${name}`); return i < 0 ? fallback : Number(rest[i + 1]) }
 const [from, seconds, tile] = [opt('from', 0), opt('seconds', 26), opt('tile', 0)]
 const FPS = 30
+const bpm = opt('bpm', 240) // below 180 the kick is under 3 a second and can never count as flashing
 const strobe = opt('strobe', 0)
 const { make } = await import(`../controllers/hearth-silk-${n}.js`)
 const source = shaderWrapper(readFileSync(`shaders/redaphid/wip/the-hearth/silk-${n}.frag`, 'utf8'))
@@ -19,7 +20,7 @@ const mosaic = { h_view: viewOf(layout, tile), h_scene: [layout.width / 2, tile 
 const controller = make({})
 const frames = Array.from({ length: seconds * FPS }, (_, i) => {
     const t = from + i / FPS
-    const kick = Math.exp(-((t * 140 / 60) % 1) * 4)
+    const kick = Math.exp(-((t * bpm / 60) % 1) * 4)
     return { ...controller({ h_time: t, ...mosaic }), ...mosaic, hs_swell: 0.5 + 0.5 * Math.sin(t * 2), hs_spark: kick }
 })
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })

@@ -47,7 +47,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float r = length(m) * 0.40 / big;
     float disc = inside((r - 0.40) * big / 0.40);
     float seas = fbm(m * 2.0 / big + 4.0);
-    col = mix(col, mix(vec3(1.0, 0.72, 0.36), vec3(0.93, 0.94, 0.86), smoothstep(-0.40, 0.10, m.y)) * (0.90 + 0.36 * (seas - 0.3)) * (1.0 - 0.18 * smoothstep(0.25, 0.4, r)), disc);
+    col = mix(col, mix(vec3(1.0, 0.72, 0.36), vec3(0.93, 0.94, 0.86), smoothstep(-0.40, 0.10, m.y)) * (mix(0.90, 0.80, h_scene.y) + 0.36 * (seas - 0.3)) * (1.0 - 0.18 * smoothstep(0.25, 0.4, r)), disc);
     col += vec3(0.10, 0.26, 0.38) * exp(-max(r - 0.40, 0.0) * 5.5) * (1.0 - disc);
 
     float roof = (p.y + 0.47) - skyline(p.x * 1.0);

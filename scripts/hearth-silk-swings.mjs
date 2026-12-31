@@ -17,14 +17,14 @@ const swingsOf = (values, times) => {
     return at
 }
 
-/** frames: luminance per spot, per frame. Returns the largest share of spots above 3 flashes in any one second. */
+/** frames: luminance per spot, per frame. Finds the second in which most spots flash more than 3 times, and which spots. */
 export const worstFlashing = (frames, times) => {
-    const spots = frames[0].length
-    const swings = Array.from({ length: spots }, (_, p) => swingsOf(frames.map(f => f[p]), times))
-    let worst = { share: 0, second: times[0] }
+    const count = frames[0].length
+    const swings = Array.from({ length: count }, (_, p) => swingsOf(frames.map(f => f[p]), times))
+    let worst = { share: 0, second: times[0], spots: [] }
     for (let t = times[0]; t < times.at(-1); t += 0.2) {
-        const share = swings.filter(at => at.filter(x => x >= t && x < t + 1).length > 6).length / spots
-        if (share > worst.share) worst = { share, second: t }
+        const spots = swings.flatMap((at, p) => (at.filter(x => x >= t && x < t + 1).length > 6 ? [p] : []))
+        if (spots.length / count > worst.share) worst = { share: spots.length / count, second: t, spots }
     }
     return worst
 }

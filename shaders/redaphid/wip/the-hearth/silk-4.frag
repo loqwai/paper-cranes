@@ -158,6 +158,7 @@ float frost(vec2 p, float halfWidth) {
     return clamp((1.0 - away) * 1.3, 0.0, 1.0) * (0.22 + 0.55 * needles + 0.40 * barbs * needles + 0.18 * barbs);
 }
 
+uniform float hs_foldBlur;                  // 1 when the hands move too fast to see a fold
 uniform vec4 hs_silk[COLUMNS * SILKS];     // the two edges of the cloth at each column
 uniform vec4 hs_cloth[COLUMNS / 2 * SILKS]; // two columns each: distance along, slack width (negative: in front of the dancer)
 uniform vec4 hs_silkBox[COLUMNS / 8 * SILKS];
@@ -185,7 +186,10 @@ void layer(inout Silk silk, float along, float across, float slack, bool front, 
     float gather = 1.0 - smoothstep(0.02 * slackScale, 0.35 * slackScale, slack);
     float drift = sin(along * 2.6 - hs_time * 0.55) * 0.9 + sin(along * 1.1 + hs_time * 0.31) * 1.3;
     float a = across * 15.0 + drift, b = across * 37.0 - drift * 1.6 + along * 1.7;
-    float fold = sin(a + 0.8 * sin(across * 7.0 + along * 1.9)) * 0.68 + sin(b) * 0.32;
+    // The long free ends trail slowly and keep their folds. Narrow cloth packs its folds so close that a swing across the moon would flash.
+    float narrow = 1.0 - smoothstep(0.10 * slackScale, 0.30 * slackScale, slack);
+    float blur = max(hs_foldBlur * (1.0 - smoothstep(0.8, 1.5, abs(along))), 0.85 * narrow);
+    float fold = sin(a + 0.8 * sin(across * 7.0 + along * 1.9)) * 0.68 * (1.0 - 0.80 * blur) + sin(b) * 0.32 * (1.0 - blur);
     float lit = 0.5 + 0.5 * fold;
     float crease = lit * lit * lit;
     float edgeOn = clamp(slack / max(width, 0.004), 1.0, 5.0);

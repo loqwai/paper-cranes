@@ -158,6 +158,7 @@ float frost(vec2 p, float halfWidth) {
 
 const int NODES = 42;
 const int ROWS = 9;
+uniform vec4 hs_pleatBlur; // per dancer: 1 when turning too fast to see a pleat
 uniform vec4 hs_node[NODES * DANCERS];   // x, y, radius, joint: 0 start, 1 skin or hair, 2 sleeve, 3 sleeve end, 4 coat
 uniform vec4 hs_skirt[ROWS * DANCERS];   // x, y, half width, turn
 uniform vec4 hs_box[DANCERS];            // centre and half size of everything the dancer covers
@@ -258,6 +259,7 @@ vec4 dancer(vec2 p, int who, float S, Dress dress) {
 
     float around = asin(clamp(cloth.y, -1.0, 1.0)) + cloth.w;
     float pleat = pow(0.5 + 0.5 * sin(around * 11.0 + sin(cloth.z * 3.0 + cloth.w) * 0.9), 2.0);
+    pleat = mix(pleat, 0.375, hs_pleatBlur[who]);
     float sheer = smoothstep(0.35, 1.0, cloth.z);
     vec3 skirt = mix(dress.cloth + dress.pleat * pleat * (0.35 + 0.65 * cloth.z), dress.lit, sheer * (0.12 + 0.55 * pleat) * (1.0 - 0.45 * abs(cloth.y)));
     float star = abs(sin(around * 9.0)) * 0.030 + abs(cloth.z - 0.845);

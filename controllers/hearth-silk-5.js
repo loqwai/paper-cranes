@@ -2,6 +2,7 @@
  * hearth-silk-5 — the whirling skirt. Load after wavelet-ease and hearth-mosaic.
  * One slow breath of 96 s opens the skirt from a dancer's size until it covers the whole wall, and closes it.
  */
+import { glowUntilPicture } from './hearth-silk-ember.js'
 import { smooth } from './hearth-silk-body.js'
 import { reachOf, makeEars } from './hearth-silk-cloth.js'
 
@@ -13,7 +14,8 @@ const CLOTH_TURN = 27
 const LONE_TURN = 40
 const HER_TURN = 13.5
 
-export function make() {
+export function make(cranes) {
+    glowUntilPicture(cranes)
     const ears = makeEars()
     return (features) => {
         const { hs_swell, hs_spark, dance: seconds } = ears(features)

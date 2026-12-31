@@ -18,7 +18,7 @@ export const POSE_SECONDS = 2.25
 
 // One phrase. Arm angles are drawn as the viewer sees them: 0 straight out, 90 up, -90 down, past 90 crosses over the head.
 // Columns: turn face | hipX dip lean arch tilt | right upper, fore, hand | left upper, fore, hand
-const PHRASE = [
+export const PHRASE = [
     [0, 15, 0.095, 0.03, 8, 4, 10, 52, 98, 140, -28, 8, 48],
     [0, -30, -0.108, 0.05, -10, 6, -12, 12, -14, 38, 50, 96, 142],
     [0, -72, -0.041, 0.03, -4, -11, 3, 62, 84, 60, 26, 48, 84],
@@ -30,15 +30,15 @@ const PHRASE = [
 ]
 const TURN = 0
 
-const channelsAt = (seconds) => {
+const phraseKey = (k, c) => {
     const n = PHRASE.length
-    const p = seconds / POSE_SECONDS
+    return PHRASE[((k % n) + n) % n][c] + (c === TURN ? 360 * Math.floor(k / n) : 0)
+}
+
+const channelsAt = (seconds, key, poseSeconds) => {
+    const p = seconds / poseSeconds
     const i = Math.floor(p)
     const f = p - i
-    const key = (k, c) => {
-        const row = ((k % n) + n) % n
-        return PHRASE[row][c] + (c === TURN ? 360 * Math.floor(k / n) : 0)
-    }
     return PHRASE[0].map((_, c) => {
         const [a, b, d, e] = [key(i - 1, c), key(i, c), key(i + 1, c), key(i + 2, c)]
         const m0 = (d - a) * 0.5
@@ -55,10 +55,10 @@ const spin = ([x, y, z], turn) => {
     return [x * c + z * s, y, -x * s + z * c]
 }
 
-const solveFrame = (seconds) => {
-    const now = channelsAt(seconds)
-    const fore = channelsAt(seconds - 0.14)
-    const hand = channelsAt(seconds - 0.3)
+const solveFrame = (seconds, key, poseSeconds) => {
+    const now = channelsAt(seconds, key, poseSeconds)
+    const fore = channelsAt(seconds - 0.14, key, poseSeconds)
+    const hand = channelsAt(seconds - 0.3, key, poseSeconds)
     const [turnDeg, faceDeg, hipX, dip, lean, arch, tilt] = now
     const turn = turnDeg * RAD
     const face = faceDeg * RAD
@@ -102,15 +102,6 @@ const solveFrame = (seconds) => {
 // 50 ms grid are solved once and kept; anything between two of them is a straight blend.
 const GRID = 0.05
 const KEPT = 400
-const solved = new Map()
-const gridFrame = (k) => {
-    let frame = solved.get(k)
-    if (frame) return frame
-    frame = solveFrame(k * GRID)
-    solved.set(k, frame)
-    if (solved.size > KEPT) solved.delete(solved.keys().next().value)
-    return frame
-}
 const blend = (a, b, t) => {
     if (typeof a === 'number') return mix(a, b, t)
     if (Array.isArray(a)) return mix3(a, b, t)
@@ -119,11 +110,29 @@ const blend = (a, b, t) => {
     return out
 }
 
-/** Every joint at one moment. */
-export const frameAt = (seconds) => {
-    const k = Math.floor(seconds / GRID)
-    return blend(gridFrame(k), gridFrame(k + 1), seconds / GRID - k)
+/**
+ * A dancer with moves of their own. key(k, column) gives column `column` of pose number k, in the layout of
+ * PHRASE; it must be pure. Returns a function from seconds to every joint, to use alone or as dancerAt's frame.
+ * Pass it a second function to read, and pay for, only one part: frame(t, b => b.right.palm).
+ */
+export const framesOf = (key, poseSeconds = POSE_SECONDS) => {
+    const solved = new Map()
+    const gridFrame = (k) => {
+        let frame = solved.get(k)
+        if (frame) return frame
+        frame = solveFrame(k * GRID, key, poseSeconds)
+        solved.set(k, frame)
+        if (solved.size > KEPT) solved.delete(solved.keys().next().value)
+        return frame
+    }
+    return (seconds, part = (joints) => joints) => {
+        const k = Math.floor(seconds / GRID)
+        return blend(part(gridFrame(k)), part(gridFrame(k + 1)), seconds / GRID - k)
+    }
 }
+
+/** Every joint at one moment. */
+export const frameAt = framesOf(phraseKey)
 
 export const NODES = 42
 export const ROWS = 9

@@ -4,6 +4,7 @@
  *
  * A ribbon point is where her hand was a moment ago, let go outwards: turning plus circling draws the loops.
  */
+import { glowUntilPicture } from './hearth-silk-ember.js'
 import { smooth } from './hearth-silk-body.js'
 import { silkUniforms, lookedAt, reachOf, makeEars } from './hearth-silk-cloth.js'
 
@@ -44,7 +45,8 @@ const ribbon = (which, seconds, scene, view) => {
     return lookedAt(COLUMNS, pointAt, view).map(pointAt)
 }
 
-export function make() {
+export function make(cranes) {
+    glowUntilPicture(cranes)
     const ears = makeEars()
     return (features) => {
         const { hs_swell, hs_spark, dance: seconds } = ears(features)

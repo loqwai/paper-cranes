@@ -2,7 +2,8 @@
  * hearth-silk-cloth — turns solved dancers and silk paths into the arrays silk-parts/*.glsl read.
  * Imported by the hearth-silk-* controllers. No state except the light-only audio averages.
  */
-import { clamp } from './hearth-silk-body.js'
+import { clamp, smooth, frameAt } from './hearth-silk-body.js'
+import { make as makeHearthEars } from './hearth-ears.js'
 
 export const DAY = 86400
 
@@ -103,36 +104,46 @@ export const bezier = (p, t) => {
     return [0, 1].map(k => p.reduce((sum, q, i) => sum + q[k] * w[i], 0))
 }
 
-const toward = (value, target, dt, seconds) => value + (target - value) * (1 - Math.exp(-dt / seconds))
-const REST = 0.25
+// Everything dances at three quarters speed. Faster, and the silk and sleeves crossing the bright moon flash.
+// Every loop still fits a whole number of times into the day, so midnight has no jump.
+const TEMPO = 0.75
+
+const FOLD_CALM = 0.25 // hand speed in dancer heights a second, folds still sharp
+const FOLD_RUSH = 0.7 // folds gone
 
 /**
- * What this screen hears. swell is about a second slow and may light large areas; spark is quick and only
- * for small glints. drop is one long rise and fall when the music lands, at most every 14 s.
+ * What this screen hears, from hearth-ears, so every Hearth look lands on the same moment. hs_swell is about a second
+ * slow and may light large areas; it holds back while the bass is away and rises once when it returns. hs_spark is
+ * quick and only for small glints.
  *
  * dance is the clock to dance by. A phone that is one tile must agree with its neighbours, so there it is the
  * shared clock. A lone screen (the projector) has no neighbours: its clock runs slower in quiet music and faster in loud.
  */
 export const makeEars = () => {
-    let [heat, long, spark, push, drop, wait] = [REST, REST, 0, 0, 0, 0]
+    const hear = makeHearthEars()
     let last = null
     let dance = null
     return (features) => {
+        const { h_heat: heat, h_tension: tension, h_swell: swell, h_air: air } = hear(features)
         const clock = features.h_time ?? performance.now() / 1000
         const dt = last === null ? 0 : clamp(clock - last, 0, 0.1)
         last = clock
-        const gate = Number.isFinite(features.quietGate) ? features.quietGate : 0
-        const heard = (value) => clamp(Number.isFinite(value) ? value : 0) * gate
-        const loud = REST + 0.75 * heard(features.energySpring ?? features.energyNormalized)
-        heat = toward(heat, loud, dt, loud > heat ? 0.9 : 1.6)
-        long = toward(long, loud, dt, 9)
-        spark = toward(spark, heard(features.trebleNormalized), dt, 0.12)
-        wait = Math.max(0, wait - dt)
-        if (heat - long > 0.12 && wait === 0) [push, wait] = [1, 14]
-        push = toward(push, 0, dt, 2.4)
-        drop = toward(drop, push, dt, 0.8)
         const alone = !features.h_scene?.[1]
-        dance = alone && dance !== null ? dance + dt * (0.72 + 0.75 * heat + 0.35 * drop) : clock
-        return { hs_swell: clamp(heat * 0.8 + drop * 0.35), hs_spark: spark, heat, drop: alone ? drop : 0, dance }
+        dance = alone && dance !== null ? dance + dt * TEMPO * (0.72 + 0.52 * heat + 0.30 * swell - 0.15 * tension) : clock * TEMPO
+        return { hs_swell: clamp(0.90 * heat + 0.50 * swell - 0.15 * tension), hs_spark: air, heat, drop: alone ? swell : 0, dance }
     }
 }
+
+// Folds and pleats that sweep past more than three times a second would flash, so they soften with speed, as in a photograph.
+const STEP = 0.1
+const fastest = (seconds, span, pointAt) => {
+    const points = Array.from({ length: Math.round(span / STEP) + 1 }, (_, i) => pointAt(seconds - i * STEP))
+    return Math.max(...points.slice(1).map((p, i) => Math.hypot(...p.map((v, k) => v - points[i][k])) / STEP))
+}
+
+/** 0..1, how blurred the pleats of a skirt are. The skirt trails the body by up to 0.6 s. */
+export const pleatBlur = (seconds) => smooth(0.4, 1.1, fastest(seconds, 0.6, t => [frameAt(t, joints => joints.turn)]))
+
+/** 0..1, how blurred the folds of silk held by these hands are. */
+export const foldBlur = (seconds) => smooth(FOLD_CALM, FOLD_RUSH, Math.max(...['right', 'left'].map(side =>
+    fastest(seconds, 0.3, t => frameAt(t, joints => joints[side].palm)))))

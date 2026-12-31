@@ -5,8 +5,9 @@
  * One sheet of silk: in from one corner of the picture, through her hand, behind her back, through the
  * other hand and out of the opposite corner.
  */
+import { glowUntilPicture } from './hearth-silk-ember.js'
 import { dancerAt, frameAt, mix, smooth } from './hearth-silk-body.js'
-import { dancerUniforms, silkUniforms, bezier, reachOf, makeEars } from './hearth-silk-cloth.js'
+import { dancerUniforms, silkUniforms, bezier, reachOf, pleatBlur, foldBlur, makeEars } from './hearth-silk-cloth.js'
 
 const STREAM = 40
 const BACK = 16
@@ -49,7 +50,8 @@ export const veil = (seconds, wide, billow = 1) => {
     return [...right, ...back, ...left]
 }
 
-export function make() {
+export function make(cranes) {
+    glowUntilPicture(cranes)
     const ears = makeEars()
     return (features) => {
         const { hs_swell, hs_spark, heat, drop, dance: seconds } = ears(features)
@@ -59,6 +61,8 @@ export function make() {
             hs_swell, hs_spark,
             hs_half: wide,
             hs_time: seconds % 3600,
+            hs_pleatBlur: [pleatBlur(seconds), 0, 0, 0],
+            hs_foldBlur: foldBlur(seconds),
             ...dancerUniforms([{ ...PLACE, body: dancerAt(seconds) }]),
             ...silkUniforms([veil(seconds, wide, alone ? 0.85 + 0.5 * heat + 0.6 * drop : 1)]),
         }

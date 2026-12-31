@@ -161,6 +161,7 @@ float frost(vec2 p, float halfWidth) {
 
 const int NODES = 42;
 const int ROWS = 9;
+uniform vec4 hs_pleatBlur; // per dancer: 1 when turning too fast to see a pleat
 uniform vec4 hs_node[NODES * DANCERS];   // x, y, radius, joint: 0 start, 1 skin or hair, 2 sleeve, 3 sleeve end, 4 coat
 uniform vec4 hs_skirt[ROWS * DANCERS];   // x, y, half width, turn
 uniform vec4 hs_box[DANCERS];            // centre and half size of everything the dancer covers
@@ -261,6 +262,7 @@ vec4 dancer(vec2 p, int who, float S, Dress dress) {
 
     float around = asin(clamp(cloth.y, -1.0, 1.0)) + cloth.w;
     float pleat = pow(0.5 + 0.5 * sin(around * 11.0 + sin(cloth.z * 3.0 + cloth.w) * 0.9), 2.0);
+    pleat = mix(pleat, 0.375, hs_pleatBlur[who]);
     float sheer = smoothstep(0.35, 1.0, cloth.z);
     vec3 skirt = mix(dress.cloth + dress.pleat * pleat * (0.35 + 0.65 * cloth.z), dress.lit, sheer * (0.12 + 0.55 * pleat) * (1.0 - 0.45 * abs(cloth.y)));
     float star = abs(sin(around * 9.0)) * 0.030 + abs(cloth.z - 0.845);
@@ -275,6 +277,7 @@ vec4 dancer(vec2 p, int who, float S, Dress dress) {
     return vec4(her, inside(figure));
 }
 
+uniform float hs_foldBlur;                  // 1 when the hands move too fast to see a fold
 uniform vec4 hs_silk[COLUMNS * SILKS];     // the two edges of the cloth at each column
 uniform vec4 hs_cloth[COLUMNS / 2 * SILKS]; // two columns each: distance along, slack width (negative: in front of the dancer)
 uniform vec4 hs_silkBox[COLUMNS / 8 * SILKS];
@@ -302,7 +305,10 @@ void layer(inout Silk silk, float along, float across, float slack, bool front, 
     float gather = 1.0 - smoothstep(0.02 * slackScale, 0.35 * slackScale, slack);
     float drift = sin(along * 2.6 - hs_time * 0.55) * 0.9 + sin(along * 1.1 + hs_time * 0.31) * 1.3;
     float a = across * 15.0 + drift, b = across * 37.0 - drift * 1.6 + along * 1.7;
-    float fold = sin(a + 0.8 * sin(across * 7.0 + along * 1.9)) * 0.68 + sin(b) * 0.32;
+    // The long free ends trail slowly and keep their folds. Narrow cloth packs its folds so close that a swing across the moon would flash.
+    float narrow = 1.0 - smoothstep(0.10 * slackScale, 0.30 * slackScale, slack);
+    float blur = max(hs_foldBlur * (1.0 - smoothstep(0.8, 1.5, abs(along))), 0.85 * narrow);
+    float fold = sin(a + 0.8 * sin(across * 7.0 + along * 1.9)) * 0.68 * (1.0 - 0.80 * blur) + sin(b) * 0.32 * (1.0 - blur);
     float lit = 0.5 + 0.5 * fold;
     float crease = lit * lit * lit;
     float edgeOn = clamp(slack / max(width, 0.004), 1.0, 5.0);

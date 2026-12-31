@@ -5,15 +5,17 @@
  * A lone wide screen gets one row of five large arches under a snowy roof instead.
  * The same phrase starts a little later along each diagonal; odd rows are mirrored (in the shader).
  */
+import { glowUntilPicture } from './hearth-silk-ember.js'
 import { dancerAt } from './hearth-silk-body.js'
-import { dancerUniforms, reachOf, makeEars } from './hearth-silk-cloth.js'
+import { dancerUniforms, reachOf, pleatBlur, makeEars } from './hearth-silk-cloth.js'
 import { layoutOf } from './hearth-mosaic.js'
 
 const VOICES = 3
 const LATE = 1.1
 const ARCADE = { pitch: [0.71, 1.5], cols: 5, rows: 1, lift: -0.13 }
 
-export function make() {
+export function make(cranes) {
+    glowUntilPicture(cranes)
     const ears = makeEars()
     const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search)
     const number = (name, fallback) => { const v = parseFloat(params.get(name)); return Number.isFinite(v) ? v : fallback }
@@ -33,6 +35,7 @@ export function make() {
             hs_grid: [...scene.pitch, scene.cols, scene.rows],
             hs_lift: scene.lift,
             hs_size: size,
+            hs_pleatBlur: [...voices.map((_, i) => pleatBlur(seconds - i * LATE)), 0],
             ...dancerUniforms(voices),
         }
     }
