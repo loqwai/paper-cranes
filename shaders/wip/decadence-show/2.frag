@@ -5,7 +5,8 @@
 // https://visuals.beadfamous.com/?shader=wip/decadence-show/2&wavelet=true&controller=wavelet-ease&controller=decadence-tag&fullscreen=true
 //
 //  THE STICKER EDITION of 1.frag. Each NFC sticker's link sets some of the dv_ numbers below and so has its
-//  own hourglass, land, sky, glyphs, currents and glass shards. With none set it draws exactly what 1.frag draws.
+//  own hourglass, land, sky, glyphs, currents and glass shards. With none set it draws what 1.frag draws,
+//  except that the glass skips a punch that comes within .4 s of the last one.
 //  Stickers carry these links: never change what an existing number draws. Add a new number instead.
 //
 //  SANDS OF ETERNITY. One hourglass of glowing sand, six acts, one continuous story:
@@ -210,6 +211,20 @@ vec3 halfWidth(vec3 y) {
     return .032 + .41 * smoothstep(.02, .64, t) * sqrt(max(vec3(0), 1. - .3 * smoothstep(.6, .92, t)));
 }
 
+// ── FLASH SAFETY: the glass punches on a kick, but never within .4 s of the last punch, so fast music cannot flash it.
+// The canvas is opaque, so the alpha of four corner pixels keeps the state: age (two bytes), peak, last kick.
+float punch, cornerAlpha = 1.;
+float corner(int x) { return texelFetch(prevFrame, ivec2(x, 0), 0).a; }
+void feelKicks() {
+    float age = min(1., (floor(corner(0) * 255. + .5) * 256. + floor(corner(1) * 255. + .5)) / 65535. + ds_dt / 60.), peak = corner(2);
+    if (ds_kick > corner(3) + .12 && age >= .4) { age = 0.; peak = ds_kick; }
+    punch = peak * pow(1. - min(1., age / .38), 3.);
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    if (px.y > 0 || px.x > 3) return;
+    float bits = floor(age * 65535. + .5);
+    cornerAlpha = px.x == 0 ? floor(bits / 256.) / 255. : px.x == 1 ? mod(bits, 256.) / 255. : px.x == 2 ? peak : ds_kick;
+}
+
 vec3 hourglass(vec3 c, vec2 q) {
     float y = clamp(q.y, -.9, .9);
     vec3 ws = halfWidth(y + vec3(0., .01, -.01));
@@ -224,7 +239,7 @@ vec3 hourglass(vec3 c, vec2 q) {
     // the wall: a bright line, a soft inner fresnel, a glow outside
     vec3 rim = mix(NEON, NIGHT, .5 + .5 * sin(q.y * 3.2 + ds_wind * .7));
     c += rim * exp(-abs(d) * 110.) * inY * (.5 + 1.3 * lit) * ds_glass;
-    c += rim * exp(-abs(d) * 14.) * inY * (.08 + .2 * lit + .35 * ds_b2 + .45 * ds_kick + .8 * ds_tick) * ds_glass;
+    c += rim * exp(-abs(d) * 14.) * inY * (.08 + .2 * lit + .35 * ds_b2 + .45 * punch + .8 * ds_tick) * ds_glass;
     c += vec3(.8, .95, 1.) * inside * exp(-abs(q.x / w + .72 * cos(ds_ang)) * 26.) * smoothstep(.12, .4, abs(q.y)) * .5 * ds_glass;
 
     // sand: the top drains to a dimple, the bottom grows to a cone. sqrt keeps the area honest.
@@ -248,23 +263,23 @@ vec3 hourglass(vec3 c, vec2 q) {
     if (IS(dv_sand, 4.)) strata = 1.5 * smoothstep(-.25, .25, sin((m.y - abs(m.x) * .9) * 42.)) - .4;
     float l = .42 + .14 * strata + .5 * exp(-min(max(dT, dB), 1.) * 22.) + .3 * exp(d * 16.);
     l += (grains(s * vec2(24., 40.), .5, ds_fall * 5.) + .6 * grains(s * vec2(41., 60.) + 5., .5, ds_fall * 7.)) * (.25 + .9 * ds_b4);
-    c = mix(c, sand(clamp(l, 0., 1.35)) * (.75 + .35 * ds_b + .3 * ds_kick), sandIn * lit);
+    c = mix(c, sand(clamp(l, 0., 1.35)) * (.75 + .35 * ds_b + .3 * punch), sandIn * lit);
     if (IS(dv_sand, 1.)) {                                    // layers of coloured sand, like a bottle from a bazaar
         float lay = m.y * 9. + .35 * sin(m.x * 9.) + .2 * sin(m.x * 17. + 1.), hue = mod(floor(lay), 4.);
         vec3 dye = hue < 1. ? NEON * .8 : hue < 2. ? GOLD : hue < 3. ? NIGHT * 1.1 : AMBER;
-        c = mix(c, dye * (.45 + .5 * l) * (.75 + .35 * ds_b + .3 * ds_kick), sandIn * lit * .92);
+        c = mix(c, dye * (.45 + .5 * l) * (.75 + .35 * ds_b + .3 * punch), sandIn * lit * .92);
     }
     c += AMBER * inside * lit * .06;
 
     // the stream, from the neck to the pile, and its splash
     float run = ds_flow * lit * smoothstep(.0, .004, ds_fill);
-    float sw = .008 + .022 * ds_b + .022 * ds_kick;
+    float sw = .008 + .022 * ds_b + .022 * punch;
     float col = smoothstep(.03, 0., q.y) * smoothstep(-.012, .012, q.y - surfB);
     float fall = grains(vec2(q.x / sw * .8 + 3.5, q.y * 13. + ds_fall * 11.), .9, 0.);
     c += GOLD * run * col * (exp(-r / sw) * (.8 + .8 * ds_b) + exp(-r * r / (sw * sw * 5.)) * fall * 1.4);
     vec2 sp = vec2(q.x, q.y - surfB);
-    float splash = exp(-dot(sp, sp) * (90. - 40. * ds_b - 30. * ds_kick)) * inside;
-    c += GOLD * run * splash * (.2 + .9 * ds_b + 1.3 * ds_kick);
+    float splash = exp(-dot(sp, sp) * (90. - 40. * ds_b - 30. * punch)) * inside;
+    c += GOLD * run * splash * (.2 + .9 * ds_b + 1.3 * punch);
     // snare: sparks thrown off the neck, flying further as the hit dies
     vec2 sk = vec2(atan(q.x, q.y) * 5., log(length(q) + .02) * 5. + ds_snare * 6.);
     c += mix(GOLD, NEON, .35) * grains(sk * 1.7, .75, 0.) * ds_snare * exp(-abs(length(q) - .75 + .6 * ds_snare) * 4.) * 2.6 * lit;
@@ -280,7 +295,7 @@ vec3 hourglass(vec3 c, vec2 q) {
     float meter = band(floor(abs(q.x) * 14. + .5) * .72);
     c += GOLD * notch * step(plate, -.012) * smoothstep(.15, .8, meter) * lit * 1.6;
     c = mix(c, sand(.42 + .1 * notch + .75 * notch * meter * step(plate, -.012)) * (.35 + .65 * lit), smoothstep(.006, -.006, plate) * smoothstep(.1, .5, ds_glass));
-    c += AMBER * exp(-max(plate, 0.) * (26. - 10. * ds_kick)) * (.14 + .3 * ds_e + .3 * ds_kick) * ds_glass;
+    c += AMBER * exp(-max(plate, 0.) * (26. - 10. * punch)) * (.14 + .3 * ds_e + .3 * punch) * ds_glass;
     float post = max(abs(abs(q.x) - .465) - .006, abs(q.y) - .9);
     if (IS(dv_frame, 1.)) return c;
     if (IS(dv_frame, 2.)) {                                   // two strands round each other
@@ -292,7 +307,7 @@ vec3 hourglass(vec3 c, vec2 q) {
             vec2 e = q * rot(i == 0 ? .28 : -.28);
             float el = length(e * vec2(1., 3.8)), ea = atan(e.y * 3.8, e.x) + ds_wind * (i == 0 ? .5 : -.5);
             float bead = length(vec2((fract(ea / TAU * 14.) - .5) * .2, (el - .47) * .5));
-            c += mix(GOLD, NEON, float(i)) * (exp(-abs(el - .47) * 60.) * .25 + smoothstep(.032, .012, bead) * (.8 + ds_kick)) * (e.y < 0. ? 1. : .4) * ds_glass;
+            c += mix(GOLD, NEON, float(i)) * (exp(-abs(el - .47) * 60.) * .25 + smoothstep(.032, .012, bead) * (.8 + punch)) * (e.y < 0. ? 1. : .4) * ds_glass;
         }
         return c;
     }
@@ -423,7 +438,7 @@ vec3 shatter(vec2 p) {
     float r = length(p) + 1e-3, a = atan(p.y, p.x) / TAU, lr = log(r);
     for (int i = 0; i < 3; i++) {                             // sand: long streaks in (angle, log radius)
         float k = float(i), n = 46. + 34. * k;
-        vec2 uv = vec2(a * n + k * 5., lr * (2.2 + k) - ds_blow * (3.4 + 1.6 * k));
+        vec2 uv = vec2(a * n + k * 5., lr * (2.2 + k) - ds_blow * (IS(dv_break, 3.) ? .3 : 1.) * (3.4 + 1.6 * k));   // spiral streaks cross a spot sideways: slower, or they flash
         uv.x += .8 * sin(uv.y * .35 + k);
         if (IS(dv_break, 3.)) uv.x += lr * n * .16;
         vec2 id = floor(uv);
@@ -544,12 +559,13 @@ vec3 prevAt(vec2 uv) {                                        // the buffer is N
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+    feelKicks();
     vec2 res = iResolution.xy;
     float unit = min(.36 * res.y, .8 * res.x);                // the glass fits a tall screen and a square one
     vec2 p = (fragCoord - .5 * res) / unit;
     float halfW = .5 * res.x / unit;
     float far = length(p), wave = far - (1. - ds_burst) * 3.;  // a drop bends the picture outward as it passes
-    p -= p / (far + .05) * exp(-wave * wave * 30.) * ds_burst * .16;
+    p -= p / (far + .05) * exp(-wave * wave * 30.) * ds_burst * .16 * (IS(dv_break, 3.) ? 1. - ds_shatter : 1.);   // bent spiral streaks flash
 
     GOLD  = max(oklch2rgb(vec3(.86, .165, ds_gold + .08)), 0.);
     AMBER = max(oklch2rgb(vec3(.72, .175, ds_gold - .32)), 0.);
@@ -563,7 +579,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         vec3 s = storm(p);
         c = c * (1. - .7 * ds_storm * smoothstep(0., .5, max(s.r, max(s.g, s.b)))) + s * min(1., ds_storm * 1.5);
     }
-    if (ds_glass > ON) c = hourglass(c, p * rot(ds_ang) * (1. - .09 * ds_kick));
+    if (ds_glass > ON) c = hourglass(c, p * rot(ds_ang) * (1. - .09 * punch));
     if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - .08 * ds_kick));
     if (ds_eternity > ON) c += eternity(p, halfW) * ds_eternity;
     if (ds_shatter > ON) c = c * (1. - .7 * ds_shatter) + shatter(p * (1. - .14 * ds_kick)) * ds_shatter;
@@ -591,5 +607,5 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     c = noMagenta(max(c, 0.));
     float m = max(c.r, max(c.g, c.b)) + 1e-4;                 // soft ceiling that keeps the hue: no white-out
     c *= (1. - exp(-1.35 * m)) / m;
-    fragColor = vec4(sqrt(max(c, 0.)), 1.);
+    fragColor = vec4(sqrt(max(c, 0.)), cornerAlpha);
 }

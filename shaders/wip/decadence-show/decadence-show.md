@@ -95,11 +95,14 @@ The first cut, written on the evening of Dec 30 as the gates opened. Then, the s
   that whole visit. After changing a controller for a live show, give it a new name.
 
 ### 2.frag: the sticker edition
-For NFC stickers that people tap and keep. With no `dv_` numbers in the link it draws exactly what 1.frag
-draws (0 of 1,267,200 channels differ in each of the six acts). Each sticker's link sets some of them, listed at the
+For NFC stickers that people tap and keep. With no `dv_` numbers in the link it draws what 1.frag
+draws (0 of 1,267,200 channels differed in each of the six acts before the flash safety below). Each sticker's link sets some of them, listed at the
 top of the file: glass, frame, land, sky, sand pattern, currents, glyphs, rings, shards and the loop.
 `controllers/decadence-tag.js` runs `decadence-hourglass` unchanged, then gives the sticker its palette
 (`dv_a`, `dv_b`, `dv_s`) and its starting place in the story (`dv_start`). No camera, no recorder.
+
+Flash safety in 2.frag, measured on loud tracks at 140, 174 and 240 bpm: the glass never punches twice within 0.4 s,
+contour currents (`dv_flow=5`) sweep at half speed, and spiral streaks (`dv_break=3`) fly at 0.3 speed and are not bent by a drop.
 
 - The stickers are in `nfc-variants.json`, made by `scripts/nfc/decadence-variants.mjs`, which only ever
   appends. Each one differs from every other in at least two of sky, land, glass, sand and frame, or in
