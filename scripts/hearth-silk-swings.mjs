@@ -1,34 +1,42 @@
-// A swing is a rise or fall of at least `step` that `counts` accepts, given the frames of its low and high ends. Two make a flash.
-const swingsOf = (values, times, { step, counts }) => {
+import { readFileSync } from 'fs'
+
+// A swing is a rise or fall of 10% of full relative luminance whose darker side is below 0.8. Two make a flash.
+const swingsOf = (values) => {
     const at = []
-    let low = 0
-    let high = 0
+    let low = values[0]
+    let high = values[0]
     let direction = 0
     values.forEach((v, f) => {
-        if (v < values[low]) low = f
-        if (v > values[high]) high = f
-        const rose = direction !== 1 && v - values[low] >= step && counts(low, f)
-        const fell = direction !== -1 && values[high] - v >= step && counts(f, high)
+        low = Math.min(low, v)
+        high = Math.max(high, v)
+        const rose = direction !== 1 && v - low >= 0.1 && low < 0.8
+        const fell = direction !== -1 && high - v >= 0.1 && v < 0.8
         if (!rose && !fell) return
-        at.push(times[f])
+        at.push(f)
         direction = rose ? 1 : -1
-        low = high = f
+        low = high = v
     })
     return at
 }
 
-/** frames: relative luminance per spot, per frame. A swing is 10% of full luminance with its darker side below 0.8. */
-export const worstFlashing = (frames, times) => worstOf(frames[0].length, times, (p) => {
-    const light = frames.map(f => f[p])
-    return swingsOf(light, times, { step: 0.1, counts: (low) => light[low] < 0.8 })
-})
+/** frames: relative luminance per spot, per frame. */
+export const worstFlashing = (frames, times) => worstOf(frames[0].map((_, p) => p), times, (p) => swingsOf(frames.map(f => f[p])))
+
+// list-review's counter, byte for byte, so every lane's red numbers compare. Update it by copying theirs again.
+const shared = {}
+new Function('window', readFileSync(new URL('./hearth-silk-redtrack.js', import.meta.url), 'utf8'))(shared)
 
 /**
- * The red rule the other lanes count by, so results compare. frames: redness per spot, per frame, from screen values as they are:
- * 320 * (R - G - B) / 255 where R is 80% or more of R + G + B, otherwise 0. A swing is 20 or more.
+ * frames: linear r, g, b per spot, per frame. `red` is WCAG 2.2's red flash, `old` the older working definition.
+ * `need` is the share of red that counts as saturated: 0.8 is the rule, 0.75 shows how near the rest is.
  */
-export const rednessOf = (r, g, b) => (r / (r + g + b + 1) >= 0.8 ? Math.max(0, (r - g - b) / 255 * 320) : 0)
-export const worstRedFlashing = (frames, times) => worstOf(frames[0].length, times, (p) => swingsOf(frames.map(f => f[p]), times, { step: 20, counts: () => true }))
+export const worstRedFlashing = (frames, times, need = 0.8) => {
+    const spots = frames[0].length / 3
+    const track = shared.redTrack(spots, need)
+    frames.forEach((f, i) => { for (let c = 0; c < spots; c++) track.put(c, f[c * 3], f[c * 3 + 1], f[c * 3 + 2], i) })
+    const all = Array.from({ length: spots }, (_, p) => p)
+    return { red: worstOf(all, times, p => track.ev[p]), old: worstOf(all, times, p => track.dv[p]), top: track.top() }
+}
 
 /** Share of the screen in the largest patch of touching spots, on a square grid. */
 export const connectedShare = (spots, count) => {
@@ -47,13 +55,13 @@ export const connectedShare = (spots, count) => {
     return largest / count
 }
 
-// The second in which most spots flash more than 3 times, and which spots.
-const worstOf = (count, times, swings) => {
-    const all = Array.from({ length: count }, (_, p) => swings(p))
+// The second in which most spots flash more than 3 times, and which spots. swings gives the frames at which a spot swings.
+const worstOf = (all, times, swings) => {
+    const at = Array.from(all, p => swings(p).map(f => times[f]))
     let worst = { share: 0, second: times[0], spots: [] }
     for (let t = times[0]; t < times.at(-1); t += 0.2) {
-        const spots = all.flatMap((at, p) => (at.filter(x => x >= t && x < t + 1).length > 6 ? [p] : []))
-        if (spots.length / count > worst.share) worst = { share: spots.length / count, second: t, spots }
+        const spots = at.flatMap((when, p) => (when.filter(x => x >= t && x < t + 1).length > 6 ? [p] : []))
+        if (spots.length / at.length > worst.share) worst = { share: spots.length / at.length, second: t, spots }
     }
     return worst
 }
