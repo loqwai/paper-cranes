@@ -207,7 +207,7 @@ vec3 picture(vec2 p,float T){
     col=mix(vec3(.022,.030,.075),vec3(.020,.085,.100),smoothstep(-.015,.015,g.y));
     col=mix(col,vec3(.36,.10,.02),g.z*smoothstep(.17,.15,g.w));
     col=mix(col,vec3(.95,.55,.17),smoothstep(gPx*7.+.017,.017,g.x)*.85);
-    col*=.20+1.35*warm;
+    col*=.10+1.15*warm*smoothstep(1.15,.0,A*2.2+max(p.y-.2,0.));
     col=mix(col,vec3(1.,.64,.23)*(.22+1.0*warm),line(A-.020,.012)+line(A-.047,.004));
   }
   if(p.y<SILL&&p.y>FLOOR) col=mix(vec3(.060,.030,.022),vec3(.75,.36,.10),line(abs(mod(p.x,.07)-.035)-.016,.0035)+line(p.y-SILL+.012,.006))*(.25+1.3*warm);
@@ -219,13 +219,13 @@ vec3 picture(vec2 p,float T){
     col=mix(vec3(.24,.045,.014),vec3(.020,.060,.210),smoothstep(-.015,.015,g.y));
     col=mix(col,vec3(1.,.60,.20)*.85,smoothstep(gPx*10.+.026,.026,g.x));
     col=mix(col,vec3(.95,.50,.13),g.z*smoothstep(.13,.11,g.w));
-    col*=(.13+1.25*glow*exp(-r*1.25))*(.75+.4*wave);
+    col*=(.05+1.30*glow*exp(-r*1.75))*(.75+.4*wave);
     col+=vec3(.9,.36,.07)*.22*glow*exp(-length(p-vec2(0.,FLOOR))*5.);
   }
   // The fire
-  vec2 b=(p-vec2(0.,-.545))/1.42;
+  vec2 b=(p-vec2(0.,-.545))/vec2(1.36,1.72);
   col+=vec3(.95,.34,.06)*glow*.42*exp(-dot((p-vec2(0.,-.28))*vec2(1.25,1.),(p-vec2(0.,-.28))*vec2(1.25,1.))*9.);
-  if(abs(b.x)<.30&&b.y>-.02&&b.y<.75){
+  if(abs(b.x)<.30&&b.y>-.02&&b.y<.70){
     float heat=hearthFire(b,T*.80)*(.88+.26*gSlow+.10*gHit);
     vec3 fc=fireRamp(heat); col=mix(col,fc*1.35,smoothstep(.05,.40,heat))+fc*.2;
   }
@@ -245,7 +245,7 @@ vec3 picture(vec2 p,float T){
   }
   // People by the fire: two at the hearth, one in every other arch
   float m=q.x<0.?-1.:1.; bool near=bay==0.;
-  vec2 at=near?vec2(m*(.318+.012*sin(T*.4+m)),-.735):vec2(.05*sin(T*.3+bay),-.735); float h=near?.60:.66;
+  vec2 at=near?vec2(m*(.312+.010*sin(T*.4+m)),-.735):vec2(.05*sin(T*.3+bay),-.735); float h=near?.52:.66;
   vec2 dq=(q-at)/h;
   col*=1.-.55*smoothstep(1.,.2,length((q-at)*vec2(1.,3.6)/.24));
   if(abs(dq.x)<.62&&dq.y<1.3&&dq.y>-.03){
