@@ -24,6 +24,8 @@ It uses the relay as deployed ([board-mirror.md](board-mirror.md)). Nothing in t
 - **The key is the lock.** 256 random bits in the DJ link's hash. It names the relay rooms, and only a page in
   a room can feed its viewers. The page moves the key from the address to the tab's session storage before
   any other script runs.
+- **The service worker skips an address with a key**, and the page deletes copies an older worker made. Cached
+  addresses can be read by any script on the site.
 - **Stickers hold only view ids.** The relay makes them one way from the room names. They let a page listen.
 - **Never put the DJ link in the repo, a log, a chat or a public page.** To replace a leaked key, run
   `node scripts/nfc/dj-key.mjs <file outside the repo>` and deploy the new `decadence-live.js`.
@@ -32,6 +34,10 @@ It uses the relay as deployed ([board-mirror.md](board-mirror.md)). Nothing in t
 
 Eight numbers, each clamped; anything else in a message is ignored. Never code, a shader name, a link or
 text. Drops are at least 2 s apart, acts at least 0.7 s, and faders glide, whatever is sent. Phones send nothing.
+
+## Two DJ pages
+
+Phones follow the page touched last. The other one says "Another page leads" until it is pressed again.
 
 ## Limits
 

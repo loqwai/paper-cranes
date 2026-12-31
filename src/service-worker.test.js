@@ -93,4 +93,10 @@ describe('service worker', () => {
     await vi.advanceTimersByTimeAsync(120_000)
     expect(settled).toBe(true)
   })
+
+  it('leaves an address with a key in its hash to the browser, so the key is never cached', () => {
+    const worker = bootWorker({ fetchImpl: async () => new Response('page') })
+    expect(worker.request('/decadence-dj.html#key=secret')).toBe(undefined)
+    expect(worker.request('/decadence-dj.html')).not.toBe(undefined)
+  })
 })

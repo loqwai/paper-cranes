@@ -31,12 +31,14 @@ const keepOpen = (url, { onopen, onmessage, onchange }) => {
 
 /**
  * key    from the page's link
- * read   () => what to send: { on, act, drop, dropAt, energy, hue, speed }
+ * read   () => what to send: { on, act, drop, dropAt, energy, hue, speed, touched }
+ *        touched is when he last pressed anything on this page, 0 for never. Phones follow the page touched last.
  * tell   ({ link, phones, delay }) => void, whenever one of them changes
  *        link: 'joining' | 'on' | 'lost' | 'badkey'
+ * other  (touched) => void, when another DJ page is heard leading
  */
-export const openBooth = ({ key, read, tell, views = VIEWS }) => {
-  const session = Date.now()
+export const openBooth = ({ key, read, tell, other, views = VIEWS }) => {
+  const me = Math.random()
   const rooms = Array.from({ length: ROOMS }, () => ({ ready: false, viewers: 0, stuckSince: 0 }))
   let echoAt = 0, sentAt = 0, delay = null, pending = 0, startedAt = performance.now()
 
@@ -51,8 +53,8 @@ export const openBooth = ({ key, read, tell, views = VIEWS }) => {
   }
 
   const frame = () => {
-    const { on, act, drop, dropAt, energy, hue, speed } = read()
-    return JSON.stringify({ type: 'mirror-frame', data: { dj: 1, s: session, on: on ? 1 : 0, act, drop, ago: drop ? Math.max(0, Date.now() - dropAt) : 0, energy, hue, speed, sent: Date.now() } })
+    const { on, act, drop, dropAt, energy, hue, speed, touched } = read()
+    return JSON.stringify({ type: 'mirror-frame', data: { dj: 1, s: touched, from: me, on: on ? 1 : 0, act, drop, ago: drop ? Math.max(0, Date.now() - dropAt) : 0, energy, hue, speed, sent: Date.now() } })
   }
   const sendTo = (i, text) => {
     const { socket } = rooms[i].link
@@ -92,9 +94,10 @@ export const openBooth = ({ key, read, tell, views = VIEWS }) => {
 
   const echo = keepOpen(`${RELAY}/view/${views[0]}`, {
     onmessage: (text) => {
-      if (!readFrame(text)) return
-      const { s, sent } = JSON.parse(text).data
-      if (s !== session) return
+      const frame = readFrame(text)
+      if (!frame) return
+      const { from, sent } = JSON.parse(text).data
+      if (from !== me) return frame.on ? other(frame.s) : undefined
       echoAt = performance.now()
       delay = Date.now() - sent
       report()

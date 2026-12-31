@@ -76,7 +76,7 @@ export const createFollower = () => {
   const values = { energy: 0.5, hue: 0.5, speed: 0.5 }
 
   const take = (frame, now) => {
-    if (last && frame.s < last.s && now - heardAt < SILENCE) return   // an older DJ page left open
+    if (last && frame.s < last.s && now - heardAt < SILENCE) return   // another DJ page, touched less recently
     if (frame.on && frame.drop !== seenDrop) {
       seenDrop = frame.drop
       if (frame.drop > 0 && frame.ago < DROP_FRESH && now - dropAt >= DROP_GAP) { drops++; dropAt = now }

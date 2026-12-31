@@ -9,13 +9,18 @@ const MIDDLE = 0.04         // a slider let go this near the middle is neutral
 const SAVED = 'decadence-dj-state'
 
 const $ = (id) => document.getElementById(id)
-const RESTING = { on: false, act: 0, drop: 0, dropAt: 0, energy: 0.5, hue: 0.5, speed: 0.5 }
+const RESTING = { on: false, act: 0, drop: 0, dropAt: 0, energy: 0.5, hue: 0.5, speed: 0.5, touched: 0 }
 const state = { ...RESTING, ...JSON.parse(sessionStorage.getItem(SAVED) ?? '{}') }
 
 let link = { link: 'joining', phones: 0, delay: null }
+let rival = { touched: 0, at: -Infinity }        // another DJ page heard leading
+const rivalLeads = () => !state.on && performance.now() - rival.at < 5000
 const SAYS = {
   joining: () => ['Connecting', ''],
-  on: () => [state.on ? 'You are leading' : 'Connected', `${link.phones} ${link.phones === 1 ? 'phone' : 'phones'}${state.on ? '' : '. Press anything to lead'}`],
+  on: () => [
+    state.on ? 'You are leading' : rivalLeads() ? 'Another page leads' : 'Connected',
+    `${link.phones} ${link.phones === 1 ? 'phone' : 'phones'}${state.on ? '' : rivalLeads() ? '. Press to take over' : '. Press anything to lead'}`,
+  ],
   lost: () => ['No connection', 'Trying again. Phones play on their own'],
   badkey: () => ['Old link', 'Open the newest DJ link from the board'],
   nokey: () => ['No key', 'Open the DJ link from the board'],
@@ -31,13 +36,21 @@ const draw = () => {
   for (const id of SLIDERS) $(id).value = state[id]
 }
 
+const save = () => sessionStorage.setItem(SAVED, JSON.stringify(state))
+const hearRival = (touched) => {
+  rival = { touched, at: performance.now() }
+  if (state.on && touched > state.touched) { state.on = false; save() }
+  draw()
+}
+
 const key = sessionStorage.getItem('decadence-dj-key')
-const booth = KEY.test(key ?? '') ? openBooth({ key, read: () => state, tell: (next) => { link = next; draw() }, views: globalThis.__decadenceViews }) : null
+const booth = KEY.test(key ?? '') ? openBooth({ key, read: () => state, tell: (next) => { link = next; draw() }, other: hearRival, views: globalThis.__decadenceViews }) : null
 if (!booth) link = { link: 'nokey' }
 
 const change = (part, how) => {
-  Object.assign(state, part)
-  sessionStorage.setItem(SAVED, JSON.stringify(state))
+  // later than any other page's last press, even when the two phones' clocks differ
+  Object.assign(state, part, { touched: Math.max(Date.now(), rival.touched + 1) })
+  save()
   booth?.changed(how)
   draw()
 }

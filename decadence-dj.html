@@ -9,6 +9,15 @@
     const key = new URLSearchParams(location.hash.slice(1)).get('key')
     if (key) sessionStorage.setItem('decadence-dj-key', key)
     if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+    // A service worker from before this page existed files pages under their whole address, key and all,
+    // and may do so up to half a minute late on a bad signal.
+    const forget = async () => {
+      for (const name of await caches.keys()) {
+        const cache = await caches.open(name)
+        for (const request of await cache.keys()) if (request.url.includes('#key=')) await cache.delete(request)
+      }
+    }
+    if (key && window.caches) for (const s of [0, 1, 2, 4, 8, 15, 30, 60]) setTimeout(() => forget().catch(() => {}), s * 1000)
   }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">

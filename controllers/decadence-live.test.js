@@ -52,9 +52,11 @@ describe('what the story gets', () => {
     expect(Math.max(...seen) - Math.min(...seen)).toBeLessThan(0.15)
     expect(acts.filter((a, i) => i && a !== acts[i - 1]).length / 4).toBeLessThan(3)
   })
-  it('follows the newest DJ page when an old one is still open', () => {
+  it('follows the DJ page touched last, and an untouched one cannot end the lead', () => {
     const follower = createFollower()
-    expect(run(follower, 0, 2000, { 0: { s: 200, act: 2 }, 100: { s: 100, act: 5 } }).dj_act).toBe(2)
+    expect(run(follower, 0, 2000, { 0: { s: 200, act: 2 }, 100: { s: 100, act: 5 }, 200: { s: 0, on: 0 } })).toMatchObject({ dj_on: 1, dj_act: 2 })
+    expect(run(follower, 2010, 1500, { 2100: { s: 300, act: 6 }, 2200: { s: 200, act: 2 } }).dj_act).toBe(6)
+    expect(run(follower, 3520, 500, { 3600: { s: 400, on: 0 } }).dj_on).toBe(0)
   })
 })
 
