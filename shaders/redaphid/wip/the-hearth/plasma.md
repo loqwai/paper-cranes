@@ -24,6 +24,7 @@ For a mosaic, use `&tile=1` to `&tile=9` on nine phones. See `the-hearth.md` for
 | `plasma-6` | warm and cold silk over the whole frame, after `taco/clean-plasma` |
 | `plasma-7` | the bands of `plasma-knobs` as a flat poster, frost and ember, inked in black |
 | `plasma-8` | the marble of `plasma-3` made to answer the music. Loudness slowly leans it to fire or ice, a build draws the light in to the seam, the drop opens it. The border stays near the middle, so one phone always shows both |
+| `plasma-9` | combed fur, warm round a hearth and frosted beyond it: the strands, stars and outgoing waves of `taco/clean-plasma` |
 
 ## Colour
 
@@ -60,10 +61,24 @@ Numbers and meanings are those of `plasma-event-horizon/4`. An untouched knob re
 | wild fire | `&knob_5=1&knob_4=0.3&knob_3=0.8&knob_7=1` |
 | calm eclipse | `&knob_3=0.1&knob_7=0.35&knob_8=0.4&knob_12=0.9&knob_5=0.5` |
 
+## Presets on plasma-9
+
+These are the seeds saved with `taco/clean-plasma` and `taco/plasma`. There they only nudged the hue and the number of waves. Here each also places the hearth and sets how big it burns, which way the fur is combed and how coarse it is.
+
+| Preset | Add to the link |
+|---|---|
+| tiger hide (also the default) | `&seed=0.618&seed2=0.755&seed3=0.892&seed4=0.029` |
+| last ember | `&seed=0.236&seed2=0.373&seed3=0.51&seed4=0.647` |
+| big blaze | `&seed=0.854&seed2=0.991&seed3=0.128&seed4=0.265` |
+| woven blanket | `&seed=0.472&seed2=0.609&seed3=0.746&seed4=0.883` |
+| snowed in | `&seed=0.09&seed2=0.227&seed3=0.364&seed4=0.501` |
+
 ## Sound
 
 Large areas follow loudness over about a second (`h_heat`) and one long rise when the bass comes back (`h_swell`). `plasma-8` also follows a build (`h_tension`). The kick (low wavelet bands) lights cracks, edges and rings. The snap (high bands) lights snow, sparks and fine ice. Each starts at most once every 0.35 s. In a mosaic, sound and moved knobs change light only.
 
-## Trap
+## Traps
+
+Dark ember must stay below 0.80 red in the finished picture (red over red plus green plus blue). At 0.80 a nearly still area flips in and out of saturated red, and the flash counter reads it as red flashing. `plasma-7` failed on two mosaic tiles that way.
 
 Thin layers over the whole frame flash as they sweep past. The first `plasma-3` ran on the same clock as the orb and flashed 39% of the screen. It has its own slow clock, `p_pour`.
