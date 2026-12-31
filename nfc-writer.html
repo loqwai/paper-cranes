@@ -398,28 +398,15 @@ const QUEUES = {
     { name: "iris-1-15", url: "https://2cb.pw/iris-1-15", color: "iris" },  // Chaos Bloom
   ],
   coat: [
-    // passed the flash check, calmest first; settings in shaders/redaphid/the-coat/nfc-variants.json
+    // passed the flash check; settings in shaders/redaphid/the-coat/nfc-variants.json
     { name: "coat-ice",       url: "https://2cb.pw/coat-ice",           color: "coat-ice" },
     { name: "coat-acid",      url: "https://2cb.pw/coat-acid",          color: "coat-acid" },
     { name: "coat-face",      url: "https://2cb.pw/coat-face",          color: "coat-face" },
-    { name: "coat-aqua",      url: "https://2cb.pw/coat-aqua",          color: "coat-aqua" },
     { name: "coat-violet",    url: "https://2cb.pw/coat-violet",        color: "coat-violet" },
-    { name: "coat-midnight",  url: "https://2cb.pw/coat-midnight",      color: "coat-midnight" },
     { name: "coat-electric",  url: "https://2cb.pw/coat-electric",      color: "coat-electric" },
-    { name: "coat-copper",    url: "https://2cb.pw/coat-copper",        color: "coat-copper" },
-    { name: "coat-halo",      url: "https://2cb.pw/coat-halo",          color: "coat-halo" },
-    // added later, so they go last: saved ticks are list positions
-    { name: "coat-gold-2",    url: "https://2cb.pw/coat-gold-2",        color: "coat-gold-2" },
-    { name: "coat-sun",       url: "https://2cb.pw/coat-sun",           color: "coat-sun" },
-    { name: "coat-ember-2",   url: "https://2cb.pw/coat-ember-2",       color: "coat-ember-2" },
-    { name: "coat-ruby",      url: "https://2cb.pw/coat-ruby",          color: "coat-ruby" },
-    { name: "coat-mint-2",    url: "https://2cb.pw/coat-mint-2",        color: "coat-mint-2" },
-    { name: "coat-frost",     url: "https://2cb.pw/coat-frost",         color: "coat-frost" },
-    { name: "coat-lagoon",    url: "https://2cb.pw/coat-lagoon",        color: "coat-lagoon" },
-    { name: "coat-fur",       url: "https://2cb.pw/coat-fur",           color: "coat-fur" },
   ],
   "coat-old": [
-    // being fixed: these flash too hard, do not write them yet
+    // not ready yet: these flash too hard or are still being checked. The 30 oldest stay first (see splitCoatTicks).
     { name: "coat-navy-1",  url: "https://2cb.pw/coat-navy-1",  color: "navy" },
     { name: "coat-navy-2",  url: "https://2cb.pw/coat-navy-2",  color: "navy" },
     { name: "coat-navy-3",  url: "https://2cb.pw/coat-navy-3",  color: "navy" },
@@ -450,21 +437,39 @@ const QUEUES = {
     { name: "coat-shadow-8",  url: "https://2cb.pw/coat-shadow-8",  color: "shadow" },
     { name: "coat-shadow-9",  url: "https://2cb.pw/coat-shadow-9",  color: "shadow" },
     { name: "coat-shadow-10", url: "https://2cb.pw/coat-shadow-10", color: "shadow" },
+    { name: "coat-aqua",      url: "https://2cb.pw/coat-aqua",          color: "coat-aqua" },
+    { name: "coat-midnight",  url: "https://2cb.pw/coat-midnight",      color: "coat-midnight" },
+    { name: "coat-copper",    url: "https://2cb.pw/coat-copper",        color: "coat-copper" },
+    { name: "coat-halo",      url: "https://2cb.pw/coat-halo",          color: "coat-halo" },
+    { name: "coat-gold-2",    url: "https://2cb.pw/coat-gold-2",        color: "coat-gold-2" },
+    { name: "coat-sun",       url: "https://2cb.pw/coat-sun",           color: "coat-sun" },
+    { name: "coat-ember-2",   url: "https://2cb.pw/coat-ember-2",       color: "coat-ember-2" },
+    { name: "coat-ruby",      url: "https://2cb.pw/coat-ruby",          color: "coat-ruby" },
+    { name: "coat-mint-2",    url: "https://2cb.pw/coat-mint-2",        color: "coat-mint-2" },
+    { name: "coat-frost",     url: "https://2cb.pw/coat-frost",         color: "coat-frost" },
+    { name: "coat-lagoon",    url: "https://2cb.pw/coat-lagoon",        color: "coat-lagoon" },
+    { name: "coat-fur",       url: "https://2cb.pw/coat-fur",           color: "coat-fur" },
     { name: "coat-gold",      url: "https://2cb.pw/coat-gold",          color: "coat-gold" },
     { name: "coat-mint",      url: "https://2cb.pw/coat-mint",          color: "coat-mint" },
     { name: "coat-ember",     url: "https://2cb.pw/coat-ember",         color: "coat-ember" },
   ],
 }
 
-// Ticks are saved by list position. The older rows moved to coat-old, so their ticks go with them once
-// and the new coat list starts clean. The preview's ticks were for another order, so they are dropped.
+// Coat ticks used to be list positions, and the list has changed twice. On the main site they belong to
+// the older rows, now in coat-old. On the nfc-coat preview they follow PREVIEW_ORDER, so name them once.
 const splitCoatTicks = () => {
   const key = "coat-nfc-writer-state", split = "coat-nfc-writer-split"
-  if (localStorage.getItem(split)) return
+  const PREVIEW_ORDER = "ice acid face aqua violet midnight electric copper halo gold-2 sun ember-2 ruby mint-2 frost lagoon fur".split(" ").map(look => "coat-" + look)
   const saved = localStorage.getItem(key)
-  if (saved && !location.hostname.startsWith("nfc-coat.")) localStorage.setItem("coat-old-nfc-writer-state", saved)
-  localStorage.removeItem(key)
-  localStorage.setItem(split, "1")
+  if (!localStorage.getItem(split)) {
+    if (saved && !location.hostname.startsWith("nfc-coat.")) localStorage.setItem("coat-old-nfc-writer-state", saved)
+    localStorage.removeItem(key)
+    localStorage.setItem(split, "1")
+    return
+  }
+  const { index, done } = JSON.parse(saved) ?? {}
+  if (typeof index !== "number") return
+  localStorage.setItem(key, JSON.stringify({ index: PREVIEW_ORDER[index] ?? null, done: done.map(i => PREVIEW_ORDER[i]) }))
 }
 try { splitCoatTicks() } catch (_) {}
 
@@ -544,19 +549,24 @@ function previewUrlFor(name) {
 
 let state = loadState()
 
+// Saved by name, so a sticker keeps its tick when the list changes. Older saves hold positions.
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (typeof parsed.index === "number" && Array.isArray(parsed.done)) return parsed
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    if (Array.isArray(saved?.done)) {
+      const at = x => typeof x === "number" ? x : QUEUE.findIndex(item => item.name === x)
+      const done = saved.done.map(at).filter(i => QUEUE[i])
+      const firstLeft = QUEUE.findIndex((_, i) => !done.includes(i))
+      const index = QUEUE[at(saved.index)] ? at(saved.index) : firstLeft < 0 ? QUEUE.length : firstLeft
+      return { index, done }
     }
   } catch (_) {}
   return { index: 0, done: [] }
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  const name = i => QUEUE[i]?.name ?? null
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ index: name(state.index), done: state.done.map(name) }))
 }
 
 function setStatus(msg, kind = "") {
@@ -682,8 +692,8 @@ if (!("NDEFReader" in window)) {
 
 render()
 if (QUEUE_NAME === "coat-old") {
-  document.getElementById("title").textContent = "Coats being fixed"
-  setStatus("Being fixed: these flash too hard. Do not write them yet.", "err")
+  document.getElementById("title").textContent = "Coats: not ready yet"
+  setStatus("Not ready yet: these flash too hard or are still being checked. Do not write them.", "err")
 }
 if (ASKED_QUEUE && ASKED_NAME !== QUEUE_NAME) {
   setStatus(`No "${ASKED_QUEUE}" queue here, showing ${QUEUE_NAME}. Queues: ${Object.keys(QUEUES).join(", ")}`, "err")
