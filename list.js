@@ -723,6 +723,13 @@ const List = () => {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Back closes Peek instead of leaving the list
+  useEffect(() => {
+    const closePeek = () => setPerform(null)
+    window.addEventListener('popstate', closePeek)
+    return () => window.removeEventListener('popstate', closePeek)
+  }, [])
+
   // Keep the URL shareable/reloadable
   useEffect(() => {
     const next = new URL(window.location)
@@ -734,7 +741,7 @@ const List = () => {
     apply('wip', showWip ? 'true' : '')
     apply('tags', [...includeTags].join(','))
     apply('notags', [...excludeTags].join(','))
-    window.history.replaceState({}, '', next)
+    window.history.replaceState(window.history.state, '', next)
   }, [filterText, sortMode, favoritesOnly, mobileOnly, showWip, includeTags, excludeTags])
 
   useEffect(() => {
@@ -959,6 +966,8 @@ const List = () => {
   const startPerform = (queue, index = 0) => {
     if (queue.length === 0) return
     resetPageZoom()
+    // Closing with the button leaves this entry in place, so reuse it next time.
+    if (!window.history.state?.peek) window.history.pushState({ peek: true }, '')
     setSheet(null)
     setPerform({ queue, index })
     persistRecent(queue[index].name)
