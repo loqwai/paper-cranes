@@ -753,7 +753,8 @@
 
     .tag-input-row input {
       flex: 1;
-      font-size: var(--text-size);
+      /* iOS zooms the page when a focused input is under 16px */
+      font-size: max(16px, var(--text-size));
       padding: 12px;
       background: #1b1b22;
       border: 2px solid rgba(255, 255, 255, 0.3);
