@@ -33,3 +33,6 @@ Movement never follows the microphone: two phones hear different things and the 
   one hand, behind her back, through the other hand and out at the bottom. Its lining is teal, so a turn shows.
 - **silk-2, the arches.** One arch, one lamp and one dancer per spot of the mosaic, for any `cols` and `rows`.
   Three voices of the same phrase, 1.1 s apart along the diagonals, odd rows mirrored. Two silks weave along each row.
+- **silk-3, the shadow dancers.** Two dancers by the fire share one silk. Each stands before a lamp of her own,
+  so her giant shadow on the wall is the same body looked up through that lamp: one lapis, one ember, both darker
+  where they cross. The silk throws coloured light, not black.

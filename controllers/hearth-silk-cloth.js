@@ -24,9 +24,11 @@ export const dancerUniforms = (dancers) => {
             node.push(p[0], p[1], r * size, joined)
             cover(p, r * size)
         }
+        // Whole turns come off all rows together: wrapping each row alone tears the pleats between two rows.
+        const turns = Math.floor(body.skirt[0][3] / (Math.PI * 2)) * Math.PI * 2
         for (const [sx, sy, half, turn] of body.skirt) {
             const p = at([sx, sy])
-            skirt.push(p[0], p[1], half * size, turn % (Math.PI * 2))
+            skirt.push(p[0], p[1], half * size, turn - turns)
             cover(p, half * size * 1.03)
         }
         lo[1] -= 0.1 * size
