@@ -321,7 +321,7 @@ vec3 hourglass(vec3 c, vec2 q) {
 
 // ── SANDSTORM: domain-warped neon currents with grains riding them ───────────────────────
 vec3 storm(vec2 p) {
-    float turn = IS(dv_flow, 5.) ? ds_swirl * .5 : ds_swirl;   // tight contours sweep past fast enough to flash: slow them
+    float turn = dv_flow > 3.5 ? ds_swirl * .5 : ds_swirl;   // falls and contours are packed tight, so they flash at full speed
     vec2 q = p * 1.25;
     if (IS(dv_flow, 1.)) q = vec2(sqrt(q.x * q.x + .004) * 1.25, q.y);
     if (IS(dv_flow, 2.)) {
