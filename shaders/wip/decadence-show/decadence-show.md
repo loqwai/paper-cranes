@@ -93,3 +93,19 @@ The first cut, written on the evening of Dec 30 as the gates opened. Then, the s
 - `decadence-story` and `decadence-sands` are now `decadence-hourglass`; the old names forward to it. Measured: a
   browser that had opened the first version got the new shader at once, but ran the old controller for
   that whole visit. After changing a controller for a live show, give it a new name.
+
+### 2.frag: the sticker edition
+For NFC stickers that people tap and keep. With no `dv_` numbers in the link it draws exactly what 1.frag
+draws (0 of 1,267,200 channels differ in each of the six acts). Each sticker's link sets some of them, listed at the
+top of the file: glass, frame, land, sky, sand pattern, currents, glyphs, rings, shards and the loop.
+`controllers/decadence-tag.js` runs `decadence-hourglass` unchanged, then gives the sticker its palette
+(`dv_a`, `dv_b`, `dv_s`) and its starting place in the story (`dv_start`). No camera, no recorder.
+
+- The stickers are in `nfc-variants.json`, made by `scripts/nfc/decadence-variants.mjs`, which only ever
+  appends. Each one differs from every other in at least two of sky, land, glass, sand and frame, or in
+  four of them when the palette is the same, and its hourglass picture must measure at least 0.055 away
+  in Oklab from every other.
+- **Stickers carry these links.** `2.frag`, `decadence-tag.js`, `decadence-hourglass.js` and
+  `wavelet-ease.js` must keep drawing the same picture for them. Add new `dv_` numbers or new files.
+- First picture: as fast as 1.frag on an OpenGL driver. On Windows, D3D takes 4 to 7 s to compile it the
+  first time, against 2 to 3 s for 1.frag.
