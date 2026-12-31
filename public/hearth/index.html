@@ -64,7 +64,7 @@ const el = (tag, props = {}, ...kids) => {
   return node
 }
 
-const card = ({ id, name, line, label, status, link, many, manyChecked, synced, warn, w, h }, i) => {
+const card = ({ id, name, line, label, status, link, many, manyChecked, synced, warn, edges, w, h }, i) => {
   const src = `sheets/${id}.webp`
   const img = el('img', { loading: i < 2 ? 'eager' : 'lazy', alt: `Pictures of ${name}`, width: w, height: h, src })
   return el('article', { id },
@@ -75,6 +75,7 @@ const card = ({ id, name, line, label, status, link, many, manyChecked, synced, 
         el('span', { className: `mark ${status}`, textContent: status === 'checked' ? 'flash checked: one screen' : 'rough' }),
         ...(label ? [el('span', { className: 'mark label', textContent: label })] : [])),
       el('p', { textContent: line }),
+      ...(edges ? [el('p', { textContent: 'In One screen, tap the left or right edge to step through the looks.' })] : []),
       ...(warn ? [el('p', { className: 'warn', textContent: warn })] : []),
       el('div', { className: 'buttons' },
         el('a', { className: 'go', href: link, textContent: many ? 'One screen' : 'Open' }),
