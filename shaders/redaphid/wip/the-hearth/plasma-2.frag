@@ -4,10 +4,10 @@
 // @name: hearth plasma 2
 // @tags: hearth, plasma, fire, ice, mosaic
 // A coal with a cooling crust: gold runs in the cracks, and frost grows in from the edges.
-// https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma
-// deep winter: https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&knob_5=0.25&knob_16=0.8
-// wild fire: https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&knob_5=1&knob_4=0.3&knob_3=0.8&knob_7=1
-// calm eclipse: https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&knob_3=0.1&knob_7=0.35&knob_8=0.4&knob_12=0.9&knob_5=0.5
+// https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks
+// deep winter: https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&knob_5=0.25&knob_16=0.8
+// wild fire: https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&knob_5=1&knob_4=0.3&knob_3=0.8&knob_7=1
+// calm eclipse: https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&knob_3=0.1&knob_7=0.35&knob_8=0.4&knob_12=0.9&knob_5=0.5
 // Original: Ether by nimitz 2014 (https://www.shadertoy.com/view/MsjSW3), CC BY-NC-SA 3.0
 //
 // controllers/hearth-plasma.js reads the knobs, eases them and turns them into the p_ uniforms.
@@ -32,7 +32,7 @@ precision highp float;
 uniform vec3 iResolution;
 uniform vec4 h_view;
 uniform vec2 h_scene;
-uniform float h_heat, h_swell, h_beat, h_air;
+uniform vec4 p_music;   // loudness, swell of a drop, kick, snap, each 0..1
 uniform vec4 p_turn;    // two turning angles, flow, falling clock
 uniform vec4 p_fold;    // three slow fold offsets, fold density
 uniform vec4 p_shape;   // fold strength, softness, lens, reach of the fire
@@ -41,15 +41,20 @@ uniform vec4 p_light;   // warm depth, drop flare, bright lift, beat punch
 
 out vec4 fragColor;
 
-// Large areas follow loudness over a second or one long swell. Only sparks, snow and the thin rim hear the beat.
-#define FIRE_GLOW (0.72 + 0.45 * h_heat + 0.35 * h_swell * (1.0 + p_light.y))
-// #define FIRE_GLOW 0.9
-#define COLD_GLOW (0.75 + 0.35 * h_heat)
-// #define COLD_GLOW 0.85
-#define RIM_HIT (h_beat * p_light.w * 2.0)
-// #define RIM_HIT 0.0
-#define GLINT (0.6 + 1.6 * h_air)
-// #define GLINT 0.8
+// Large areas follow loudness over a second, and one long swell on a drop. The kick and the snap live on
+// cracks, edges, sparks and snow. Neither can start more than three times a second.
+#define LOUD (p_music.x)
+// #define LOUD 0.5
+#define SWELL (p_music.y)
+// #define SWELL 0.0
+#define KICK (p_music.z)
+// #define KICK 0.0
+#define SNAP (p_music.w)
+// #define SNAP 0.0
+#define FIRE_GLOW (0.50 + 0.55 * LOUD + 0.50 * SWELL * (1.0 + p_light.y))
+#define COLD_GLOW (0.56 + 0.38 * LOUD + 0.30 * SWELL)
+#define RIM_HIT (KICK * (0.4 + 2.8 * p_light.w))
+#define GLINT (0.35 + 0.5 * LOUD + 2.4 * SNAP)
 
 float gPx;
 mat2 gTurnA, gTurnB;
@@ -163,7 +168,9 @@ void main() {
     float hair = smoothstep(gapw * 0.55, 0.0, small.x);
     float plate = 0.34 + 0.32 * hash(big.yz);
     float flame = under * mix(plate, 1.15, smoothstep(0.22, 0.72, molten)) + (0.16 + 0.50 * molten) * crack + 0.30 * molten * hair;
-    flame += 0.35 * RIM_HIT * crack * step(0.55, hash(big.yz + 9.0));
+    float front = bulge - 1.15 * (1.0 - KICK);
+    flame += (0.75 * RIM_HIT * exp(-front * front * 16.0) + 0.22 * KICK) * (crack + 0.4 * hair);
+    flame += 0.10 * LOUD - 0.07;
     flame *= 1.0 - 0.45 * smoothstep(0.55, 1.05, bulge);
     vec3 col = fire(clamp(flame, 0.0, 1.12)) * FIRE_GLOW * hot;
 
@@ -177,7 +184,7 @@ void main() {
     float reachin = smoothstep(0.35, 0.95, r);
     float chill = (0.12 + 0.48 * ribbon + 0.20 * vein + 0.14 * waves + 0.5 * band) * open + 0.10 * p_light.z;
     chill *= 0.72 + 0.55 * hash(facet.yz);
-    chill += spine * (0.10 + 0.40 * ribbon + 0.22 * reachin);
+    chill += spine * (0.10 + 0.40 * ribbon + 0.22 * reachin + 0.60 * SNAP * step(0.6, hash(facet.yz + 3.0)));
     col += ice(clamp(chill, 0.0, 1.1)) * COLD_GLOW * cool;
 
     float leak = exp(min(edge, 0.0) * 13.0) * (1.0 - hot);

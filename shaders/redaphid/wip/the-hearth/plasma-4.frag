@@ -4,7 +4,7 @@
 // @name: hearth plasma 4
 // @tags: hearth, plasma, fire, ice, mosaic
 // Aurora over a bed of coals: tall curtains of cold light, tongues of plasma reaching up for them.
-// https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-4&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma
+// https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-4&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks
 // Original: Ether by nimitz 2014 (https://www.shadertoy.com/view/MsjSW3), CC BY-NC-SA 3.0
 //
 // controllers/hearth-plasma.js reads the knobs, eases them and turns them into the p_ uniforms.
@@ -29,7 +29,7 @@ precision highp float;
 uniform vec3 iResolution;
 uniform vec4 h_view;
 uniform vec2 h_scene;
-uniform float h_heat, h_swell, h_beat, h_air;
+uniform vec4 p_music;   // loudness, swell of a drop, kick, snap, each 0..1
 uniform vec4 p_turn;    // two turning angles, flow, falling clock
 uniform vec4 p_fold;    // three slow fold offsets, fold density
 uniform vec4 p_shape;   // fold strength, softness, lens, reach of the fire
@@ -38,15 +38,20 @@ uniform vec4 p_light;   // warm depth, drop flare, bright lift, beat punch
 
 out vec4 fragColor;
 
-// Large areas follow loudness over a second or one long swell. Only sparks, snow and the thin rim hear the beat.
-#define FIRE_GLOW (0.72 + 0.45 * h_heat + 0.35 * h_swell * (1.0 + p_light.y))
-// #define FIRE_GLOW 0.9
-#define COLD_GLOW (0.75 + 0.35 * h_heat)
-// #define COLD_GLOW 0.85
-#define RIM_HIT (h_beat * p_light.w * 2.0)
-// #define RIM_HIT 0.0
-#define GLINT (0.6 + 1.6 * h_air)
-// #define GLINT 0.8
+// Large areas follow loudness over a second, and one long swell on a drop. The kick and the snap live on
+// cracks, edges, sparks and snow. Neither can start more than three times a second.
+#define LOUD (p_music.x)
+// #define LOUD 0.5
+#define SWELL (p_music.y)
+// #define SWELL 0.0
+#define KICK (p_music.z)
+// #define KICK 0.0
+#define SNAP (p_music.w)
+// #define SNAP 0.0
+#define FIRE_GLOW (0.50 + 0.55 * LOUD + 0.50 * SWELL * (1.0 + p_light.y))
+#define COLD_GLOW (0.56 + 0.38 * LOUD + 0.30 * SWELL)
+#define RIM_HIT (KICK * (0.4 + 2.8 * p_light.w))
+#define GLINT (0.35 + 0.5 * LOUD + 2.4 * SNAP)
 
 float gPx;
 
@@ -132,7 +137,7 @@ void main() {
         float lit = drape * (0.30 + 0.70 * rays * fine);
         float foot = exp(-abs(up) * 85.0) * (0.5 + 0.5 * rays);
         float bandk = 0.12 * sin(p_ring.z + k * 2.0 + x * 5.0);
-        col += ice(clamp(0.95 * lit + 0.35 * foot + bandk * drape, 0.0, 1.05)) * COLD_GLOW * open * (0.95 - 0.22 * k) * (0.75 + 0.5 * p_light.z);
+        col += ice(clamp((0.70 + 0.35 * LOUD) * lit + (0.30 + 0.7 * SNAP) * foot + bandk * drape, 0.0, 1.05)) * COLD_GLOW * open * (0.95 - 0.22 * k) * (0.75 + 0.5 * p_light.z);
     }
 
     // Tongues of plasma: the folds stretched upward and pulled thinner as they rise.
@@ -144,7 +149,7 @@ void main() {
     float curl = folds(vec3(t.x * 2.6 + 0.9 * roll, t.y * 2.2 - 2.0 * p_turn.z / max(p_fold.w, 0.5), 5.0));
     float tall = 0.20 + 0.20 * p_shape.x * (0.5 + 0.5 * sheet);
     float lick = folds(vec3(t.x * 5.0 + 1.2 * curl, t.y * 3.6 - 3.0 * p_turn.z / max(p_fold.w, 0.5), 8.0));
-    float tongue = 0.70 + 0.40 * roll + 0.40 * curl + 0.30 * lick - lift / tall;
+    float tongue = 0.50 + 0.38 * LOUD + 0.35 * SWELL + 0.40 * roll + 0.40 * curl + 0.30 * lick - lift / tall;
     float hot = smoothstep(0.0, 0.10, tongue);
     float band = 0.10 * sin(p_ring.z + roll * 3.0);
     float inner = smoothstep(0.55, 0.0, abs(curl + 0.4 * lick));
@@ -161,7 +166,7 @@ void main() {
     float glow = 0.5 + 0.5 * folds(vec3(uv * 2.2, 8.0));
     float gapw = 0.03 + 0.42 * glow * glow;
     float crack = smoothstep(gapw, 0.0, coal.x);
-    float heat = 0.08 + 0.34 * glow * hash(coal.yz) + (0.18 + 0.52 * glow) * crack + 0.35 * RIM_HIT * step(0.7, hash(coal.yz + 5.0));
+    float heat = 0.08 + 0.34 * glow * hash(coal.yz) + (0.18 + 0.52 * glow) * crack + 0.55 * RIM_HIT * crack + 0.10 * LOUD - 0.05;
     col = mix(col, fire(clamp(heat, 0.0, 1.0)) * FIRE_GLOW, bed);
 
     float snow = motes(p, 0.15, -1.0, 3.0) + 0.7 * motes(p * 1.03 + 5.0, 0.085, -1.0, 17.0);

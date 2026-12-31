@@ -4,7 +4,7 @@
 // @name: hearth plasma 3
 // @tags: hearth, plasma, fire, ice, mosaic
 // Fire and ice marbled over the whole frame, leafed with gold where they touch.
-// https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-3&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma
+// https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-3&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks
 // Original: Ether by nimitz 2014 (https://www.shadertoy.com/view/MsjSW3), CC BY-NC-SA 3.0
 //
 // controllers/hearth-plasma.js reads the knobs, eases them and turns them into the p_ uniforms.
@@ -29,7 +29,7 @@ precision highp float;
 uniform vec3 iResolution;
 uniform vec4 h_view;
 uniform vec2 h_scene;
-uniform float h_heat, h_swell, h_beat, h_air;
+uniform vec4 p_music;   // loudness, swell of a drop, kick, snap, each 0..1
 uniform vec4 p_turn;    // two turning angles, flow, falling clock
 uniform vec4 p_fold;    // three slow fold offsets, fold density
 uniform vec4 p_shape;   // fold strength, softness, lens, reach of the fire
@@ -39,15 +39,20 @@ uniform vec4 p_light;   // warm depth, drop flare, bright lift, beat punch
 
 out vec4 fragColor;
 
-// Large areas follow loudness over a second or one long swell. Only sparks, snow and the thin rim hear the beat.
-#define FIRE_GLOW (0.72 + 0.45 * h_heat + 0.35 * h_swell * (1.0 + p_light.y))
-// #define FIRE_GLOW 0.9
-#define COLD_GLOW (0.75 + 0.35 * h_heat)
-// #define COLD_GLOW 0.85
-#define RIM_HIT (h_beat * p_light.w * 2.0)
-// #define RIM_HIT 0.0
-#define GLINT (0.6 + 1.6 * h_air)
-// #define GLINT 0.8
+// Large areas follow loudness over a second, and one long swell on a drop. The kick and the snap live on
+// cracks, edges, sparks and snow. Neither can start more than three times a second.
+#define LOUD (p_music.x)
+// #define LOUD 0.5
+#define SWELL (p_music.y)
+// #define SWELL 0.0
+#define KICK (p_music.z)
+// #define KICK 0.0
+#define SNAP (p_music.w)
+// #define SNAP 0.0
+#define FIRE_GLOW (0.50 + 0.55 * LOUD + 0.50 * SWELL * (1.0 + p_light.y))
+#define COLD_GLOW (0.56 + 0.38 * LOUD + 0.30 * SWELL)
+#define RIM_HIT (KICK * (0.4 + 2.8 * p_light.w))
+#define GLINT (0.35 + 0.5 * LOUD + 2.4 * SNAP)
 
 float gPx;
 
@@ -107,7 +112,7 @@ void main() {
     float pour = folds(vec3(q * 1.15 + 0.26 * p_shape.x * two + 0.1 * one, 5.0));
     float grain = folds(vec3(q * 5.5 + 1.1 * two + 0.8 * one, 7.0));
 
-    float warm = 0.85 * pour + 0.10 * grain + 0.32 * one.x + (p_shape.w - 0.29) * 5.0 - 0.42 - 0.25 * r * r;
+    float warm = 0.85 * pour + 0.10 * grain + 0.32 * one.x + (p_shape.w - 0.29) * 2.6 - 0.26 - 0.25 * r * r;
     float slope = max(length(vec2(dFdx(warm), dFdy(warm))) / gPx, 0.4);
     float seam = abs(warm) / slope;
     float band = 0.12 * sin(p_ring.z + pour * 4.0 + r * 5.0);
@@ -121,16 +126,18 @@ void main() {
 
     float hot = smoothstep(-0.01, 0.03, warm), cool = 1.0 - hot;
     float flame = 0.05 + 0.36 * smoothstep(0.0, 1.2, warm) + 0.42 * shade * smoothstep(0.0, 0.4, warm) + 0.16 * grain * hot + band;
-    flame += 0.30 * leaf - p_light.x * 0.10 + p_light.z * 0.16;
+    float front = abs(warm) - 1.0 * (1.0 - KICK);
+    float lit = RIM_HIT * exp(-front * front * 9.0);
+    flame += (0.22 + 0.9 * lit) * leaf + 0.12 * LOUD - 0.06 - p_light.x * 0.10 + p_light.z * 0.16;
     vec3 col = fire(clamp(flame, 0.0, 1.12)) * FIRE_GLOW * hot;
 
     float waves = (0.5 + 0.5 * sin(r * 14.0 - p_ring.y)) * smoothstep(0.05, 0.25, r) * smoothstep(1.0, 0.45, r);
     float open = 1.0 - 0.6 * smoothstep(p_ring.w, p_ring.w + 0.65, r);
     float chill = 0.10 + 0.46 * smoothstep(0.1, 1.1, -warm) * open + 0.26 * (1.0 - shade) * smoothstep(0.0, 0.5, -warm) + 0.12 * grain + 0.10 * waves + 0.5 * band;
-    chill += 0.40 * leaf + 0.10 * p_light.z;
+    chill += (0.26 + 0.9 * lit + 0.5 * SNAP) * leaf + 0.10 * p_light.z;
     col += ice(clamp(chill, 0.0, 1.1)) * COLD_GLOW * cool;
 
-    col += vec3(1.0, 0.70, 0.26) * (exp(-seam * 210.0) * (0.8 + RIM_HIT) + 0.12 * exp(-seam * 34.0));
+    col += vec3(1.0, 0.70, 0.26) * (exp(-seam * (210.0 - 90.0 * KICK)) * (0.6 + 1.1 * RIM_HIT) + 0.12 * exp(-seam * 34.0));
 
     float snow = motes(p, 0.15, -1.0, 3.0) + 0.7 * motes(p * 1.03 + 5.0, 0.085, -1.0, 17.0);
     float sparks = motes(p + 9.0, 0.11, 1.0, 41.0);

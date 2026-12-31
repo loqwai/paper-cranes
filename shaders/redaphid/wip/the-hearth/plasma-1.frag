@@ -4,7 +4,7 @@
 // @name: hearth plasma 1
 // @tags: hearth, plasma, fire, ice, mosaic
 // A hearth burning in a winter night: plasma-event-horizon/4 with its knobs, on a scale of temperature.
-// https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-1&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma
+// https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/plasma-1&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks
 // Original: Ether by nimitz 2014 (https://www.shadertoy.com/view/MsjSW3), CC BY-NC-SA 3.0
 //
 // controllers/hearth-plasma.js reads the knobs, eases them and turns them into the p_ uniforms.
@@ -29,7 +29,7 @@ precision highp float;
 uniform vec3 iResolution;
 uniform vec4 h_view;
 uniform vec2 h_scene;
-uniform float h_heat, h_swell, h_beat, h_air;
+uniform vec4 p_music;   // loudness, swell of a drop, kick, snap, each 0..1
 uniform vec4 p_turn;    // two turning angles, flow, falling clock
 uniform vec4 p_fold;    // three slow fold offsets, fold density
 uniform vec4 p_shape;   // fold strength, softness, lens, reach of the fire
@@ -38,15 +38,20 @@ uniform vec4 p_light;   // warm depth, drop flare, bright lift, beat punch
 
 out vec4 fragColor;
 
-// Large areas follow loudness over a second or one long swell. Only sparks, snow and the thin rim hear the beat.
-#define FIRE_GLOW (0.72 + 0.45 * h_heat + 0.35 * h_swell * (1.0 + p_light.y))
-// #define FIRE_GLOW 0.9
-#define COLD_GLOW (0.75 + 0.35 * h_heat)
-// #define COLD_GLOW 0.85
-#define RIM_HIT (h_beat * p_light.w * 2.0)
-// #define RIM_HIT 0.0
-#define GLINT (0.6 + 1.6 * h_air)
-// #define GLINT 0.8
+// Large areas follow loudness over a second, and one long swell on a drop. The kick and the snap live on
+// cracks, edges, sparks and snow. Neither can start more than three times a second.
+#define LOUD (p_music.x)
+// #define LOUD 0.5
+#define SWELL (p_music.y)
+// #define SWELL 0.0
+#define KICK (p_music.z)
+// #define KICK 0.0
+#define SNAP (p_music.w)
+// #define SNAP 0.0
+#define FIRE_GLOW (0.50 + 0.55 * LOUD + 0.50 * SWELL * (1.0 + p_light.y))
+#define COLD_GLOW (0.56 + 0.38 * LOUD + 0.30 * SWELL)
+#define RIM_HIT (KICK * (0.4 + 2.8 * p_light.w))
+#define GLINT (0.35 + 0.5 * LOUD + 2.4 * SNAP)
 
 float gPx;
 mat2 gTurnA, gTurnB;

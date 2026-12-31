@@ -18,6 +18,24 @@ const SAVED = {
     9: 0, 10: 0.622, 11: 0.362, 12: 0.528, 13: 0, 14: 0.394, 15: 0.417, 16: 0.102,
 }
 const mix = (a, b, x) => a + (b - a) * x
+const unit = x => Math.max(0, Math.min(1, x))
+
+// A hit jumps to 1 and dies away. It can start at most every REST_S seconds, so whatever it lights
+// stays under three flashes a second however fast the track is.
+const REST_S = 0.35
+const makeHit = (fade) => {
+    let slow = 0, level = 0, since = REST_S
+    return (value, open, dt) => {
+        since += dt
+        slow += (value - slow) * (1 - Math.exp(-dt / 0.25))
+        level *= Math.exp(-dt / fade)
+        if (open && since >= REST_S && value > slow * 1.25 + 0.06) {
+            level = 1
+            since = 0
+        }
+        return level
+    }
+}
 
 // Speeds in units per second, and the period each one wraps at.
 const CLOCKS = {
@@ -29,6 +47,7 @@ const CLOCKS = {
     wave: [k => mix(0.05, 0.45, k(6)) * TAU, TAU],
     spin: [k => k(2) * 0.6, TAU],
     fall: [() => 1, 256],
+    orbit: [k => mix(0.03, 0.10, k(1)), 1],
     pour: [k => 0.05 + 0.10 * k(11), TAU * 2],
 }
 
@@ -47,6 +66,7 @@ export function make() {
     const eased = { ...fromLink }
     const phase = Object.fromEntries(Object.keys(CLOCKS).map(name => [name, 0]))
     const held = link.has('clock')
+    const kick = makeHit(0.17), snap = makeHit(0.11)
     let last = performance.now()
 
     return (features) => {
@@ -61,14 +81,17 @@ export function make() {
         const light = n => eased[n]
         const place = tiled ? n => fromLink[n] : light
         const heat = features.h_heat ?? 0.3
-        const pace = 0.7 + heat
+        const loud = unit((heat - 0.32) / 0.42)
+        const swell = unit((features.h_swell ?? 0) / 0.58)
+        const awake = (features.quietGate ?? 0) > 0.25
+        const pace = 0.55 + 0.75 * loud
 
         for (const [name, [speed, period]] of Object.entries(CLOCKS)) {
             phase[name] = tiled || held
                 ? onSharedClock(features.h_time ?? 0, speed(place), period)
                 : (phase[name] + speed(place) * pace * dt) % period
         }
-        const { turnA, turnB, flow, drift, evolve, wave, spin, fall, pour } = phase
+        const { turnA, turnB, flow, drift, evolve, wave, spin, fall, pour, orbit } = phase
         const breath = Math.sin((TAU * (features.h_time ?? 0)) / 18)
 
         return {
@@ -88,9 +111,16 @@ export function make() {
                 mix(0, 1.2, place(7)),
                 mix(0.3, 2.5, place(8)),
                 place(10) * 0.4,
-                mix(0.10, 0.40, place(5)) + (tiled ? 0.012 * breath : 0.05 * (heat - 0.3) + 0.05 * (features.h_swell ?? 0)),
+                mix(0.10, 0.40, place(5)) + (tiled ? 0.012 * breath : 0.09 * loud + 0.08 * swell - 0.03),
             ],
             p_ring: [mix(0.15, 0.55, place(12)), wave, spin, mix(0.45, 0.95, place(16))],
+            p_music: [
+                loud,
+                swell,
+                features.p_kick ?? kick(Math.max(features.waveletBand0Normalized ?? 0, features.waveletBand1Normalized ?? 0), awake, dt),
+                features.p_snap ?? snap(Math.max(features.waveletBand4Normalized ?? 0, features.waveletBand5Normalized ?? 0), awake, dt),
+            ],
+            p_orbit: orbit,
             p_pour: pour, // for thin layers over the whole frame, where flow would sweep them past too fast
             p_light: [light(4), mix(0, 1.6, light(13)), light(14), light(15)],
         }
