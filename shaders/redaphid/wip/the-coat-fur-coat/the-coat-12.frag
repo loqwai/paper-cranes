@@ -739,7 +739,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float feedback_amt = mix(mix(0.45, 0.05, knob_9), mix(0.15, 0.03, knob_9), silhouette);
     // VJ GHOST ECHO — bass spikes briefly raise feedback for a coat afterimage
     feedback_amt = mix(feedback_amt, 0.35, clamp(bassZScore - 0.4, 0.0, 1.0) * 0.5);
-    if (beat) feedback_amt *= 0.6;
+    // FLASH SAFETY: never step this mix on a beat. prev already has the palette hue shift, so a step flips the whole coat's colour.
     if (frame < 30) feedback_amt = 0.0;
     col = mix(prev, col, feedback_amt);
     // VJ MERCURY FLOW — REMOVED iter 19 (user: "flannel-like diamond lattice, artifacting" — confirmed same as prior -6 journal flag)
@@ -864,7 +864,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
         float halo_mask = smoothstep(-0.005, 0.03, d) * (1.0 - smoothstep(0.5, 0.8, d));
         // Hue cycle speed keyed to knob_3 — calm at low, chromatic at high
-        float hue_cycle = fract(0.1 + pitchClassNormalized * mix(0.2, 1.2, knob_3) + time * mix(0.0, 0.08, knob_3));
+        // FLASH SAFETY: average note, not the raw one, or the rings change colour on every note.
+        float hue_cycle = fract(0.1 + pitchClassMean * mix(0.2, 1.2, knob_3) + time * mix(0.0, 0.08, knob_3));
         vec3 halo_col = hsl2rgb(vec3(hue_cycle, 0.9, 0.55));
         col += halo_col * halo * halo_mask * knob_3 * 0.9;
     }

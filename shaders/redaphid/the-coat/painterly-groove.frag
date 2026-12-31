@@ -806,7 +806,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float feedback_amt = mix(mix(0.85, 0.05, knob_9), mix(0.70, 0.03, knob_9), silhouette);
     // VJ GHOST ECHO — bass spikes briefly raise feedback for a coat afterimage
     feedback_amt = mix(feedback_amt, 0.35, clamp(bassZScore - 0.4, 0.0, 1.0) * 0.5);
-    if (beat) feedback_amt *= 0.6;
+    // FLASH SAFETY: never step this mix on a beat. prev already has the palette hue shift, so a step flips the whole coat's colour.
     if (frame < 30) feedback_amt = 0.0;
     col = mix(prev, col, feedback_amt);
     // VJ MERCURY FLOW — REMOVED iter 19 (user: "flannel-like diamond lattice, artifacting" — confirmed same as prior -6 journal flag)
