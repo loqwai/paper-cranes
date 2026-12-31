@@ -1,0 +1,128 @@
+[
+  {
+    "name": "coat-gold",
+    "title": "gold",
+    "short": "https://2cb.pw/coat-gold",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/painterly-groove&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.56&knob_2=0.65&knob_3=0.5&knob_5=0.2&knob_7=0.8&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.55&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38&energyNormalized=0.45"
+  },
+  {
+    "name": "coat-ember",
+    "title": "ember",
+    "short": "https://2cb.pw/coat-ember",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/painterly-groove&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.42&knob_2=0.8&knob_3=0.5&knob_5=0.3&knob_7=0.6&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.4&trebleNormalized=0.25&spectralCentroidNormalized=0.4&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-aqua",
+    "title": "aqua",
+    "short": "https://2cb.pw/coat-aqua",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/painterly-groove&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.92&knob_2=0.6&knob_3=0.5&knob_5=0.7&knob_7=0.6&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.4&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-violet",
+    "title": "violet",
+    "short": "https://2cb.pw/coat-violet",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/chaos-drop&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.06&knob_2=0.65&knob_3=0.5&knob_5=0.35&knob_7=0.7&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.4&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-acid",
+    "title": "acid",
+    "short": "https://2cb.pw/coat-acid",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.75&knob_2=0.6&knob_5=0.35&knob_16=0.5&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.4&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-midnight",
+    "title": "midnight",
+    "short": "https://2cb.pw/coat-midnight",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.55&knob_2=1&knob_5=0.9&knob_16=0.5&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.4&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-electric",
+    "title": "electric",
+    "short": "https://2cb.pw/coat-electric",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-navy&controller=the-coat&fullscreen=true&knob_14=0&knob_2=0.8&knob_5=1&knob_16=0.5&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.4&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-copper",
+    "title": "copper",
+    "short": "https://2cb.pw/coat-copper",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/painterly-groove&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.46&knob_2=0.7&knob_3=0.5&knob_5=0.9&knob_7=0.9&knob_12=1&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.6&trebleNormalized=0.25&spectralCentroidNormalized=0.4&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-mint",
+    "title": "mint",
+    "short": "https://2cb.pw/coat-mint",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/chaos-drop&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.9&knob_2=0.8&knob_3=0.5&knob_5=0.4&knob_7=0.8&knob_12=1&knob_15=0.8&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.4&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-ice",
+    "title": "ice",
+    "short": "https://2cb.pw/coat-ice",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0&knob_2=0.6&knob_5=0.5&knob_16=0.5&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.6&trebleNormalized=0.25&spectralCentroidNormalized=0.4&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-face",
+    "title": "face",
+    "short": "https://2cb.pw/coat-face",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/wip/the-coat-fur-coat/the-coat-22&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.9&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.5&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-halo",
+    "title": "halo",
+    "short": "https://2cb.pw/coat-halo",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/wip/the-coat-fur-coat/the-coat-12&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.7&knob_2=0.5&knob_3=0.5&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.7&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-ruby",
+    "title": "ruby",
+    "short": "https://2cb.pw/coat-ruby",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.42&knob_2=0.6&knob_5=0.6&knob_16=0.5&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.6&trebleNormalized=0.25&spectralCentroidNormalized=0.4&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-sun",
+    "title": "sun",
+    "short": "https://2cb.pw/coat-sun",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.55&knob_2=0.7&knob_5=0.3&knob_16=0.5&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.5&trebleNormalized=0.25&spectralCentroidNormalized=0.4&midsNormalized=0.38&energyNormalized=0.45"
+  },
+  {
+    "name": "coat-frost",
+    "title": "frost",
+    "short": "https://2cb.pw/coat-frost",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/painterly-groove&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0&knob_2=0.12&knob_3=0.5&knob_5=0.6&knob_7=1&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.7&trebleNormalized=0.25&spectralCentroidNormalized=0.4&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-lagoon",
+    "title": "lagoon",
+    "short": "https://2cb.pw/coat-lagoon",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-navy&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.9&knob_2=0.9&knob_5=1&knob_16=0&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.4&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-sunset",
+    "title": "sunset",
+    "short": "https://2cb.pw/coat-sunset",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.5&knob_2=1&knob_5=0.4&knob_16=0.5&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.4&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-lime",
+    "title": "lime",
+    "short": "https://2cb.pw/coat-lime",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/chaos-drop&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.66&knob_2=0.7&knob_3=0.5&knob_5=0&knob_7=1&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.4&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-amber",
+    "title": "amber",
+    "short": "https://2cb.pw/coat-amber",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/chaos-drop&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.5&knob_2=0.7&knob_3=0.5&knob_5=0.3&knob_7=0.6&knob_12=1&knob_15=1&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.4&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38&energyNormalized=0.45"
+  },
+  {
+    "name": "coat-panther",
+    "title": "panther",
+    "short": "https://2cb.pw/coat-panther",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.9&knob_2=1&knob_5=0.5&knob_16=0.5&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.4&trebleNormalized=0.25&spectralCentroidNormalized=0.12&midsNormalized=0.38"
+  },
+  {
+    "name": "coat-fur",
+    "title": "fur",
+    "short": "https://2cb.pw/coat-fur",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/wip/the-coat-fur-coat/the-coat-13&controller=the-coat&fullscreen=true&knob_14=0&knob_1=0.95&knob_2=0.5&knob_3=0.5&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.85&trebleNormalized=0.25&spectralCentroidNormalized=0.4&midsNormalized=0.38"
+  }
+]
