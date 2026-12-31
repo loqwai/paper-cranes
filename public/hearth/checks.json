@@ -1,6 +1,6 @@
 {
   "palace": {
-    "base": "https://hearth-palace.paper-cranes-visuals.pages.dev",
+    "base": "https://hearth-show.paper-cranes-visuals.pages.dev",
     "commit": "0f0b9b5f",
     "files": {
       "shaders/redaphid/wip/the-hearth/palace-1.frag": "86d27bb8e2199abbb4ea75c1d5cf82f6a6a09eb2639fed78b04b986231f46c7d",
