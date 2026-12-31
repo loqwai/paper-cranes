@@ -13,7 +13,7 @@
  *   dj_beat    any number that changes whenever the server is heard; still for 15 s = the DJ is gone
  *
  * PRECEDENCE  his drop > the midnight countdown > his act > the story.
- * FLASHES     while he leads, his taps and the mic's kicks and snares share one budget of BEAT seconds
+ * FLASHES     while he leads, and until his last move has faded, his taps and the mic's kicks and snares share one budget of BEAT seconds
  *             between hits, under 3 a second. Hits that come faster are skipped, so a 240 bpm kick shows
  *             every second beat, and the glow of the bands lets go too slowly to pulse between them.
  *             Shards that sweep past a spot too fast flicker it just the same, so a drop throws them
@@ -73,8 +73,9 @@ export function makeDj() {
 
   // what the picture may show of the hits, and of the bands that glow with them
   const beatStep = (o, on, dt) => {
-    led += ((on ? 1 : 0) - led) * ease(dt, on ? 0.1 : 1)
-    if (!on && led < 1e-3) led = 0
+    const his = on || w[0] < 1 || drop > 0 || Object.values(fader).some((x) => x !== 0)   // to the end of the glide back
+    led += ((his ? 1 : 0) - led) * ease(dt, his ? 0.1 : 1)
+    if (!his && led < 1e-3) led = 0
     const struck = {}
     for (const k in hit) {
       hit[k].t += dt
