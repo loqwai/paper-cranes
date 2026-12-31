@@ -112,7 +112,7 @@ void main() {
     float pour = folds(vec3(q * 1.15 + 0.26 * p_shape.x * two + 0.1 * one, 5.0));
     float grain = folds(vec3(q * 5.5 + 1.1 * two + 0.8 * one, 7.0));
 
-    float warm = 0.85 * pour + 0.10 * grain + 0.32 * one.x + (p_shape.w - 0.29) * 2.6 - 0.26 - 0.25 * r * r;
+    float warm = 0.85 * pour + 0.10 * grain + 0.32 * one.x + (p_shape.w - 0.29) * 1.1 - 0.16 - 0.25 * r * r;
     float slope = max(length(vec2(dFdx(warm), dFdy(warm))) / gPx, 0.4);
     float seam = abs(warm) / slope;
     float band = 0.12 * sin(p_ring.z + pour * 4.0 + r * 5.0);
