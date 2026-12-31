@@ -35,5 +35,5 @@ start loops at `ZERO`, so that the compiler cannot unroll them. With separate ca
 ## The drop
 
 A hissy build is louder than the bass drop after it, so loudness cannot find the drop. `hearth-ears` compares the
-bass with its own usual level. The swell starts when bass returns after at least 2.5 s away, at most once in 8 s.
+bass with its own usual level. The swell starts when bass returns after at least 2.5 s away, at most once in 14 s.
 In a noisy room it may miss a drop, but noise did not make it fire at a wrong moment.

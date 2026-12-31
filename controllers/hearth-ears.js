@@ -15,7 +15,7 @@ const AWAY = 0.3 // bass below this share of its usual level counts as gone
 const BACK = 0.5 // and above this share as returned
 const BREAK_SECONDS = 2.5 // shorter gaps are just the rhythm
 const GIVE_UP_SECONDS = 32 // a song without bass is not a build
-const SWELL_GAP_SECONDS = 8
+const SWELL_GAP_SECONDS = 14
 const toward = (value, target, dt, seconds) => value + (target - value) * (1 - Math.exp(-dt / seconds))
 
 // Loudness cannot find a drop: a hissy build is louder than the bass that follows it. The bass is compared
