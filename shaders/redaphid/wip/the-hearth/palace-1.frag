@@ -103,30 +103,27 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
 #define BAY 1.06
 
 // Heat of one dancer made of fire, standing at the origin, height h.
-float flameDancer(vec2 q,float h,float ph,float T){
-  q/=h;
-  if(abs(q.x)>.75||q.y<-.1||q.y>1.75) return 0.;
+// Pose 0 is the figure. Poses 1 and 2 are where it just was, lifted and torn into tongues.
+float flameDancer(vec2 q,float ph,float T){
   float up=smoothstep(.0,1.3,q.y);
   vec2 n=vec2(vnoise(vec2(q.x*5.+ph,q.y*4.-T*1.7)),vnoise(vec2(q.x*11.-ph,q.y*8.-T*2.9)))-.5;
-  vec2 w=q+vec2(n.x*.075+n.y*.05,0.)*(.30+.55*up);
-  float d=whole(dancer(w,ph));
-  vec2 w2=q+vec2(n.x*.20+n.y*.07,-.10-.08*n.y)*(.5+up);
-  float d2=whole(dancer(w2,ph-.35));
-  vec2 w3=q+vec2(n.x*.34+n.y*.10,-.27-.10*n.x)*(.6+up);
-  float d3=whole(dancer(w3,ph-.8));
-  float lick=fbm(vec2(q.x*7.+ph,q.y*3.2-T*2.3));
-  // Long strands that rise through the body, so that the figure is flame and not a cut-out
-  float strand=vnoise(vec2((w.x+.06*sin(q.y*6.-T*1.3))*26.,q.y*3.-T*2.1))*.6+vnoise(vec2(w.x*55.,q.y*5.-T*3.1))*.4;
-  float body=smoothstep(.012,-.022,d);
-  float core=smoothstep(.0,-.11,d);
-  float heat=body*(.40+.30*core+.36*(strand-.42)+.14*smoothstep(.5,.0,q.y)*core);
-  heat=max(heat,.50*exp(-max(d,0.)*34.)*(.45+.8*lick));
-  // Two older poses, lifted and torn: they are only thin tongues above the figure
-  float tear=fbm(vec2(w2.x*13.-ph,q.y*4.5-T*3.0)),tear2=fbm(vec2(w3.x*10.+ph,q.y*3.6-T*2.6)+9.);
-  heat=max(heat,.60*smoothstep(.07,-.05,d2)*smoothstep(.40,.72,tear)*smoothstep(1.15,.80,q.y));
-  heat=max(heat,.48*smoothstep(.09,-.05,d3)*smoothstep(.44,.76,tear2)*smoothstep(1.12,.75,q.y));
-  heat*=smoothstep(.75,.62,abs(q.x));
-  return heat*smoothstep(-.03,.04,q.y);
+  float lick=fbm(vec2(q.x*7.+ph,q.y*3.2-T*2.3)), heat=0.;
+  for(int j=0;j<3;j++){
+    float k=float(j);
+    vec2 w=q+vec2(n.x*(.075+.13*k)+n.y*(.05+.025*k),-k*(.115+.08*n.y))*(.30+.55*up+.17*k);
+    float d=whole(dancer(w,ph-.38*k));
+    if(j==0){
+      // Long strands that rise through the body, so that the figure is flame and not a cut-out
+      float strand=vnoise(vec2((w.x+.06*sin(q.y*6.-T*1.3))*26.,q.y*3.-T*2.1))*.6+vnoise(vec2(w.x*55.,q.y*5.-T*3.1))*.4;
+      float core=smoothstep(.0,-.11,d);
+      heat=smoothstep(.012,-.022,d)*(.40+.30*core+.36*(strand-.42)+.14*smoothstep(.5,.0,q.y)*core);
+      heat=max(heat,.50*exp(-max(d,0.)*34.)*(.45+.8*lick));
+    } else {
+      float tear=fbm(vec2(w.x*(16.-3.*k)-ph,q.y*(5.4-.9*k)-T*(3.4-.4*k)+k*4.));
+      heat=max(heat,(.72-.12*k)*smoothstep(.05+.02*k,-.05,d)*smoothstep(.42,.74,tear)*smoothstep(1.14,.78,q.y));
+    }
+  }
+  return heat*smoothstep(.75,.62,abs(q.x))*smoothstep(-.03,.04,q.y);
 }
 
 vec3 above(vec2 p,float T){
@@ -172,9 +169,12 @@ vec3 above(vec2 p,float T){
   }
   // The dancers in the fire
   float big=bay==0.?1.:.80, ph=T*1.15+bay*1.9;
-  float heat=flameDancer(q-vec2(0.,FLOOR+.06),.92*big*(1.+.05*gSwell),ph,T);
-  float side=flameDancer(vec2(abs(q.x)-.285,q.y-FLOOR-.03),.50*big,ph*1.0+1.7+sign(q.x)*.9,T*1.1+sign(q.x)*3.);
-  heat=max(heat,side*.92);
+  float heat=0.;
+  for(int i=0;i<2;i++){
+    bool hero=i==0; float sd=q.x<0.?-1.:1., h=(hero?.92:.50)*big*(1.+.05*gSwell);
+    vec2 at=hero?vec2(q.x,q.y-FLOOR-.06):vec2(abs(q.x)-.285,q.y-FLOOR-.03);
+    if(abs(at.x)<.75*h&&at.y>-.1*h&&at.y<1.7*h) heat=max(heat,flameDancer(at/h,hero?ph:ph+1.7+sd*.9,hero?T:T*1.1+sd*3.)*(hero?1.:.92));
+  }
   float bed=fbm(vec2(q.x*9.,(q.y-FLOOR)*5.-T*2.));
   heat=max(heat,smoothstep(.17,.0,q.y-FLOOR-.02+.35*abs(q.x)*abs(q.x))*bed*1.25*smoothstep(.40,.30,abs(q.x)));
   heat*=1.+.10*gHit+.18*gSwell;
@@ -185,7 +185,7 @@ vec3 above(vec2 p,float T){
   for(int i=0;i<2;i++){
     float k=float(i); vec2 sp=vec2(q.x*13.+k*5.3+.6*sin(p.y*7.+T*.8+k),q.y*8.-T*(1.1+.5*k)); vec2 id=floor(sp);
     float r=hash(id+k*17.+bay*3.);
-    float s=smoothstep(.16,.0,length(fract(sp)-vec2(.3+.4*r,.5)))*step(.80,r);
+    float s=smoothstep(.11,.0,length((fract(sp)-vec2(.15+.7*fract(r*37.),.25+.5*fract(r*91.)))*vec2(1.,.7)))*step(.76,r);
     col+=vec3(1.,.55,.16)*s*(1.1+2.2*gHit+gSwell)*smoothstep(.42,.1,abs(q.x))*smoothstep(.85,.0,q.y)*smoothstep(FLOOR,FLOOR+.2,q.y);
   }
   // The brazier
@@ -195,11 +195,9 @@ vec3 above(vec2 p,float T){
 }
 
 vec3 picture(vec2 p,float T){
-  if(p.y>FLOOR) return above(p,T);
-  float dep=FLOOR-p.y;
-  vec2 r=vec2(p.x+(.006+.045*dep)*sin(dep*95./(1.+2.*dep)-T*1.6+2.*sin(p.x*7.+T*.3)),FLOOR+dep*1.12+.006*sin(p.x*40.+T));
-  vec3 c=above(r,T)*vec3(.34,.36,.46)*exp(-dep*1.1);
-  c+=vec3(.006,.020,.034);
-  c+=vec3(.95,.55,.18)*line(dep-.008,.004)*.7;
+  float dep=FLOOR-p.y; bool pool=dep>0.;
+  vec2 r=pool?vec2(p.x+(.006+.045*dep)*sin(dep*95./(1.+2.*dep)-T*1.6+2.*sin(p.x*7.+T*.3)),FLOOR+dep*1.12+.006*sin(p.x*40.+T)):p;
+  vec3 c=above(r,T);
+  if(pool) c=c*vec3(.34,.36,.46)*exp(-dep*1.1)+vec3(.006,.020,.034)+vec3(.95,.55,.18)*line(dep-.008,.004)*.7;
   return c;
 }

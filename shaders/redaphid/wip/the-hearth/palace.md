@@ -19,3 +19,10 @@ On a wall the mic reaches only the middle of each phone and fades to nothing at 
 The girih is polygons in contact on the 3.12.12 tiling: twelve-point stars, with a contact angle that moves.
 
 - `palace-1`: the flames are dancers, under an arch with the moon behind and a pool below.
+- `palace-2`: a wall of lamp-lit arches, a figure or a screen in each, around one great portal with the fire.
+- `palace-3`: from above. A girih floor whose stars open and close in rings that leave the fire, with whirling skirts.
+- `palace-4`: rooftops under a huge moon, a beacon fire, and dancers who swing fire on chains.
+- `palace-5`: a coloured glass window with the fire behind it. Its light and the dancers' shadows cross the floor.
+
+Compile time matters more than frame cost here. Call `dancer`, `city` and `glass` once in the source, inside a loop:
+with separate calls `palace-1` took 18 s to compile on Windows and could kill the tab. In a loop it takes 1.5 s.
