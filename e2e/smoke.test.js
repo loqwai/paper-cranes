@@ -89,6 +89,22 @@ describe.skipIf(!hasTarget())('smoke', () => {
     await close()
   })
 
+  it('a page-zoomed phone (235px wide) still gets the normal phone layout', async () => {
+    const { page, close } = await env.newPage({ viewport: { width: 235, height: 490 }, touch: true, name: 'list-page-zoomed' })
+    await page.goto(`${env.base}/list.html`)
+    await page.getByTitle('Peek').first().waitFor()
+    const { titleWidth, inView } = await page.evaluate(() => {
+      const bar = document.querySelector('.bottom-bar').getBoundingClientRect().top
+      return {
+        titleWidth: document.querySelector('.row-name').clientWidth,
+        inView: [...document.querySelectorAll('.shader-list>li')].filter(row => row.getBoundingClientRect().bottom <= bar).length,
+      }
+    })
+    await close()
+    expect(titleWidth).toBeGreaterThan(150)
+    expect(inView).toBeGreaterThanOrEqual(10)
+  })
+
   it('unfolding a foldable shows more shaders at the same text size', async () => {
     const { page, close } = await env.newPage({ viewport: PHONE, name: 'list-unfolded' })
     await page.goto(`${env.base}/list.html`)
