@@ -449,7 +449,8 @@ vec3 shatter(vec2 p) {
         vec2 f = fract(uv) - .5;
         float s = smoothstep(.34, 0., abs(f.x + (h.x - .5) * .4)) * smoothstep(-.5, .35, f.y) * smoothstep(.5, .4, f.y);
         vec3 tint = h.y < mix(.62, 1., ds_new) ? GOLD : h.y < .82 ? NEON : NIGHT * 1.4;
-        c += tint * s * step(.45, h.z) * smoothstep(.03, .4, r) * (.45 + 1.1 * band(1. + 2. * k) + .6 * ds_burst);
+        float glow = IS(dv_break, 3.) ? .7 + .5 * band(1. + 2. * k) : .45 + 1.1 * band(1. + 2. * k);   // spiral ones fill the screen: a softer pulse
+        c += tint * s * step(.45, h.z) * smoothstep(.03, .4, r) * (glow + .6 * ds_burst);
     }
     for (int i = 0; i < 3; i++) {                             // shards: tumbling triangles, zooming
         float k = float(i), z = fract(ds_blow * .22 + k / 3.);
