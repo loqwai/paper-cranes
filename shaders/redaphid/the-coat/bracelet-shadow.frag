@@ -26,6 +26,47 @@
 //            so each wearer's bracelet feels uniquely theirs while staying in the shadow family.
 uniform float drop_glow;    // from the-coat controller
 uniform float pitch_change; // from the-coat controller
+
+// ============================================================================
+// FLASH SAFETY: photosensitive viewers need 3 flashes a second or fewer.
+// Whatever lights or moves a large area reads these ~1s averages, not the raw per-kick features.
+// The canvas is opaque, so the alpha of the bottom-left pixels is free to carry them between frames,
+// 16 bits per value over two pixels. Slot 0 is the clock, which keeps the timing equal at 60 and 120 fps.
+// ============================================================================
+#define SLOW_SECONDS 1.0
+float slowZoom, slowDrop, slowIsDrop, slowEnergyZ, slowBassZ, slowTrebleZ;
+float slowBass, slowMids, slowTreble, slowEnergy, slowCentroid, slowEntropy;
+float slowKeep;      // share of the old value kept this frame; 0 when there is none
+float slowAlpha = 1.0;
+
+float readSlot(int slot) {
+    float hi = texelFetch(prevFrame, ivec2(slot * 2, 0), 0).a;
+    float lo = texelFetch(prevFrame, ivec2(slot * 2 + 1, 0), 0).a;
+    return (floor(hi * 255.0 + 0.5) * 256.0 + floor(lo * 255.0 + 0.5)) / 65535.0;
+}
+
+void writeSlot(int slot, float value) {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    if (px.y != 0 || px.x / 2 != slot) return;
+    float bits = floor(clamp(value, 0.0, 1.0) * 65535.0 + 0.5);
+    slowAlpha = (px.x % 2 == 0 ? floor(bits / 256.0) : mod(bits, 256.0)) / 255.0;
+}
+
+void startSlow() {
+    float now = fract(time / 4.0) * 0.99;
+    float before = readSlot(0);
+    float dt = min(fract((now - before) / 0.99 + 1.0) * 4.0, 0.1);
+    // A resize clears alpha to 1, which the clock never writes.
+    slowKeep = frame < 2 || before > 0.995 ? 0.0 : exp(-dt / SLOW_SECONDS);
+    writeSlot(0, now);
+}
+
+float slow(int slot, float value, float lo, float hi) {
+    float target = clamp((value - lo) / (hi - lo), 0.0, 1.0);
+    float next = mix(target, readSlot(slot), slowKeep);
+    writeSlot(slot, next);
+    return mix(lo, hi, next);
+}
 #define PI 3.14159265
 
 // ============================================================================
@@ -95,9 +136,9 @@ uniform float pitch_change; // from the-coat controller
 // Drop zoom punches in hard — learned from wooli-drop preset (knob_5=0.764)
 #define DROP_ZOOM 0.9
 // God rays — quiet below average energy, bloom above it
-#define GODRAY_INTENSITY (clamp(energyZScore, 0.0, 1.5) * 2.5 + clamp(trebleZScore, 0.0, 1.0) * 1.0)
+#define GODRAY_INTENSITY (clamp(slowEnergyZ, 0.0, 1.5) * 2.5 + clamp(slowTrebleZ, 0.0, 1.0) * 1.0)
 // Eye wash — kicks in above-average energy, scales up from there
-#define EYE_WASH_STRENGTH (clamp(energyZScore, 0.0, 1.0) * 0.5 + clamp(bassZScore, 0.0, 1.0) * 0.2)
+#define EYE_WASH_STRENGTH (clamp(slowEnergyZ, 0.0, 1.0) * 0.5 + clamp(slowBassZ, 0.0, 1.0) * 0.2)
 // Continuous zoom breathes with intensity
 #define INTENSITY_ZOOM (energyNormalized * 0.20 + max(trebleZScore, 0.0) * 0.06)
 
@@ -114,9 +155,9 @@ uniform float pitch_change; // from the-coat controller
 // Fluff bristles up on energy spikes AND spectral roughness
 #define FLUFF_AGITATION (clamp(energyZScore, 0.0, 1.0) * 0.5 + spectralRoughnessNormalized * 0.5)
 // Bass pulse drives color warmth — kicks make the coat glow
-#define BASS_PULSE_AMT (clamp(bassZScore, 0.0, 1.0) * 0.8)
+#define BASS_PULSE_AMT (clamp(slowBassZ, 0.0, 1.0) * 0.8)
 // Color shift driven by drops AND energy — more reactive than before
-#define DROP_COLOR_AMT clamp(IS_DROP + clamp(energyZScore, 0.0, 1.0) * 0.4 + clamp(bassZScore, 0.0, 1.0) * 0.2, 0.0, 1.0)
+#define DROP_COLOR_AMT clamp(slowIsDrop + clamp(slowEnergyZ, 0.0, 1.0) * 0.4 + clamp(slowBassZ, 0.0, 1.0) * 0.2, 0.0, 1.0)
 // Shoulder gleam pulses with spectral flux — light catches on timbral changes
 // spectralRolloffNormalized: where the highs cut off. High = full-spectrum content (gleam pops). Low = filtered/muffled (gleam dims). Independent from flux.
 #define GLEAM_INTENSITY (0.15 + spectralFluxNormalized * 0.35 + spectralRolloffNormalized * 0.25)
@@ -386,6 +427,18 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 res = iResolution.xy;
     vec2 uv = (fragCoord - 0.5 * res) / min(res.x, res.y);
 
+    startSlow();
+    slowEnergyZ = slow(3, energyZScore, -1.5, 2.5);
+    slowBassZ   = slow(4, bassZScore, -1.5, 2.5);
+    slowTrebleZ = slow(5, trebleZScore, -1.5, 2.5);
+    slowIsDrop  = slow(6, IS_DROP, 0.0, 1.0);
+    slowBass     = slow(7, bassNormalized, 0.0, 1.0);
+    slowMids     = slow(8, midsNormalized, 0.0, 1.0);
+    slowTreble   = slow(9, trebleNormalized, 0.0, 1.0);
+    slowEnergy   = slow(10, energyNormalized, 0.0, 1.0);
+    slowCentroid = slow(11, spectralCentroidNormalized, 0.0, 1.0);
+    slowEntropy  = slow(12, spectralEntropyNormalized, 0.0, 1.0);
+
     float pump = PUMP;
     Pose P = makePose(BEAT_PHASE, HIP_SWAY, SNAP, GROOVE);
 
@@ -400,7 +453,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float drop_now = clamp(max(drop_spike, max(IS_DROP, sustain_signal)), 0.0, 1.0);
     drop_now = smoothstep(0.15, 0.5, drop_now);
     // drop_glow = controller-driven sustained drop glow (exponential decay)
-    float drop_hit = max(drop_now, drop_glow);
+    float drop_beat = max(drop_now, drop_glow);
+    slowDrop = slow(2, drop_beat, 0.0, 1.0);
+    float drop_hit = slowDrop;
 
     float intensity = max(PUMP, GROOVE);
     // Cubic ease-in: crushes twitchy low-end values, lets big moments punch through.
@@ -410,6 +465,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // Beat zoom: per-kick ~14% snap, on top of intensity breath. Bumped from 0.06 → 0.14 per user request.
     float beat_zoom = (beat ? 0.14 : 0.0) + smoothstep(0.4, 1.2, bassZScore) * 0.05;
     float zoomAmount = BASE_ZOOM + zoom_intensity * INTENSITY_ZOOM + drop_hit * DROP_ZOOM * 1.0 + beat_zoom;
+    slowZoom = slow(1, zoomAmount, 0.0, 4.0);
+    zoomAmount = slowZoom;
     vec2 zoomCenter = P.head_c;
     // VJ CAMERA DRIFT — slow lateral sway + flux nudge so the frame never sits locked
     vec2 cam_drift = vec2(
@@ -432,7 +489,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float bg_grad = smoothstep(-0.8, 0.8, uv.y);
     vec3 bg = mix(vec3(0.04, 0.02, 0.10), vec3(0.01, 0.00, 0.04), bg_grad);
     float spot = exp(-uv.x*uv.x * 4.0) * smoothstep(-0.3, -0.6, uv.y);
-    bg += spot * vec3(0.5, 0.2, 0.6) * (0.5 + 0.5 * sin(BEAT_PHASE * 2.0)) * (0.8 + clamp(energyZScore, -0.5, 2.0) * 0.6);
+    bg += spot * vec3(0.5, 0.2, 0.6) * (0.5 + 0.5 * sin(BEAT_PHASE * 2.0)) * (0.8 + clamp(slowEnergyZ, -0.5, 2.0) * 0.6);
     // VJ STARFIELD — sparkle crosses in the upper sky, twinkle faster on treble
     {
         vec2 sp = uv * 14.0;
@@ -447,7 +504,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float cross_h = exp(-delta.y*delta.y * 2500.0) * exp(-abs(delta.x) * 15.0);
         float cross_v = exp(-delta.x*delta.x * 2500.0) * exp(-abs(delta.y) * 15.0);
         float core = exp(-sd * sd * 800.0);
-        float tw_s = 0.5 + 0.5 * sin(time * (1.2 + sr * 2.0 + trebleNormalized * 2.5 + max(trebleZScore, 0.0) * 2.0 + spectralEntropyNormalized * 2.0) + sr * 30.0);
+        float tw_s = 0.5 + 0.5 * sin(time * (1.2 + sr * 2.0 + slowTreble * 2.5 + max(trebleZScore, 0.0) * 2.0 + slowEntropy * 2.0) + sr * 30.0);
         float twinkle = 0.35 + 0.65 * tw_s * tw_s;
         float star = (core + (cross_h + cross_v) * 0.6) * star_active * twinkle;
         float sky_mask = smoothstep(-0.2, 0.3, uv.y);
@@ -456,7 +513,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // VJ NEBULA FOG — slow drifting cosmic haze, no per-frame hashing
     {
-        float t = time * 0.05 + trebleNormalized * 0.08;
+        float t = time * 0.05 + slowTreble * 0.08;
         vec2 np = uv * 1.3;
         float n1 = sin(np.x * 1.7 + t * 1.3) * sin(np.y * 2.1 - t * 0.9);
         float n2 = sin(np.x * 3.1 - t * 0.7) * sin(np.y * 2.7 + t * 1.1);
@@ -467,27 +524,27 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         vec3 nebula_b = vec3(0.10, 0.35, 0.70);
         vec3 nebula = mix(nebula_a, nebula_b, sin(np.x * 0.7 + t) * 0.5 + 0.5);
         // knob_2: nebula fog density (0 = clear, 1 = thick cosmic cloud) — auto-wired when twisted
-        float fog_pulse = 1.0 + clamp(bassZScore, 0.0, 2.0) * 0.35;
-        bg += nebula * fog * mix(0.04, 0.45, knob_2) * (0.7 + midsNormalized * 0.4) * fog_pulse;
+        float fog_pulse = 1.0 + clamp(slowBassZ, 0.0, 2.0) * 0.35;
+        bg += nebula * fog * mix(0.04, 0.45, knob_2) * (0.7 + slowMids * 0.4) * fog_pulse;
     }
         // VJ AURORA VEILS — glowing green-teal curtains in dark/wonky phases (low centroid)
     {
-        float aurora_on = smoothstep(0.35, 0.10, spectralCentroidNormalized);
+        float aurora_on = smoothstep(0.35, 0.10, slowCentroid);
         if (aurora_on > 0.02) {
             float t = time * 0.35;
             float v1 = sin(uv.x * 2.3 + t) * 0.5 + sin(uv.x * 1.1 - t * 0.7) * 0.25;
             float v2 = sin(uv.x * 3.7 - t * 0.6) * 0.35;
             float curtain1 = exp(-pow(uv.y - 0.35 - v1 * 0.25, 2.0) * 14.0);
             float curtain2 = exp(-pow(uv.y - 0.20 - v2 * 0.3, 2.0) * 10.0);
-            float intensity = aurora_on * (0.5 + bassNormalized * 0.6);
+            float intensity = aurora_on * (0.5 + slowBass * 0.6);
             bg += vec3(0.25, 0.85, 0.55) * curtain1 * intensity * 0.7;
             bg += vec3(0.15, 0.55, 0.95) * curtain2 * intensity * 0.5;
         }
     }
     // VJ ROTOR GEAR — stepped 8-spoke halo behind head, ticks on treble-heavy phases
     {
-        float gear_on = clamp((spectralCentroidNormalized - 0.45) * 2.0, 0.0, 1.0);
-        gear_on *= clamp(trebleNormalized - 0.3, 0.0, 1.0) * 1.8;
+        float gear_on = clamp((slowCentroid - 0.45) * 2.0, 0.0, 1.0);
+        gear_on *= clamp(slowTreble - 0.3, 0.0, 1.0) * 1.8;
         if (gear_on > 0.02) {
             vec2 gear_p = uv - P.head_c;
             float gear_r = length(gear_p);
@@ -507,7 +564,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
     }
     float rays = pow(max(0.0, 1.0 - abs(uv.x) * 1.2), 4.0) * smoothstep(0.0, 1.0, uv.y);
-    bg += rays * vec3(1.0, 0.7, 0.3) * IS_DROP * 0.6;
+    bg += rays * vec3(1.0, 0.7, 0.3) * slowIsDrop * 0.6;
 
     // ---- DADDY ----
     float d_body  = sdDaddy(uv, pump, P);
@@ -530,7 +587,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // Rim light — body
     // spectralSpread: harmonic-width signal (independent from centroid). Wider spread = wider chrome rim. Adds harmonic-richness as a visual width axis.
-    float rim_w = 0.006 + IS_DROP * 0.012 + SNAP * 0.006 + spectralSpreadNormalized * 0.004;
+    float rim_w = 0.006 + slowIsDrop * 0.012 + SNAP * 0.006 + spectralSpreadNormalized * 0.004;
     float rim = smoothstep(rim_w, 0.0, abs(d));
     float edge_gate = body * (1.0 - body) * 4.0;
     rim *= edge_gate;
@@ -552,7 +609,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 re = P.head_c + vec2(re_local.x * ct + re_local.y * st, -re_local.x * st + re_local.y * ct);
 
     float eyes = exp(-dot(uv - le, uv - le) * 2500.0) + exp(-dot(uv - re, uv - re) * 2500.0);
-    eyes *= (0.25 + drop_hit * 1.8 + SNAP * 0.6 + smoothstep(0.5, 0.85, energyNormalized) * smoothstep(0.4, 0.8, spectralCentroidNormalized) * 0.9);
+    eyes *= (0.25 + drop_beat * 1.8 + SNAP * 0.6 + smoothstep(0.5, 0.85, slowEnergy) * smoothstep(0.4, 0.8, slowCentroid) * 0.9);
 
     vec2 d_le2 = uv - le;
     vec2 d_re2 = uv - re;
@@ -574,8 +631,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float eye_wash = (wash_le + wash_re) * drop_hit * EYE_WASH_STRENGTH;
 
     // ---- COLOR ----
-    float hue = mix(HUE_BASE, HUE_DROP, IS_DROP);
-    vec3 leather = hsl2rgb(vec3(hue, 0.8, mix(0.06, 0.14, spectralCentroidNormalized)));
+    float hue = mix(HUE_BASE, HUE_DROP, slowIsDrop);
+    vec3 leather = hsl2rgb(vec3(hue, 0.8, mix(0.06, 0.14, slowCentroid)));
     // BRACELET-SHADOW: chrome is BRIGHT WHITE / steel — the only light source on the figure.
     float chrome_hue = mix(0.55, 0.65, sin(time * 0.3) * 0.5 + 0.5);
     vec3 chrome  = hsl2rgb(vec3(chrome_hue, 0.10, 0.95 + max(trebleZScore, 0.0) * 0.05));
@@ -663,9 +720,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // not a transient signal. Slow amber glow radiating outward from silhouette.
     // Smooth math, no hash, no prev-frame read.
     {
-        float warm_gate = smoothstep(0.45, 0.75, midsNormalized)
-                        * smoothstep(0.50, 0.25, spectralCentroidNormalized)
-                        * smoothstep(0.65, 0.25, energyNormalized);
+        float warm_gate = smoothstep(0.45, 0.75, slowMids)
+                        * smoothstep(0.50, 0.25, slowCentroid)
+                        * smoothstep(0.65, 0.25, slowEnergy);
         if (warm_gate > 0.02) {
             // d = signed distance to body silhouette. Negative inside, positive outside.
             // We want a soft glow extending OUTWARD from the silhouette edge.
@@ -685,25 +742,25 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float sr = length(sc);
         float sa = atan(sc.y, sc.x);
         // Spiral pattern: angle + radial wave
-        float spiral = sin(sa * 5.0 + sr * 14.0 - time * 1.2 + midsNormalized * 3.0);
+        float spiral = sin(sa * 5.0 + sr * 14.0 - time * 1.2 + slowMids * 3.0);
         float swirl_band = smoothstep(0.05, 0.22, sr) * smoothstep(0.45, 0.28, sr);
         float swirl = pow(0.5 + 0.5 * spiral, 3.0) * swirl_band;
         // Iridescent: hue cycles with angle + time
         float swirl_hue = fract(0.7 + sa / 6.28 + time * 0.08 + pitchClassNormalized * 0.25);
         vec3 swirl_col = hsl2rgb(vec3(swirl_hue, 0.85, 0.55));
         // Mids-boost so grooves (not drops) light it up
-        float mids_gain = 0.4 + midsNormalized * 0.8;
+        float mids_gain = 0.4 + slowMids * 0.8;
         col += swirl_col * swirl * coat * (1.0 - curls) * mids_gain * knob_14 * 1.2;
     }
     col += rim * chrome * 1.3 * (1.0 - coat);
     // VJ SUB RING — expanding cone ring on bass spikes. Iter 25: gated by drop_hit too so
     // it only fires on real drops, not every ambient bass bump (was drowning the figure).
     {
-        float bass_hit = clamp(bassZScore, 0.0, 2.5) * drop_hit;
+        float bass_hit = clamp(slowBassZ, 0.0, 2.5) * drop_hit;
         if (bass_hit > 0.3) {
             vec2 sub_c = vec2(0.0, -0.15);
             float sd = length(uv - sub_c);
-            float ring_speed = 1.2 + clamp(energyZScore, -0.5, 1.5) * 0.6;
+            float ring_speed = 1.2;
             float ring_radius = 0.2 + fract(time * ring_speed) * 0.5;
             float ring_d = sd - ring_radius;
             float ring = exp(-ring_d*ring_d * 400.0);
@@ -765,7 +822,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     col += eyes * hot * 2.2;
     col = mix(col, col + hot * 0.6, eye_wash);
     col += eye_wash * hot * 0.4;
-    vec3 ray_col = mix(hot, vec3(0.4, 0.85, 1.0), smoothstep(0.45, 0.85, spectralCentroidNormalized));
+    vec3 ray_col = mix(hot, vec3(0.4, 0.85, 1.0), smoothstep(0.45, 0.85, slowCentroid));
     col += god_rays * ray_col * GODRAY_INTENSITY;
 
     // ---- INFINITY MIRROR removed (spinning-tile repetition clashed with spacy ambient bg) ----
@@ -790,7 +847,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // VJ BLACK HOLE — silhouette becomes a gravitational lens. Iter 25: gated by drop_hit so
     // it doesn't darken the figure during calm passages (prior lock-in hazard noted in journals).
     {
-        float bh_strength = clamp(bassZScore - 0.3, 0.0, 1.5) * drop_hit;
+        float bh_strength = clamp(slowBassZ - 0.3, 0.0, 1.5) * drop_hit;
         if (bh_strength > 0.05 && silhouette > 0.0) {
             vec2 bh_center = P.head_c + vec2(0.0, -0.05);
             vec2 to_center = bh_center - uv;
@@ -811,11 +868,11 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // VJ COSMIC SHOCKWAVE — REMOVED iter 25 (user veto from -11 carried over; drowns out figure)
     // VJ WATER POOL — bottom-third reflective pool ripples in dark/deep phases
     {
-        float pool_on = smoothstep(0.25, 0.05, spectralCentroidNormalized);
+        float pool_on = smoothstep(0.25, 0.05, slowCentroid);
         if (pool_on > 0.02 && uv.y < -0.15) {
             // Reflect uv: below waterline, sample mirrored above + gentle ripple
             float depth = clamp(-uv.y - 0.15, 0.0, 0.6);
-            float ripple_x = sin(uv.x * 10.0 + time * 1.2) * 0.006 * (1.0 + bassNormalized);
+            float ripple_x = sin(uv.x * 10.0 + time * 1.2) * 0.006 * (1.0 + slowBass);
             float ripple_y = sin(uv.x * 6.0 - time * 0.8) * 0.004;
             vec2 refl_uv = fb_uv;
             refl_uv.y = 0.5 - (fb_uv.y - 0.5) - 0.05;
@@ -829,8 +886,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     }
     // VJ VOLUMETRIC BEAMS — light shafts radiating from upper backlight through silhouette gaps
     {
-        float beams_on = clamp((spectralCentroidNormalized - 0.4) * 2.0, 0.0, 1.0);
-        beams_on *= clamp(energyNormalized * 1.5, 0.0, 1.0);
+        float beams_on = clamp((slowCentroid - 0.4) * 2.0, 0.0, 1.0);
+        beams_on *= clamp(slowEnergy * 1.5, 0.0, 1.0);
         if (beams_on > 0.02) {
             vec2 light_origin = vec2(0.3, 0.9);
             vec2 to_origin = light_origin - uv;
@@ -846,8 +903,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // VJ GROUND QUAKE — concentric amber rings from floor. Iter 25: gated by drop_hit so
     // it stops competing with the figure during ambient bass passages.
     {
-        float quake_on = clamp(bassNormalized - 0.3, 0.0, 1.0) * drop_hit;
-        quake_on *= smoothstep(0.5, 0.15, spectralCentroidNormalized);
+        float quake_on = clamp(slowBass - 0.3, 0.0, 1.0) * drop_hit;
+        quake_on *= smoothstep(0.5, 0.15, slowCentroid);
         if (quake_on > 0.02) {
             vec2 feet_c = vec2(0.0, -0.6);
             vec2 dvec = uv - feet_c;
@@ -863,7 +920,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                 float fade = 1.0 - ring_r / 1.2;
                 wavefronts += w * fade;
             }
-            vec3 quake_col = mix(vec3(1.0, 0.35, 0.08), vec3(1.0, 0.75, 0.3), bassNormalized);
+            vec3 quake_col = mix(vec3(1.0, 0.35, 0.08), vec3(1.0, 0.75, 0.3), slowBass);
             col += quake_col * wavefronts * quake_on * 0.55;
         }
     }
@@ -883,7 +940,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // chroma-preserving on the figure. Entropy sharpens the effect so
     // high-entropy chaotic post-drops feel crisper. (iter 33)
     if (knob_12 > 0.01) {
-        float entropy_sharpen = 0.5 + 0.5 * spectralEntropyNormalized;
+        float entropy_sharpen = 0.5 + 0.5 * slowEntropy;
         float bg_mask = 1.0 - silhouette;
         float dim_amt = knob_12 * entropy_sharpen * bg_mask;
         vec3 lab = rgb2oklab(col);
@@ -893,9 +950,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     }
     // DREAD VIGNETTE — tightens during build-up fingerprint (high entropy + bright centroid + low bass + rising energy), lifts on drop.
     // Wider gate ranges = much less jumpy (each factor changes slowly, product changes very slowly)
-    float dread = smoothstep(0.55, 1.0, spectralEntropyNormalized) * smoothstep(0.45, 0.95, spectralCentroidNormalized) * smoothstep(0.55, 0.05, bassNormalized) * smoothstep(0.0, 0.6, max(energyZScore, 0.0));
-    float vig_inner = mix(0.7, 0.58, dread) + IS_DROP * 0.25;
-    float vig_outer = mix(1.4, 1.20, dread) + IS_DROP * 0.25;
+    float dread = smoothstep(0.55, 1.0, slowEntropy) * smoothstep(0.45, 0.95, slowCentroid) * smoothstep(0.55, 0.05, slowBass) * smoothstep(0.0, 0.6, max(slowEnergyZ, 0.0));
+    float vig_inner = mix(0.7, 0.58, dread) + slowIsDrop * 0.25;
+    float vig_outer = mix(1.4, 1.20, dread) + slowIsDrop * 0.25;
     col *= 1.0 - smoothstep(vig_inner, vig_outer, length(uv * vec2(1.0, 0.85)));
 
 #if DEBUG_OUTLINES
@@ -916,7 +973,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         // Lightness: gentle pump on midtones, push to brighter
         hsl_fry.z = mix(hsl_fry.z, smoothstep(0.0, 1.0, hsl_fry.z) * 0.7 + 0.15, knob_11 * 0.5);
         // Hue cycle: drift accelerator scaled by knob_11 + audio reactivity
-        hsl_fry.x = fract(hsl_fry.x + knob_11 * (time * 0.04 + spectralCentroidNormalized * 0.15 + max(spectralFluxZScore, 0.0) * 0.08));
+        hsl_fry.x = fract(hsl_fry.x + knob_11 * (time * 0.04 + slowCentroid * 0.15 + max(spectralFluxZScore, 0.0) * 0.08));
         col = mix(col, hsl2rgb(hsl_fry), knob_11);
         // Final contrast push (smoothstep curve) for the crispy fried look
         col = mix(col, smoothstep(vec3(0.05), vec3(0.95), col), knob_11 * 0.4);
@@ -939,5 +996,5 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
         col = hsl2rgb(hsl_p);
     }
-    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    fragColor = vec4(clamp(col, 0.0, 1.0), slowAlpha);
 }
