@@ -79,16 +79,14 @@ describe.skipIf(!hasTarget())('smoke', () => {
     await page.getByTitle('Peek').first().tap()
     await page.frameLocator('.perform iframe').locator('#visualizer').waitFor()
     await pinchOpen(page)
-    const inPeek = await pageZoom(page)
+    expect(await pageZoom(page)).toBe(1)
     await page.locator('.perform-bar button', { hasText: 'Close' }).evaluate(button => button.click())
     await pinchOpen(page)
-    const onList = await until(async () => { const zoom = await pageZoom(page); return zoom > 1 && zoom }, { what: 'the list to pinch zoom' })
+    await until(async () => await pageZoom(page) > 1, { what: 'the list to pinch zoom' })
     await page.reload()
     await page.getByTitle('Peek').first().waitFor()
     await until(async () => await pageZoom(page) === 1, { what: 'the list to return to 1x' })
     await close()
-    expect(inPeek).toBe(1)
-    expect(onList).toBeGreaterThan(1)
   })
 
   it('a search started mid-list shows its best match', async () => {
