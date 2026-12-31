@@ -5,7 +5,7 @@
  * A ribbon point is where her hand was a moment ago, let go outwards: turning plus circling draws the loops.
  */
 import { smooth } from './hearth-silk-body.js'
-import { silkUniforms, makeEars } from './hearth-silk-cloth.js'
+import { silkUniforms, lookedAt, makeEars } from './hearth-silk-cloth.js'
 
 const COLUMNS = 40
 const TRAIL = 4.1
@@ -27,8 +27,7 @@ const dancer = (which, seconds, half) => {
     }
 }
 
-const ribbon = (which, seconds, half) => Array.from({ length: COLUMNS }, (_, i) => {
-    const age = (i / (COLUMNS - 1)) ** 1.15
+const ribbonAt = (which, seconds, half, age) => {
     const then = dancer(which, seconds - age * TRAIL, half)
     const reach = REACH * (1.08 + 0.75 * age)
     return {
@@ -36,7 +35,12 @@ const ribbon = (which, seconds, half) => Array.from({ length: COLUMNS }, (_, i) 
         width: 0.014 + 0.105 * smooth(0, 0.3, age) * smooth(1.04, 0.72, age),
         twist: 0.9 * Math.sin(age * 9 - seconds * 1.1 + which * 2), along: age * 4, front: 0,
     }
-})
+}
+
+const ribbon = (which, seconds, half, view) => {
+    const pointAt = (age) => ribbonAt(which, seconds, half, age)
+    return lookedAt(COLUMNS, pointAt, view).map(pointAt)
+}
 
 export function make() {
     const ears = makeEars()
@@ -47,7 +51,7 @@ export function make() {
             ...ears(features),
             hs_time: seconds % 3600,
             hs_above: [0, 1, 2].flatMap(i => { const d = dancer(i, seconds, half); return [d.x, d.y, d.spin % TAU, REACH] }),
-            ...silkUniforms([0, 1, 2].map(i => ribbon(i, seconds, half))),
+            ...silkUniforms([0, 1, 2].map(i => ribbon(i, seconds, half, features.h_view))),
         }
     }
 }

@@ -76,6 +76,27 @@ export const silkUniforms = (sheets) => {
 export const reachOf = ([half = 0.45, isTile = 0] = []) =>
     isTile || typeof innerWidth === 'undefined' ? Math.max(0.42, half) : Math.max(0.42, half, innerWidth / innerHeight)
 
+/**
+ * Where along a path (0..1) to put `count` columns. A phone showing one tile magnifies the cloth three
+ * times, so most columns go to the stretch it can see. The path is the same on every phone; only the
+ * sampling differs.
+ */
+export const lookedAt = (count, pointAt, [cx, cy, w, h] = [0, 0, 99, 99]) => {
+    const STEPS = 48
+    const total = [0]
+    for (let i = 0; i < STEPS; i++) {
+        const { x, y } = pointAt((i + 0.5) / STEPS)
+        const outside = Math.max(Math.abs(x - cx) - w / 2, Math.abs(y - cy) - h / 2, 0)
+        total.push(total[i] + 0.12 + Math.exp(-((outside / 0.12) ** 2)))
+    }
+    let k = 0
+    return Array.from({ length: count }, (_, i) => {
+        const want = total[STEPS] * i / (count - 1)
+        while (k < STEPS - 1 && total[k + 1] < want) k++
+        return (k + (want - total[k]) / (total[k + 1] - total[k])) / STEPS
+    })
+}
+
 export const bezier = (p, t) => {
     const u = 1 - t
     const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t]
