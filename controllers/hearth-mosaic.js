@@ -39,36 +39,48 @@ export const viewOf = (layout, tile) => {
     ]
 }
 
-// Cloudflare answers /cdn-cgi/trace with its clock cut down to whole seconds. Every answer still bounds
-// the offset to a one-second window, so each request is timed to land where the second should tick over
-// and halves what is left, down to about half a round trip. Off Cloudflare the phone's own clock stands.
+// Every answer from the site carries the server's time in its Date header, cut down to whole seconds. One
+// answer bounds this phone's error to a one-second window, so each request is timed to land where the
+// second should tick over and halves what is left, down to about half a round trip.
+// It must be a HEAD request: the site's service worker answers every GET from its cache, hours old at worst.
 const readServerSecond = async () => {
     const sent = Date.now()
     const start = performance.now()
-    const response = await fetch(`/cdn-cgi/trace?${sent}`, { cache: 'no-store' })
+    const response = await fetch('/favicon.ico', { method: 'HEAD', cache: 'no-store' })
     const trip = performance.now() - start
-    const ts = (await response.text()).match(/^ts=(\d+)/m)
-    if (!ts) throw new Error('no trace clock here')
-    return { second: parseInt(ts[1]) * 1000, trip, local: sent + trip / 2 }
+    const second = Date.parse(response.headers.get('date') ?? '')
+    if (!Number.isFinite(second) || Number(response.headers.get('age') ?? 0) > 0) throw new Error('no fresh server time')
+    return { second, trip, local: sent + trip / 2 }
 }
 
-const measureOffset = async (samples = 9) => {
+const SERVERS_DISAGREE_MS = 60 // two edge machines may differ by a little; more than this means a stale answer
+
+const measureOnce = async (samples) => {
     let low = -Infinity
     let high = Infinity
     let trip = 0
     for (let i = 0; i < samples; i++) {
         if (i) {
-            const guess = (low + high) / 2
-            const wait = (2000 - ((Date.now() + trip / 2 + guess) % 1000)) % 1000
+            const wait = (2000 - ((Date.now() + trip / 2 + (low + high) / 2) % 1000)) % 1000
             await new Promise(resolve => setTimeout(resolve, wait))
         }
         const answer = await readServerSecond()
         trip = answer.trip
         low = Math.max(low, answer.second - answer.local - trip / 2)
         high = Math.min(high, answer.second + 1000 - answer.local + trip / 2)
+        if (low - high > SERVERS_DISAGREE_MS) return null
         if (low >= high) break
     }
     return { offset: (low + high) / 2, spread: Math.abs(high - low), trip }
+}
+
+// A set of answers that contradict each other is thrown away whole. After three, the phone's own clock stands.
+const measureOffset = async () => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const clock = await measureOnce(9)
+        if (clock) return clock
+    }
+    throw new Error('server time kept contradicting itself')
 }
 
 const setInUrl = (tile) => {
@@ -162,8 +174,8 @@ export function make(cranes) {
         measureOffset().then(clock => {
             measured = clock.offset
             cranes.hearthClock = clock
-            if (Math.abs(measured) > 2000) offset = measured
-        }).catch(() => { /* not on Cloudflare: the phone's own clock */ })
+            if (Math.abs(measured) > 1000) offset = measured
+        }).catch(error => { cranes.hearthClock = { offset: 0, fallback: error.message } })
     }
     // Small corrections glide in at a tenth of real speed, so nobody sees a dancer jump.
     const sharedSeconds = () => {
