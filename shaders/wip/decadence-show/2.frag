@@ -6,7 +6,7 @@
 //
 //  THE STICKER EDITION of 1.frag. Each NFC sticker's link sets some of the dv_ numbers below and so has its
 //  own hourglass, land, sky, glyphs, currents and glass shards. With none set it draws what 1.frag draws,
-//  except that the glass skips a punch that comes within .4 s of the last one.
+//  except for the flash limits: no two punches within .4 s, and longer, staggered streaks in SHATTER.
 //  Stickers carry these links: never change what an existing number draws. Add a new number instead.
 //
 //  SANDS OF ETERNITY. One hourglass of glowing sand, six acts, one continuous story:
@@ -211,7 +211,7 @@ vec3 halfWidth(vec3 y) {
     return .032 + .41 * smoothstep(.02, .64, t) * sqrt(max(vec3(0), 1. - .3 * smoothstep(.6, .92, t)));
 }
 
-// ── FLASH SAFETY: the glass punches on a kick, but never within .4 s of the last punch, so fast music cannot flash it.
+// ── FLASH SAFETY: every scene punches on a kick, but never within .4 s of the last punch, so fast music cannot flash it.
 // The canvas is opaque, so the alpha of four corner pixels keeps the state: age (two bytes), peak, last kick.
 float punch, cornerAlpha = 1.;
 float corner(int x) { return texelFetch(prevFrame, ivec2(x, 0), 0).a; }
@@ -346,7 +346,7 @@ vec3 storm(vec2 p) {
     float fine = pow(.5 + .5 * sin(flow * 11. + amp * 2.), 5.);
     float hue = .5 + .5 * sin(amp * 1.5 + turn * .3);
     vec3 neon = mix(NIGHT, NEON, smoothstep(.25, .75, hue));
-    vec3 c = neon * (line * (.35 + .5 * ds_b1 + .5 * ds_kick) + fine * (.08 + .5 * ds_b3 + .5 * ds_snare) + .04);
+    vec3 c = neon * (line * (.35 + .5 * ds_b1 + .5 * punch) + fine * (.08 + .5 * ds_b3 + .5 * ds_snare) + .04);
     float gold = smoothstep(.45, .9, .5 + .5 * sin(amp * 2.3 + 2.));
     c = mix(c, GOLD * (line * (.5 + .6 * ds_b2) + fine * (.15 + .5 * ds_snare)), gold * .75);
     vec2 g = vec2(flow * 5. , (q.y - q.x) * 6. - ds_swirl * 5.);
@@ -395,8 +395,8 @@ vec3 temple(vec2 p) {
     float rays = abs(fract(turn * (12. + dv_rays) / TAU) - .5) * 12. / (12. + dv_rays);
     float dial = smoothstep(.012, .0, abs(r - .2)) + smoothstep(.01, 0., abs(r - .235));
     dial += smoothstep(.09, .03, rays * r * 1.6) * smoothstep(.25, .27, r) * smoothstep(.36 + .12 * ds_b, .3, r);
-    dial += smoothstep(.13 + .02 * ds_kick, .09, r) * .9;
-    c += GOLD * dial * dust * (.5 + .4 * ds_b + .4 * ds_kick) + AMBER * exp(-r * 6.) * (.2 + .5 * ds_b + .9 * ds_kick);
+    dial += smoothstep(.13 + .02 * punch, .09, r) * .9;
+    c += GOLD * dial * dust * (.5 + .4 * ds_b + .4 * punch) + AMBER * exp(-r * 6.) * (.2 + .5 * ds_b + .9 * punch);
 
     for (int i = 0; i < 4; i++) {
         float k = float(i), R = .5 + .165 * k, mine = band(1. + k);
@@ -426,7 +426,7 @@ vec3 temple(vec2 p) {
     float a2 = atan(p.y, p.x), r2 = length(p);                // light shafts fill the hall behind the rings
     float shaft = pow(.5 + .5 * sin(a2 * 6. + ds_spin * .6 + sin(r2 * 2. - ds_spin) * .5), 4.);
     float shaft2 = pow(.5 + .5 * sin(a2 * 9. - ds_spin * .8), 6.);
-    c += (mix(NIGHT, NEON, exp(-r2 * 1.1)) * shaft + NEON * .7 * shaft2) * (.12 + .4 * ds_b2 + .35 * ds_kick) * smoothstep(.12, .5, r2) * exp(-r2 * .45);
+    c += (mix(NIGHT, NEON, exp(-r2 * 1.1)) * shaft + NEON * .7 * shaft2) * (.12 + .4 * ds_b2 + .35 * punch) * smoothstep(.12, .5, r2) * exp(-r2 * .45);
     vec2 g = p * rot(ds_spin * .2);
     c += GOLD * grains(g * 15., .3, ds_spin * 14.) * (.2 + .8 * loose + 1.1 * ds_b5) * smoothstep(1.7, .3, length(p));
     return c * hold;
@@ -438,9 +438,11 @@ vec3 shatter(vec2 p) {
     float r = length(p) + 1e-3, a = atan(p.y, p.x) / TAU, lr = log(r);
     for (int i = 0; i < 3; i++) {                             // sand: long streaks in (angle, log radius)
         float k = float(i), n = 46. + 34. * k;
-        vec2 uv = vec2(a * n + k * 5., lr * (2.2 + k) - ds_blow * (IS(dv_break, 3.) ? .3 : 1.) * (3.4 + 1.6 * k));   // spiral streaks cross a spot sideways: slower, or they flash
+        // short or fast streaks blink past a spot: spiral ones fly slower, straight ones are longer
+        vec2 uv = vec2(a * n + k * 5., IS(dv_break, 3.) ? lr * (2.2 + k) - ds_blow * .3 * (3.4 + 1.6 * k) : .45 * (lr * (2.2 + k) - ds_blow * (3.4 + 1.6 * k)));
         uv.x += .8 * sin(uv.y * .35 + k);
         if (IS(dv_break, 3.)) uv.x += lr * n * .16;
+        else uv.y += h12(vec2(mod(floor(uv.x), n), k * 17. + 3.));   // each starts at its own radius, so the ends draw no ring
         vec2 id = floor(uv);
         id.x = mod(id.x, n);
         vec3 h = h32(id + k * 31.);
@@ -465,7 +467,7 @@ vec3 shatter(vec2 p) {
     }
     float core = exp(-r * (4.2 - 2. * ds_new - .8 * ds_b));
     vec3 heart = NIGHT * smoothstep(.3, .1, core) + mix(AMBER, GOLD, smoothstep(.35, .8, core)) * smoothstep(.2, .55, core);
-    c += heart * core * (.6 + .8 * ds_b + .7 * ds_kick + 1.2 * ds_burst + 1.1 * ds_new);
+    c += heart * core * (.6 + .8 * ds_b + .7 * punch + 1.2 * ds_burst + 1.1 * ds_new);
     c += mix(NIGHT, NEON, .5 + .5 * sin(a * TAU * 3. + lr * 3. - ds_blow)) * .1;
     return c;
 }
@@ -474,7 +476,7 @@ vec3 shatter(vec2 p) {
 vec3 eternity(vec2 p, float halfW) {
     float a = mix(1.02, min(1.02, halfW * .75), smoothstep(.35, .95, abs(sin(ds_ang))));
     vec2 q = p * rot(ds_ang + PI / 2.) / a;
-    q *= 1. - .1 * ds_kick;
+    q *= 1. - .1 * punch;
     if (IS(dv_loop, 1.) && abs(q.y) > abs(q.x)) q = q.yx;     // the curve lives in two quarters; use all four
     float r2 = dot(q, q) + 1e-4;
     float F = r2 * r2 - (q.x * q.x - q.y * q.y);
@@ -502,7 +504,7 @@ vec3 eternity(vec2 p, float halfW) {
     vec3 c = (edge * (1. - body) + AMBER * body) * body * (.12 + strand * (.15 + .7 * ds_b2) + .15 * ds_b1);
     c += GOLD * sparkle * seam * (.4 + 1.1 * ds_b5 + .8 * ds_snare) + GOLD * body * comet * (.4 + .8 * ds_b3);
     c += mix(edge, NIGHT, 1. - seam) * exp(-abs(d) * 7.) * (.12 + .45 * ds_b);
-    c += GOLD * exp(-r2 * 70.) * (.5 + .6 * ds_b + .6 * ds_kick);
+    c += GOLD * exp(-r2 * 70.) * (.5 + .6 * ds_b + .6 * punch);
     // the curves around it (Cassini ovals, the same family) carry the current out to the screen's edge
     float L = .5 * log(r2 * r2 - 2. * (q.x * q.x - q.y * q.y) + 1.);
     float line = pow(.5 + .5 * sin(L * 11. - ds_loop * 1.6), 14.) * smoothstep(.05, .5, abs(L)) * exp(-abs(L) * .55);
@@ -580,9 +582,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         c = c * (1. - .7 * ds_storm * smoothstep(0., .5, max(s.r, max(s.g, s.b)))) + s * min(1., ds_storm * 1.5);
     }
     if (ds_glass > ON) c = hourglass(c, p * rot(ds_ang) * (1. - .09 * punch));
-    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - .08 * ds_kick));
+    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - .08 * punch));
     if (ds_eternity > ON) c += eternity(p, halfW) * ds_eternity;
-    if (ds_shatter > ON) c = c * (1. - .7 * ds_shatter) + shatter(p * (1. - (IS(dv_break, 3.) ? .05 : .14) * ds_kick)) * ds_shatter;
+    if (ds_shatter > ON) c = c * (1. - .7 * ds_shatter) + shatter(p * (1. - (IS(dv_break, 3.) ? .05 : .14) * punch)) * ds_shatter;
 
     // trails: last frame, carried along by whatever is moving the sand, taking the brighter of the two
     if (ds_trail > ON && iFrame > 2) {
@@ -600,7 +602,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     }
     if (ds_yearW > ON) {
         float s = min(.3, halfW / 4.2);
-        c = numerals(c, p, number(p / s, int(ds_year + .5), 4), ds_yearW, .15 + .3 * ds_kick);
+        c = numerals(c, p, number(p / s, int(ds_year + .5), 4), ds_yearW, .15 + .3 * punch);
     }
 
     c *= 1. - .25 * smoothstep(.9, 1.9, length(p));
