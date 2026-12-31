@@ -19,7 +19,8 @@
     "w": 1000,
     "h": 950,
     "label": "best on the projector",
-    "pin": true
+    "pin": true,
+    "synced": true
   },
   {
     "id": "plasma-2",
@@ -59,7 +60,8 @@
     "link": "https://hearth.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-dance&controller=hearth-ears&grid=0",
     "many": "https://hearth.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-dance&controller=hearth-ears",
     "w": 1000,
-    "h": 610
+    "h": 610,
+    "synced": true
   },
   {
     "id": "silk-1",
@@ -99,7 +101,8 @@
     "link": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "w": 1000,
-    "h": 950
+    "h": 950,
+    "synced": true
   },
   {
     "id": "palace-1",
@@ -109,7 +112,8 @@
     "link": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 950,
-    "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace"
+    "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
+    "synced": true
   },
   {
     "id": "palace-2",
@@ -119,7 +123,8 @@
     "link": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 950,
-    "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace"
+    "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
+    "synced": true
   },
   {
     "id": "palace-4",
@@ -129,7 +134,8 @@
     "link": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 950,
-    "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace"
+    "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
+    "synced": true
   },
   {
     "id": "palace-5",
@@ -139,6 +145,7 @@
     "link": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 950,
-    "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace"
+    "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
+    "synced": true
   }
 ]
