@@ -109,3 +109,24 @@ top of the file: glass, frame, land, sky, sand pattern, currents, glyphs, rings,
   `wavelet-ease.js` must keep drawing the same picture for them. Add new `dv_` numbers or new files.
 - First picture: as fast as 1.frag on an OpenGL driver. On Windows, D3D takes 4 to 7 s to compile it the
   first time, against 2 to 3 s for 1.frag.
+
+## Live DJ
+
+`controllers/decadence-dj.js` lays a DJ's moves over the story on every sticker phone. `decadence-tag` and
+`decadence-hourglass` load it by themselves, so links do not change. The link with the room camera and the
+recorder does not load it. `controllers/decadence-live.js` brings the values.
+
+| Value | What it does |
+|---|---|
+| `dj_on` | 0: the sticker's own story, number for number what it was without a DJ |
+| `dj_act` | 0 the story, 1 to 6 glides to that act in about a second and holds it |
+| `dj_drop` | each rise throws SHATTER over whatever plays for 8 s. The first value a phone sees never does |
+| `dj_energy` | 0 calms what the phone hears, 1 lifts it |
+| `dj_hue` | pulls night, neon and sand 65% of the way to shared anchors: 0 teal and gold, 1 violet and orange |
+| `dj_speed` | 0.4 to 2.5 times the motion; the shards of SHATTER stop at 1.25, faster ones flicker |
+
+His drop beats the midnight countdown, the countdown beats his act. Through the last hour he can still
+choose acts, with the glass showing the real time left; from five minutes before midnight it takes over.
+
+Try it without a DJ page: `&dj_on=1&dj_act=4&dj_hue=0`. A link with `dj_on` in it ignores the live show.
+Tests: `npx vitest run controllers/decadence-dj.test.js`.
