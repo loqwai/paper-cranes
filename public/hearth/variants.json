@@ -129,9 +129,12 @@
     "link": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-1&grid=0",
     "w": 1000,
     "h": 932,
-    "warn": "Many phones: can flash too much. A fix is coming.",
     "check": "silk",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-1",
+    "manyChecked": "at 240 bpm",
+    "synced": true,
+    "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place."
   },
   {
     "id": "silk-2",
@@ -142,7 +145,11 @@
     "w": 1000,
     "h": 932,
     "check": "silk",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-2",
+    "manyChecked": "at 240 bpm",
+    "synced": true,
+    "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place."
   },
   {
     "id": "silk-3",
@@ -153,7 +160,11 @@
     "w": 1000,
     "h": 932,
     "check": "silk",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-3",
+    "manyChecked": "at 240 bpm",
+    "synced": true,
+    "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place."
   },
   {
     "status": "checked",
@@ -164,7 +175,11 @@
     "w": 1000,
     "h": 932,
     "check": "silk",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-4",
+    "manyChecked": "at 240 bpm",
+    "synced": true,
+    "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place."
   },
   {
     "status": "checked",
@@ -175,7 +190,11 @@
     "w": 1000,
     "h": 932,
     "check": "silk",
-    "checkedFor": "projector, one screen"
+    "checkedFor": "projector, one screen, many phones",
+    "many": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-5",
+    "manyChecked": "at 240 bpm",
+    "synced": true,
+    "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place."
   },
   {
     "id": "plasma-8",
