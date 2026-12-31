@@ -308,6 +308,51 @@
     "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place."
   },
   {
+    "id": "fur-tiger",
+    "name": "Fireside Fur: Tiger Hide",
+    "line": "Combed fur, glowing warm round a hearth and frosted beyond it.",
+    "status": "rough",
+    "link": "https://hearth-plasma-next.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-9&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&seed=0.618&seed2=0.755&seed3=0.892&seed4=0.029",
+    "w": 1000,
+    "h": 846
+  },
+  {
+    "id": "fur-ember",
+    "name": "Fireside Fur: Last Ember",
+    "line": "One small ember left in a wide field of frosted fur.",
+    "status": "rough",
+    "link": "https://hearth-plasma-next.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-9&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&seed=0.236&seed2=0.373&seed3=0.51&seed4=0.647",
+    "w": 1000,
+    "h": 846
+  },
+  {
+    "id": "fur-blaze",
+    "name": "Fireside Fur: Big Blaze",
+    "line": "The warm fur nearly fills the screen.",
+    "status": "rough",
+    "link": "https://hearth-plasma-next.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-9&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&seed=0.854&seed2=0.991&seed3=0.128&seed4=0.265",
+    "w": 1000,
+    "h": 846
+  },
+  {
+    "id": "fur-blanket",
+    "name": "Fireside Fur: Woven Blanket",
+    "line": "Fur in wavy bands, like a warm blanket.",
+    "status": "rough",
+    "link": "https://hearth-plasma-next.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-9&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&seed=0.472&seed2=0.609&seed3=0.746&seed4=0.883",
+    "w": 1000,
+    "h": 846
+  },
+  {
+    "id": "fur-snowed",
+    "name": "Fireside Fur: Snowed In",
+    "line": "Mostly frost, with a little fire in the middle.",
+    "status": "rough",
+    "link": "https://hearth-plasma-next.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-9&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&seed=0.09&seed2=0.227&seed3=0.364&seed4=0.501",
+    "w": 1000,
+    "h": 846
+  },
+  {
     "id": "coal-deep",
     "name": "Coal: Deep Winter",
     "line": "A small coal, far out in the ice.",
