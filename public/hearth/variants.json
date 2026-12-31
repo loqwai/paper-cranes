@@ -54,12 +54,12 @@
   {
     "id": "courtyard",
     "name": "Courtyard",
-    "line": "Three dancers around the great fire, under a moonlit arch.",
+    "line": "Three dancers in winter coats around a great fire, in a snowy, moonlit palace courtyard.",
     "status": "rough",
     "link": "https://hearth.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-dance&controller=hearth-ears&grid=0",
     "many": "https://hearth.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-dance&controller=hearth-ears",
     "w": 1000,
-    "h": 1094
+    "h": 610
   },
   {
     "id": "silk-1",
