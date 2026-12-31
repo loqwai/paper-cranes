@@ -197,10 +197,10 @@ export function make(cranes) {
     return () => {
         const time = held ?? sharedSeconds()
         return {
-        h_time: time,
-        h_scroll: [(time * 1.5) % 256, (time * 0.35) % 256, (time * 0.11) % 256, time % (Math.PI * 64)],
-        h_view: viewOf(layout, tile),
-        h_scene: [layout.width / 2, tile ? 1 : 0],
+            h_time: time,
+            h_scroll: [(time * 1.15) % 256, (time * 0.35) % 256, (time * 0.11) % 256, time % (Math.PI * 64)],
+            h_view: viewOf(layout, tile),
+            h_scene: [layout.width / 2, tile ? 1 : 0],
         }
     }
 }

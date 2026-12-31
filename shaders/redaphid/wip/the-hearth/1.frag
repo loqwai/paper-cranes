@@ -185,8 +185,8 @@ vec2 flame(vec2 p) {
     vec2 u = vec2(q.x + bend + curl * 0.10 * (0.25 + y), q.y);
     float lick = noise(vec2(u.x * 11.0, u.y * 4.0 - s));
     lick += 0.5 * noise(vec2(u.x * 23.0 + 5.0, u.y * 8.0 - s * 2.0));
-    lick += 0.25 * noise(vec2(u.x * 46.0, u.y * 16.0 - s * 4.0));
-    lick /= 1.75;
+    lick += 0.14 * noise(vec2(u.x * 46.0, u.y * 16.0 - s * 4.0));
+    lick /= 1.64;
     float w = 0.265 * pow(max(0.0, 1.0 - y), 0.72) * smoothstep(-0.10, 0.12, y);
     float body = 1.0 - abs(u.x) / max(w, 1e-3) - 1.1 * smoothstep(0.55, 1.12, y);
     float f = body * 1.15 + (lick - 0.52) * (0.9 + 2.1 * y);
@@ -287,10 +287,10 @@ vec3 ribbons(vec2 p, vec3 col, int o, float size, float costume, vec3 backlight)
         if (a <= 0.0) continue;
         float edge = min(length(across), 1.0);
         float fold = 0.5 + 0.5 * sin(edge * 7.0 + along * 13.0);
-        vec3 lit = silk * (0.16 + 0.22 * fold + 0.34 * twist * twist);
-        lit += silk * backlight * (0.35 + 0.35 * fold);
+        vec3 lit = silk * (0.24 + 0.10 * fold + 0.24 * twist * twist);
+        lit += silk * backlight * (0.42 + 0.16 * fold);
         lit += (silk * 0.5 + GOLD * 0.35) * pow(edge, 5.0) * 0.7;
-        col = mix(col, lit, a * mix(0.88, 0.52, along) * smoothstep(1.02, 0.86, along));
+        col = mix(col, lit, a * mix(0.72, 0.40, along) * smoothstep(1.02, 0.86, along));
     }
     return col;
 }

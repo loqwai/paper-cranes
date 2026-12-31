@@ -92,7 +92,7 @@ const ACTS = [
     },
     {
         name: 'line', dances: ['line', 'line', 'line'], turns: 0, silk: [0, 0, 0],
-        spots: (i, t, w) => ({ x: [0, -1, 1][i] * w * 0.98 + 0.07 * Math.sin(t * TEMPO * Math.PI / 4), depth: 0.12, yaw: 0 }),
+        spots: (i, t, w) => ({ x: [0, -1, 1][i] * w * 0.9 + 0.06 * Math.sin(t * TEMPO * Math.PI / 4), depth: 0.12, yaw: 0 }),
     },
     {
         name: 'whirl', dances: ['whirl', 'whirl', 'whirl'], turns: 3, silk: [1, 1, 1],
@@ -206,6 +206,34 @@ const pose = (time, d) => {
     return { ...all, spot, yaw, hipRoll, hipYaw, chestYaw, base }
 }
 
+// Hair, skirt and silk only need where the body was. Those poses are worked out once on a fixed grid of
+// moments and blended between, so the cost per frame is about one new pose. The grid is part of the clock,
+// so a phone that joins late remembers exactly what the others do.
+const GRID = 30
+const memories = new Map()
+const remembered = (tick, d) => {
+    const key = tick * 4 + d.index
+    let kept = memories.get(key)
+    if (!kept) {
+        if (memories.size > 600) memories.clear()
+        const { spot, yaw, hip, head, armL, armR } = pose(tick / GRID, d)
+        kept = { x: spot.x, yaw, hip, head, armL: armL.hand, armR: armR.hand }
+        memories.set(key, kept)
+    }
+    return kept
+}
+const recall = (time, d) => {
+    const tick = Math.floor(time * GRID)
+    const k = time * GRID - tick
+    const a = remembered(tick, d), b = remembered(tick + 1, d)
+    return {
+        x: mix(a.x, b.x, k),
+        yaw: Math.abs(b.yaw - a.yaw) > Math.PI ? b.yaw : mix(a.yaw, b.yaw, k),
+        hip: mix3(a.hip, b.hip, k), head: mix3(a.head, b.head, k),
+        armL: mix3(a.armL, b.armL, k), armR: mix3(a.armR, b.armR, k),
+    }
+}
+
 // Half-width of an elliptical trunk seen after a turn.
 const girth = (wide, deep, yaw) => Math.hypot(wide * Math.cos(yaw), deep * Math.sin(yaw))
 
@@ -218,8 +246,8 @@ const pack = (out, slot, d, now, time) => {
     const flat = (v, x) => [x + v[0] * size, ground + (v[1] * cosT - v[2] * sinT) * size]
     let at = slot * STRIDE * 4
     const box = [Infinity, Infinity, -Infinity, -Infinity]
-    const put = (v, r, w = v[2], from = now) => {
-        const [x, y] = flat(v, from.spot.x)
+    const put = (v, r, w = v[2], x0 = now.spot.x) => {
+        const [x, y] = flat(v, x0)
         const reach = r * size
         box[0] = Math.min(box[0], x - reach); box[1] = Math.min(box[1], y - reach)
         box[2] = Math.max(box[2], x + reach); box[3] = Math.max(box[3], y + reach)
@@ -240,11 +268,11 @@ const pack = (out, slot, d, now, time) => {
         put(l.hip, 0.042); put(l.knee, 0.034); put(l.ankle, 0.0165); put(l.toe, 0.0085)
     }
     for (let i = 0; i < 3; i++) {                           // 22..24 hair, falling behind the head
-        const then = pose(time - 0.02 - 0.13 * i, d)
+        const then = recall(time - 0.02 - 0.13 * i, d)
         const back = turn([0, 0.012 - 0.1 * i, -0.03 - 0.022 * i], then.yaw)
-        put(add(then.head, back), [0.03, 0.021, 0.005][i], undefined, then)
+        put(add(then.head, back), [0.03, 0.021, 0.005][i], undefined, then.x)
     }
-    const lag = pose(time - 0.16, d), lagMore = pose(time - 0.3, d)
+    const lag = recall(time - 0.16, d), lagMore = recall(time - 0.3, d)
     const turned = now.yaw - lagMore.yaw
     const whirl = Math.abs(turned - TAU * Math.round(turned / TAU)) / 0.3
     const flare = clamp(whirl / 5) * d.flare
@@ -256,20 +284,21 @@ const pack = (out, slot, d, now, time) => {
     const bounds = [...box]
 
     const silk = between(time, act => act.silk[d.index])
+    const past = Array.from({ length: RIBBON + 1 }, (_, i) => recall(time - silk * i / (RIBBON - 1), d))
     for (const [side, name] of [[1, 'armL'], [-1, 'armR']]) {
         for (let i = 0; i < RIBBON; i++) {
             const k = i / (RIBBON - 1)
             const age = k * silk
-            const then = pose(time - age, d)
-            const give = 0.5 * k * silk / RIBBON
-            const hand = mul(add(pose(time - age - give, d)[name].hand, pose(time - age + give, d)[name].hand), 0.5)
+            const then = past[i]
+            const neighbours = mul(add(past[Math.max(0, i - 1)][name], past[i + 1][name]), 0.5)
+            const hand = i ? mix3(then[name], neighbours, 0.6) : now[name].hand
             const drift = [
                 side * 0.1 * age + 0.03 * k * Math.sin(time * 2.1 - i * 0.75 + side),
                 -0.2 * age - 0.12 * age * age + 0.022 * k * Math.sin(time * 1.7 - i * 0.9 + side * 2),
                 0,
             ]
             const twist = Math.abs(Math.cos(i * 0.42 - time * 1.3 + side))
-            put(add(hand, drift), d.silkWidth * Math.min(1, silk / 0.5) * (0.16 + 0.84 * twist) * (0.12 + 0.88 * ease(k * 2.6)) * Math.sqrt(1 - 0.93 * k), twist, then)
+            put(add(hand, drift), d.silkWidth * Math.min(1, silk / 0.5) * (0.16 + 0.84 * twist) * (0.12 + 0.88 * ease(k * 2.6)) * Math.sqrt(1 - 0.93 * k), twist, then.x)
         }
     }
     out[boxAt] = bounds[0]; out[boxAt + 1] = bounds[1]; out[boxAt + 2] = bounds[2]; out[boxAt + 3] = bounds[3]
