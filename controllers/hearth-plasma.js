@@ -121,6 +121,7 @@ export function make() {
                 features.p_snap ?? snap(Math.max(features.waveletBand4Normalized ?? 0, features.waveletBand5Normalized ?? 0), awake, dt),
             ],
             p_orbit: orbit,
+            p_rise: tiled ? 0.7 : 0.50 + 0.38 * loud + 0.35 * swell, // each tile hears its own mic, so height would not join up
             p_pour: pour, // for thin layers over the whole frame, where flow would sweep them past too fast
             p_light: [light(4), mix(0, 1.6, light(13)), light(14), light(15)],
         }

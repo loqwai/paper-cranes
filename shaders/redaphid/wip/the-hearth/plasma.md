@@ -6,7 +6,9 @@ Winter cold against hearth fire, from `redaphid/wip/plasma-event-horizon/4`. No 
 
 https://2cb.pw/hearth always opens the newest draft. It points at `/draft` on the `hearth-plasma` preview, and `public/_redirects` decides what `/draft` opens.
 
-`?shader=redaphid/wip/the-hearth/plasma-1&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma`
+`?shader=redaphid/wip/the-hearth/plasma-1&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks`
+
+Tap the left or right edge of the screen, or press the arrow keys, for the next look (`controllers/hearth-looks.js`). This is off on a mosaic tile and on the spot grid.
 
 For a mosaic, use `&tile=1` to `&tile=9` on nine phones. See `the-hearth.md` for the other mosaic settings.
 
@@ -18,6 +20,9 @@ For a mosaic, use `&tile=1` to `&tile=9` on nine phones. See `the-hearth.md` for
 | `plasma-2` | the same orb with a cooling crust, gold in the cracks, and faceted frost around it |
 | `plasma-3` | fire and ice marbled over the whole frame in thin layers, gold where they touch |
 | `plasma-4` | aurora over a bed of coals, tongues of plasma between them |
+| `plasma-5` | a black hole: fire in fine threads round the dark, a photon ring, ice light bent behind it |
+| `plasma-6` | warm and cold silk over the whole frame, after `taco/clean-plasma` |
+| `plasma-7` | the bands of `plasma-knobs` as a flat poster, frost and ember, inked in black |
 
 ## Colour
 
@@ -25,7 +30,7 @@ Everything has a temperature: moonlight, ice, teal, lapis, night, ember, gold. F
 
 ## Knobs
 
-Numbers and meanings are those of `plasma-event-horizon/4`. An untouched knob rests at the saved value.
+Numbers and meanings are those of `plasma-event-horizon/4`. An untouched knob rests at the saved value. Not every look uses every knob: SOFTNESS moves only 1 and 2, PHOTON RING only 1, 2 and 5, and VOID INNER does nothing on 6 and 7.
 
 | Knob | Name | Saved | Here |
 |---|---|---|---|
@@ -43,7 +48,7 @@ Numbers and meanings are those of `plasma-event-horizon/4`. An untouched knob re
 | 12 | PHOTON RING | 0.528 | radius of the moonlight ring |
 | 13 | DROP FLARE | 0 | extra glow in the swell of a drop |
 | 14 | BRIGHT LIFT | 0.394 | overall lift |
-| 15 | BEAT PUNCH | 0.417 | beat on the thin rim and ring only |
+| 15 | BEAT PUNCH | 0.417 | how hard the kick hits cracks, edges and rings |
 | 16 | VOID INNER | 0.102 | where the cold light fades to night |
 
 ## Presets on plasma-2
@@ -56,7 +61,7 @@ Numbers and meanings are those of `plasma-event-horizon/4`. An untouched knob re
 
 ## Sound
 
-Large areas follow loudness over about a second (`h_heat`) and one long rise on a drop (`h_swell`). The beat reaches only the thin rim, the ring, snow and sparks. In a mosaic, sound and moved knobs change light only.
+Large areas follow loudness over about a second (`h_heat`) and one long rise on a drop (`h_swell`). The kick (low wavelet bands) lights cracks, edges and rings. The snap (high bands) lights snow, sparks and fine ice. Each starts at most once every 0.35 s. In a mosaic, sound and moved knobs change light only.
 
 ## Trap
 

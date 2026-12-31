@@ -34,6 +34,7 @@ uniform vec4 p_turn;    // two turning angles, flow, falling clock
 uniform vec4 p_fold;    // three slow fold offsets, fold density
 uniform vec4 p_shape;   // fold strength, softness, lens, reach of the fire
 uniform vec4 p_ring;    // ring radius, radiation phase, colour spin phase, where the void begins
+uniform float p_rise;   // height of the flames; steady on a mosaic tile
 uniform vec4 p_light;   // warm depth, drop flare, bright lift, beat punch
 
 out vec4 fragColor;
@@ -149,7 +150,7 @@ void main() {
     float curl = folds(vec3(t.x * 2.6 + 0.9 * roll, t.y * 2.2 - 2.0 * p_turn.z / max(p_fold.w, 0.5), 5.0));
     float tall = 0.20 + 0.20 * p_shape.x * (0.5 + 0.5 * sheet);
     float lick = folds(vec3(t.x * 5.0 + 1.2 * curl, t.y * 3.6 - 3.0 * p_turn.z / max(p_fold.w, 0.5), 8.0));
-    float tongue = 0.50 + 0.38 * LOUD + 0.35 * SWELL + 0.40 * roll + 0.40 * curl + 0.30 * lick - lift / tall;
+    float tongue = p_rise + 0.40 * roll + 0.40 * curl + 0.30 * lick - lift / tall;
     float hot = smoothstep(0.0, 0.10, tongue);
     float band = 0.10 * sin(p_ring.z + roll * 3.0);
     float inner = smoothstep(0.55, 0.0, abs(curl + 0.4 * lick));
