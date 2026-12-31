@@ -13,7 +13,7 @@
  * (btsm-roomcam is the same sampler for the BTSM story.)
  *
  *   in/out: ds_hueA, ds_hueB     out: ds_cam 0..1, how much the camera is steering
- *           ds_kick              a sudden brightening of the room (a strobe) counts as a kick
+ *           ds_e                 a brightening room swells the glow over about a second; a strobe averages out
  *
  * knob_6 CAM: how strongly the room wins (default 0.75 when unset; 0.01 is about off).
  */
@@ -192,7 +192,7 @@ const sample = (S) => {
 }
 
 export function make() {
-  const S = (globalThis.__decadenceCam ??= { lastT: null, lastSample: 0, cam: null, outA: null, outB: null, w: 0, L: 0.3, Lprev: 0.3, flash: 0 })
+  const S = (globalThis.__decadenceCam ??= { lastT: null, lastSample: 0, cam: null, outA: null, outB: null, w: 0, L: 0.3, Lslow: 0.3, swell: 0 })
   openCamera(S)
 
   return (f) => {
@@ -210,9 +210,9 @@ export function make() {
 
     if (c) {
       S.L += (c.L - S.L) * (1 - Math.exp(-dt / 1.5))
-      // a sudden brightening of the room (a strobe, a light hit) flares the fire a little
-      S.flash = Math.max(S.flash * Math.exp(-dt / 0.4), clamp01((c.L - S.Lprev) * 6))
-      S.Lprev = c.L
+      // the room against its own last ten seconds, averaged over one, so a strobe in the room cannot flash the picture
+      S.Lslow += (c.L - S.Lslow) * (1 - Math.exp(-dt / 10))
+      S.swell += (clamp01((c.L - S.Lslow) * 3) - S.swell) * (1 - Math.exp(-dt))
     }
     if (!c || S.w < 0.001) return { ds_cam: S.w }
 
@@ -225,7 +225,7 @@ export function make() {
     return {
       ds_hueA: S.outA,
       ds_hueB: S.outB,
-      ds_kick: Math.max(num(f.ds_kick), 0.7 * S.flash * S.w),
+      ds_e: clamp01(num(f.ds_e) + 0.3 * S.swell * S.w),
       ds_cam: S.w,
     }
   }
