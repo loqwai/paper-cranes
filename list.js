@@ -985,6 +985,12 @@ const List = () => {
     })
   }
 
+  /** Results are ranked best first, so a search started mid-list has to jump to the top. */
+  const search = (text) => {
+    setFilterText(text)
+    window.scrollTo(0, 0)
+  }
+
   const clearAllFilters = () => {
     setFilterText('')
     setIncludeTags(new Set())
@@ -1040,11 +1046,11 @@ const List = () => {
             spellcheck="false"
             placeholder="type to filter…"
             value=${filterText}
-            onInput=${(e) => setFilterText(e.target.value)}
+            onInput=${(e) => search(e.target.value)}
             onKeyDown=${(e) => e.key === 'Enter' && e.target.blur()}
           />
           ${filterText
-            ? html`<button class="find-clear" onClick=${() => setFilterText('')} aria-label="Clear search">✕</button>`
+            ? html`<button class="find-clear" onClick=${() => search('')} aria-label="Clear search">✕</button>`
             : null}
         </div>
         <div class="status-strip">
@@ -1093,6 +1099,7 @@ const List = () => {
             setSheet(null)
             window.scrollTo({ top: 0 })
             searchRef.current?.focus()
+            searchRef.current?.select()
           }}
         >
           <span class="glyph">🔍</span><span class="label">Find</span>
