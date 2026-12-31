@@ -582,7 +582,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (ds_glass > ON) c = hourglass(c, p * rot(ds_ang) * (1. - .09 * punch));
     if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - .08 * ds_kick));
     if (ds_eternity > ON) c += eternity(p, halfW) * ds_eternity;
-    if (ds_shatter > ON) c = c * (1. - .7 * ds_shatter) + shatter(p * (1. - .14 * ds_kick)) * ds_shatter;
+    if (ds_shatter > ON) c = c * (1. - .7 * ds_shatter) + shatter(p * (1. - (IS(dv_break, 3.) ? .05 : .14) * ds_kick)) * ds_shatter;
 
     // trails: last frame, carried along by whatever is moving the sand, taking the brighter of the two
     if (ds_trail > ON && iFrame > 2) {

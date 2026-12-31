@@ -102,7 +102,7 @@ top of the file: glass, frame, land, sky, sand pattern, currents, glyphs, rings,
 (`dv_a`, `dv_b`, `dv_s`) and its starting place in the story (`dv_start`). No camera, no recorder.
 
 Flash safety in 2.frag, measured on loud tracks at 140, 174 and 240 bpm: the glass never punches twice within 0.4 s,
-contour currents (`dv_flow=5`) sweep at half speed, and spiral streaks (`dv_break=3`) fly at 0.3 speed and are not bent by a drop.
+contour currents (`dv_flow=5`) sweep at half speed, and spiral streaks (`dv_break=3`) fly at 0.3 speed, are not bent by a drop and zoom less on a kick.
 
 - The stickers are in `nfc-variants.json`, made by `scripts/nfc/decadence-variants.mjs`, which only ever
   appends. Each one differs from every other in at least two of sky, land, glass, sand and frame, or in
