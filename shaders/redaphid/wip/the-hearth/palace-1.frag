@@ -27,6 +27,18 @@ vec3 fireRamp(float t){
   return mix(c,vec3(1.,.90,.62),smoothstep(.75,1.,t));
 }
 
+// Light snow, three depths. Near flakes are larger and fall faster.
+float snow(vec2 p,float T){
+  float s=0.;
+  for(int i=0;i<3;i++){
+    float k=float(i),z=9.-2.6*k;
+    vec2 u=vec2(p.x*z+.45*sin(T*.23+p.y*2.+k*2.)+k*3.7,p.y*z+T*(.42+.10*k)); vec2 c=floor(u); float h=hash(c+k*19.);
+    vec2 at=vec2(.2+.6*fract(h*37.),.2+.6*fract(h*91.));
+    s+=smoothstep(.055+.035*fract(h*53.),.01,length(fract(u)-at))*step(.42,h)*(.45+.25*k);
+  }
+  return s;
+}
+
 float seg(vec2 p,vec2 a,vec2 b,float ra,float rb){ vec2 pa=p-a,ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); return length(pa-ba*h)-mix(ra,rb,h); }
 
 // A dancer in a long full skirt. Feet at y=0, top of the head near y=.95. x = distance to the body, y = distance to the skirt.
@@ -146,6 +158,8 @@ vec3 above(vec2 p,float T){
   far=min(far,max(abs(abs(fq.x)-.17)-.016,fq.y-.06)); far=min(far,fq.y+.10);
   col=mix(col,vec3(.012,.026,.055)+vec3(.10,.035,.01)*smoothstep(.1,-.25,fq.y),fill(far));
   col+=vec3(1.,.55,.15)*.5*fill(max(abs(mod(fq.x,.05)-.025)-.006,abs(fq.y+.065)-.010))*step(abs(fq.x),.09);
+
+  col+=vec3(.80,.90,1.)*snow(p,T*.8)*.75;
 
   // Firelight in the air
   vec2 hq=(q-vec2(0.,-.22))*vec2(1.25,.9);

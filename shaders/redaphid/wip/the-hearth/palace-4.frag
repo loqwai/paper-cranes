@@ -27,6 +27,18 @@ vec3 fireRamp(float t){
   return mix(c,vec3(1.,.90,.62),smoothstep(.75,1.,t));
 }
 
+// Light snow, three depths. Near flakes are larger and fall faster.
+float snow(vec2 p,float T){
+  float s=0.;
+  for(int i=0;i<3;i++){
+    float k=float(i),z=9.-2.6*k;
+    vec2 u=vec2(p.x*z+.45*sin(T*.23+p.y*2.+k*2.)+k*3.7,p.y*z+T*(.42+.10*k)); vec2 c=floor(u); float h=hash(c+k*19.);
+    vec2 at=vec2(.2+.6*fract(h*37.),.2+.6*fract(h*91.));
+    s+=smoothstep(.055+.035*fract(h*53.),.01,length(fract(u)-at))*step(.42,h)*(.45+.25*k);
+  }
+  return s;
+}
+
 float seg(vec2 p,vec2 a,vec2 b,float ra,float rb){ vec2 pa=p-a,ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); return length(pa-ba*h)-mix(ra,rb,h); }
 
 // A dancer in a long full skirt. Feet at y=0, top of the head near y=.95. x = distance to the body, y = distance to the skirt.
@@ -259,5 +271,5 @@ vec3 picture(vec2 p,float T){
   vec3 wc=mix(vec3(.010,.026,.075),vec3(.010,.080,.095),smoothstep(-.02,.02,g2.y)); wc=mix(wc,vec3(.80,.46,.14)*.62,smoothstep(gPx*13.+.022,.022,g2.x));
   wc*=.45+.75*exp(-abs(p.x)*3.)+.2*glow; float rim=line(p.y-ny,.007);
   col=mix(col,wc,wall); col=mix(col,vec3(1.,.64,.24)*(.5+.4*glow),max(rim,line(p.y-ny+.024,.0025)));
-  return col;
+  return col+vec3(.80,.90,1.)*snow(p,T*.8)*.70*smoothstep(ny-.02,ny+.02,p.y);
 }

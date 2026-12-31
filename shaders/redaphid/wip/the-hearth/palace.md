@@ -23,6 +23,8 @@ The girih is polygons in contact on the 3.12.12 tiling: twelve-point stars, with
 - `palace-3`: from above. A girih floor whose stars open and close in rings that leave the fire, with whirling skirts.
 - `palace-4`: rooftops under a huge moon, a beacon fire, and dancers who swing fire on chains.
 - `palace-5`: a coloured glass window with the fire behind it. Its light and the dancers' shadows cross the floor.
+- `palace-6`: a winter night, made for a 16:9 projector. Snow, moonlight and saguaros outside the arches, the fire inside.
+  Frost grows in from the frames and melts back as the music gets louder.
 
 Compile time matters more than frame cost here. Call `dancer`, `city` and `glass` once in the source, inside a loop:
 with separate calls `palace-1` took 18 s to compile on Windows and could kill the tab. In a loop it takes 1.5 s.
