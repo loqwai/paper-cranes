@@ -255,7 +255,7 @@ vec3 shatter(vec2 p) {
     float r = length(p) + 1e-3, a = atan(p.y, p.x) / TAU, lr = log(r);
     for (int i = 0; i < 3; i++) {                             // sand: long streaks in (angle, log radius)
         float k = float(i), n = 46. + 34. * k;
-        vec2 uv = vec2(a * n + k * 5., lr * (2.2 + k) - ds_blow * (3.4 + 1.6 * k));
+        vec2 uv = vec2(a * n + k * 5., .45 * (lr * (2.2 + k) - ds_blow * (3.4 + 1.6 * k)));
         uv.x += .8 * sin(uv.y * .35 + k);
         vec2 id = floor(uv);
         id.x = mod(id.x, n);
@@ -263,7 +263,7 @@ vec3 shatter(vec2 p) {
         vec2 f = fract(uv) - .5;
         float s = smoothstep(.34, 0., abs(f.x + (h.x - .5) * .4)) * smoothstep(-.5, .35, f.y) * smoothstep(.5, .4, f.y);
         vec3 tint = h.y < mix(.62, 1., ds_new) ? GOLD : h.y < .82 ? NEON : NIGHT * 1.4;
-        c += tint * s * step(.45, h.z) * smoothstep(.03, .4, r) * (.45 + 1.1 * band(1. + 2. * k) + .6 * ds_burst);
+        c += tint * s * step(.45, h.z) * smoothstep(.03, .4, r) * (.7 + .5 * band(1. + 2. * k) + .6 * ds_burst);
     }
     for (int i = 0; i < 3; i++) {                             // shards: tumbling triangles, zooming
         float k = float(i), z = fract(ds_blow * .22 + k / 3.);
@@ -394,7 +394,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (ds_glass > ON) c = hourglass(c, p * rot(ds_ang) * (1. - .09 * ds_kick));
     if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - .08 * ds_kick));
     if (ds_eternity > ON) c += eternity(p, halfW) * ds_eternity;
-    if (ds_shatter > ON) c = c * (1. - .7 * ds_shatter) + shatter(p * (1. - .14 * ds_kick)) * ds_shatter;
+    if (ds_shatter > ON) c = c * (1. - .7 * ds_shatter) + shatter(p * (1. - .05 * ds_kick)) * ds_shatter;
 
     // trails: last frame, carried along by whatever is moving the sand, taking the brighter of the two
     if (ds_trail > ON && iFrame > 2) {
