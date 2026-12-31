@@ -28,10 +28,24 @@ describe('hearth dance', () => {
         const watching = make()
         let seen
         for (let frame = 0; frame <= 600; frame++) seen = watching({ h_time: 170 + frame / 60, h_scene: [0.46, 1], h_heat: 1 })
-        const body = Array.from(seen.h_body)
-        for (let elsewhere = 0; elsewhere < 700; elsewhere++) make()({ h_time: 5000 + elsewhere, h_scene: [0.46, 1] })
+        const body = Array.from(seen.hs_node)
         const joined = make()({ h_time: 180, h_scene: [0.46, 1], h_heat: 0 })
-        const worst = Math.max(...joined.h_body.map((value, i) => Math.abs(value - body[i])))
+        const worst = Math.max(...joined.hs_node.map((value, i) => Math.abs(value - body[i])))
         expect(worst).toBeLessThan(1e-5)
+    })
+
+    it('never makes a dancer jump, even while one dance hands over to the next', () => {
+        const dance = make()
+        let before, worst = 0
+        for (let time = 189; time < 203; time += 1 / 60) {
+            const { hs_node, h_cast } = dance({ h_time: time, h_scene: [0.46, 1] })
+            const now = [0, 1, 2].map(who => {
+                const slot = [0, 1, 2].find(s => h_cast[s * 4 + 1] === who)
+                return Array.from(hs_node.slice(slot * 42 * 4, (slot + 1) * 42 * 4)).filter((_, i) => i % 4 < 2)
+            })
+            if (before) now.forEach((body, who) => body.forEach((v, i) => { worst = Math.max(worst, Math.abs(v - before[who][i])) }))
+            before = now
+        }
+        expect(worst).toBeLessThan(0.03)
     })
 })

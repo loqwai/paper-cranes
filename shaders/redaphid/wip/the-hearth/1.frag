@@ -5,21 +5,24 @@
 // The Hearth: a fire in a moonlit palace courtyard, danced around, and drawn by several phones at once.
 // https://visuals.beadfamous.com/?shader=redaphid/wip/the-hearth/1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-dance&controller=hearth-ears
 //
-// Position and motion come only from the shared clock (h_time, h_scroll, h_body). Sound changes light only.
+// Position and motion come only from the shared clock (h_time, h_scroll, hs_*, h_scarf). Sound changes light only.
 precision highp float;
 
 #define DANCERS 3
-#define STRIDE 56
-#define RIBBON 14
+#define RIBBON 12
+#define px gPx                          // names the shared body and weather code use
+#define hs_spark h_air
+#define hs_time h_hour
 
 uniform vec3 iResolution;
 uniform vec4 h_view;                    // centre x, centre y, width, height of what this phone shows
 uniform vec2 h_scene;                   // half width of the whole picture, 1 when this phone is one tile
 uniform vec4 h_scroll;                  // wrapped clocks: fire, slow, slower, seconds
-uniform vec4 h_body[DANCERS * STRIDE];
-uniform vec4 h_reach[DANCERS];
+uniform vec4 h_cast[DANCERS];           // back to front: size, which dancer, where their feet are
+uniform vec4 h_scarf[RIBBON * (DANCERS + 1)]; // x, y, half width, how far it is turned towards us
+uniform vec4 h_scarfBox[DANCERS + 1];
 uniform float h_behind;                 // how many dancers, counted from the back, are behind the fire
-uniform float h_heat, h_swell, h_beat, h_air;
+uniform float h_heat, h_swell, h_beat, h_air, h_hour;
 
 out vec4 fragColor;
 
@@ -27,7 +30,8 @@ const float TAU = 6.2831853;
 const float GROUND = -0.46;
 const float POOL = -0.735;
 const vec2 HEARTH = vec2(0.0, -0.43);
-const vec2 MOON = vec2(0.205, 0.665);
+#define WIDE smoothstep(0.7, 1.5, h_scene.x)   // 0 on a wall of phones, 1 on a landscape projector
+#define MOON (vec2(0.205, 0.665) + vec2(0.30, -0.055) * WIDE)
 
 const vec3 LAPIS = vec3(0.028, 0.055, 0.19);
 const vec3 TEAL = vec3(0.03, 0.27, 0.31);
@@ -47,6 +51,11 @@ float noise(vec2 p) {
     f = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
+float smin(float a, float b, float k) {
+    float h = max(k - abs(a - b), 0.0) / k;
+    return min(a, b) - h * h * k * 0.25;
+}
+float inside(float d) { return clamp(0.5 - d / gPx, 0.0, 1.0); }
 float ink(float d) { return clamp(0.5 - d / gPx, 0.0, 1.0); }
 float soft(float d, float w) { return smoothstep(w, 0.0, d); }
 
@@ -78,8 +87,8 @@ float minaret(vec2 p, float h) {
 }
 
 vec3 sky(vec2 p) {
-    vec3 col = mix(vec3(0.03, 0.15, 0.24), LAPIS, smoothstep(-0.1, 0.55, p.y));
-    col = mix(col, vec3(0.010, 0.018, 0.075), smoothstep(0.4, 1.05, p.y));
+    vec3 col = mix(vec3(0.07, 0.27, 0.42), vec3(0.045, 0.095, 0.32), smoothstep(-0.1, 0.55, p.y));
+    col = mix(col, vec3(0.018, 0.034, 0.145), smoothstep(0.4, 1.05, p.y));
     float m = length(p - MOON);
     float haze = noise(p * vec2(3.0, 9.0) + vec2(h_scroll.z, 0.0)) * noise(p * vec2(6.0, 15.0) - vec2(h_scroll.z, 0.0));
     col += MOONLIGHT * (0.12 * exp(-m * 5.0) + 0.16 * exp(-m * 16.0));
@@ -89,10 +98,11 @@ vec3 sky(vec2 p) {
     float h = hash(id + 7.0);
     vec2 at = fract(g) - 0.5 - 0.6 * (vec2(hash(id + 31.0), hash(id + 57.0)) - 0.5);
     float twinkle = 0.65 + 0.35 * sin(h_scroll.w * floor(1.0 + 3.0 * h) + h * 40.0);
-    col += MOONLIGHT * step(0.72, h) * twinkle * smoothstep(0.10, 0.0, length(at)) * (h - 0.6) * 2.2 * smoothstep(0.1, 0.3, m);
+    col += MOONLIGHT * step(0.72, h) * twinkle * smoothstep(0.10, 0.0, length(at)) * (h - 0.6) * 2.2 * smoothstep(0.1, 0.3, m - 0.05 * WIDE);
 
-    float disc = length(p - MOON) - 0.082;
-    float seas = noise((p - MOON) * 26.0) * 0.5 + noise((p - MOON) * 52.0) * 0.25;
+    float disc = length(p - MOON) - 0.082 - 0.058 * WIDE;
+    vec2 face = (p - MOON) * (1.0 - 0.41 * WIDE);
+    float seas = noise(face * 26.0) * 0.5 + noise(face * 52.0) * 0.25;
     col = mix(col, vec3(0.93, 0.95, 0.90) * (0.93 - 0.32 * smoothstep(0.35, 0.65, seas)), ink(disc));
     return col;
 }
@@ -117,7 +127,7 @@ vec3 palace(vec2 p, vec3 col, float glow) {
     }
     float a = ink(d);
     if (a <= 0.0) return col;
-    vec3 stone = mix(vec3(0.030, 0.085, 0.165), vec3(0.016, 0.034, 0.105), smoothstep(0.0, 0.45, p.y));
+    vec3 stone = mix(vec3(0.045, 0.110, 0.215), vec3(0.018, 0.042, 0.135), smoothstep(0.0, 0.45, p.y));
     stone += vec3(0.20, 0.30, 0.42) * soft(-d, 0.010) * 0.55;
     stone += EMBER * glow * 0.10;
     vec2 w = vec2(abs(fract(x * 17.0) - 0.5) / 17.0, p.y - 0.055);
@@ -132,9 +142,9 @@ vec3 arcade(vec2 p, vec3 col, float glow) {
     if (a <= 0.0) return col;
     float bay = 0.1555, i = floor(p.x / bay + 0.5);
     vec2 q = vec2(p.x - i * bay, p.y);
-    vec3 wall = mix(vec3(0.050, 0.062, 0.115), vec3(0.030, 0.048, 0.110), smoothstep(-0.4, 0.0, p.y));
+    vec3 wall = mix(vec3(0.095, 0.105, 0.165), vec3(0.060, 0.085, 0.175), smoothstep(-0.4, 0.0, p.y));
     float firelight = glow * (0.85 + 0.15 * noise(p * 60.0));
-    wall += (EMBER * 0.33 + GOLD * 0.14) * firelight;
+    wall += (EMBER * 0.42 + GOLD * 0.24) * firelight;
 
     vec2 t = vec2(fract(p.x * 32.15 + 0.5) - 0.5, (p.y + 0.035) * 32.15);
     float frieze = step(abs(p.y + 0.035), 0.017);
@@ -147,7 +157,7 @@ vec3 arcade(vec2 p, vec3 col, float glow) {
     float deep = ink(d);
     vec3 within = mix(vec3(0.012, 0.026, 0.062), vec3(0.05, 0.09, 0.13), smoothstep(-0.46, -0.13, p.y));
     float lamp = length((q - vec2(0.0, -0.215)) * vec2(1.0, 0.8));
-    within += GOLD * (0.17 * exp(-lamp * 26.0) + 0.8 * soft(lamp, 0.0065)) * (0.75 + 0.5 * h_heat);
+    within += GOLD * (0.38 * exp(-lamp * 26.0) + 0.8 * soft(lamp, 0.0065)) * (0.75 + 0.5 * h_heat);
     vec2 l = q * 90.0;
     float lattice = min(abs(fract(l.x + l.y) - 0.5), abs(fract(l.x - l.y) - 0.5));
     within += TEAL * 0.22 * step(-0.215, p.y) * smoothstep(0.12, 0.0, lattice);
@@ -165,7 +175,7 @@ vec3 court(vec2 p, vec3 col, float glow) {
     float inner = smoothstep(0.02, -0.02, star8(c, 0.32));
     float far = smoothstep(1.75, 0.7, z);
     float near = exp(-length((p - HEARTH - vec2(0, -0.05)) * vec2(1.0, 2.2)) * 3.6);
-    vec3 floorCol = mix(vec3(0.022, 0.042, 0.095), vec3(0.018, 0.075, 0.105), inner * far);
+    vec3 floorCol = mix(vec3(0.045, 0.075, 0.150), vec3(0.030, 0.130, 0.170), inner * far);
     floorCol += (EMBER * 0.40 + GOLD * 0.22) * near * (0.45 + 0.9 * h_heat) * (0.72 + 0.28 * inner * far);
     floorCol += GOLD * line * far * (0.05 + near * 0.35);
     return mix(col, floorCol, a);
@@ -176,7 +186,8 @@ vec3 court(vec2 p, vec3 col, float glow) {
 // x: how much flame, y: how hot it is there
 vec2 flame(vec2 p) {
     vec2 q = p - HEARTH;
-    float tall = 0.80 + 0.22 * h_heat + 0.16 * h_swell;
+    q.x /= 1.0 + 0.55 * WIDE;
+    float tall = 0.86 + 0.22 * h_heat + 0.16 * h_swell;
     float y = q.y / tall;
     if (y < -0.03 || y > 1.15 || abs(q.x) > 0.42) return vec2(0);
     float s = h_scroll.x;
@@ -188,10 +199,10 @@ vec2 flame(vec2 p) {
     lick += 0.14 * noise(vec2(u.x * 46.0, u.y * 16.0 - s * 4.0));
     lick /= 1.64;
     float w = 0.265 * pow(max(0.0, 1.0 - y), 0.72) * smoothstep(-0.10, 0.12, y);
-    float body = 1.0 - abs(u.x) / max(w, 1e-3) - 1.1 * smoothstep(0.55, 1.12, y);
+    float body = 1.0 - abs(u.x) / max(w, 0.02) - 1.1 * smoothstep(0.55, 1.12, y);
     float f = body * 1.15 + (lick - 0.52) * (0.9 + 2.1 * y);
     float tongues = noise(vec2(u.x * 17.0 + 40.0, u.y * 6.0 - s * 1.0)) - noise(vec2(u.x * 31.0, u.y * 9.0 - s * 2.0));
-    return vec2(smoothstep(0.0, 0.34, f), clamp(f * 0.72 - y * 0.42 + 0.16 + 0.34 * tongues, 0.0, 1.0));
+    return vec2(smoothstep(0.0, 0.34, f) * smoothstep(1.04, 0.88, y), clamp(f * 0.72 - y * 0.42 + 0.16 + 0.34 * tongues, 0.0, 1.0));
 }
 vec3 fireColour(float h) {
     vec3 c = mix(vec3(0.74, 0.19, 0.025), vec3(0.99, 0.35, 0.05), smoothstep(0.0, 0.30, h));
@@ -201,6 +212,7 @@ vec3 fireColour(float h) {
 
 vec3 brazier(vec2 p, vec3 col) {
     vec2 q = p - HEARTH;
+    q.x /= 1.0 + 0.55 * WIDE;
     float bowl = max(length(q * vec2(1.0, 2.3) - vec2(0, 0.02)) - 0.235, q.y - 0.012);
     float d = max(bowl, -q.y - 0.075);
     vec3 brass = vec3(0.10, 0.055, 0.025) + GOLD * 0.75 * soft(abs(q.y - 0.004), 0.009) * step(bowl, 0.0);
@@ -229,194 +241,216 @@ vec3 embers(vec2 p) {
 
 // ---------------------------------------------------------------- dancers
 
-// A tapered limb: x is distance, yz is where across the limb we are (-1..1), which gives its roundness.
-vec3 limb(vec2 p, vec4 a, vec4 b, float swellAmount) {
-    vec2 ab = b.xy - a.xy, ap = p - a.xy;
-    float h = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-7), 0.0, 1.0);
-    float r = mix(a.z, b.z, h) + swellAmount * sin(3.1416 * h);
-    vec2 q = ap - ab * h;
-    return vec3(length(q) - r, q / r);
-}
-vec3 join(vec3 a, vec3 b, float k) {
-    float h = clamp(0.5 + 0.5 * (b.x - a.x) / k, 0.0, 1.0);
-    vec3 m = mix(b, a, h);
-    m.x -= k * h * (1.0 - h);
-    return m;
-}
+// The series' shared figure, from hearth-silk: silk-parts/dancer.glsl. Change it there.
+const int NODES = 42;
+const int ROWS = 9;
+uniform vec4 hs_node[NODES * DANCERS];   // x, y, radius, joint: 0 start, 1 skin or hair, 2 sleeve, 3 sleeve end, 4 coat
+uniform vec4 hs_skirt[ROWS * DANCERS];   // x, y, half width, turn
+uniform vec4 hs_box[DANCERS];            // centre and half size of everything the dancer covers
 
-vec3 silkOf(float costume) {
-    return costume < 0.5 ? vec3(0.62, 0.80, 0.98) : costume < 1.5 ? vec3(0.20, 0.62, 0.80) : vec3(0.95, 0.30, 0.07);
-}
-vec3 clothOf(float costume) {
-    return costume < 0.5 ? vec3(0.02, 0.34, 0.36) : costume < 1.5 ? vec3(0.07, 0.15, 0.52) : vec3(0.62, 0.36, 0.10);
-}
+float cuffAt; // how far inside the open end of a sleeve, in dancer units
 
-vec3 lightBody(vec3 cloth, vec3 part, vec2 p, float size) {
-    vec2 across = part.yz;
-    float k = min(dot(across, across), 1.0);
-    vec3 n = vec3(across, sqrt(1.0 - k));
-    vec2 toFire = normalize(HEARTH + vec2(0.0, 0.32) - p + vec2(0.0, 1e-4));
-    float behind = exp(-length((p - HEARTH - vec2(0, 0.25)) * vec2(1.3, 0.8)) * 1.6);
-    float rim = pow(1.0 - n.z, 1.3) * smoothstep(-0.015 * size, -0.001 * size, part.x);
-    vec3 col = cloth * (0.055 + 0.16 * max(0.0, dot(n, normalize(vec3(0.45, 0.6, 0.65)))) );
-    col += cloth * GOLD * 0.10 * max(0.0, n.z);
-    col += mix(EMBER, GOLD, 0.6) * rim * (0.45 + 1.1 * max(0.0, dot(across, toFire))) * (0.35 + behind) * (0.75 + 0.6 * h_heat);
-    return col;
-}
-
-vec3 ribbons(vec2 p, vec3 col, int o, float size, float costume, vec3 backlight) {
-    vec3 silk = silkOf(costume);
-    for (int side = 0; side < 2; side++) {
-        int first = o + 28 + side * RIBBON;
-        float best = 1e3, along = 0.0, twist = 1.0;
-        vec2 across = vec2(0);
-        for (int i = 0; i < RIBBON - 1; i++) {
-            vec4 a = h_body[first + i], b = h_body[first + i + 1];
-            vec2 ab = b.xy - a.xy, ap = p - a.xy;
-            float h = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-7), 0.0, 1.0);
-            vec2 q = ap - ab * h;
-            float r = mix(a.z, b.z, h), d = length(q) - r;
-            if (d < best) {
-                best = d;
-                along = (float(i) + h) / float(RIBBON - 1);
-                twist = mix(a.w, b.w, h);
-                across = q / r;
-            }
+// Distances to skin and hair, to the sleeves and to the coat.
+vec3 bodyParts(vec2 p, int who, float size) {
+    vec3 d = vec3(1e3);
+    vec4 a = vec4(0);
+    cuffAt = 1.0;
+    for (int i = 0; i < NODES; i++) {
+        vec4 b = hs_node[who * NODES + i];
+        if (b.w > 0.5) {
+            vec2 pa = p - a.xy, ba = b.xy - a.xy;
+            float l2 = max(dot(ba, ba), 1e-7);
+            float h = clamp(dot(pa, ba) / l2, 0.0, 1.0);
+            float r = mix(a.z, b.z, h);
+            float e = length(pa - ba * h) - r;
+            float k = min(0.022 * size, r * 0.7);
+            if (b.w > 3.5) d.z = smin(d.z, e, k);
+            else if (b.w > 1.5) {
+                if (b.w > 2.5) {
+                    float past = dot(pa - ba, ba) / sqrt(l2);
+                    if (e < 0.0 && past < 0.0) cuffAt = min(cuffAt, -past / size);
+                    e = max(e, past);
+                }
+                d.y = smin(d.y, e, k);
+            } else d.x = smin(d.x, e, k);
         }
-        float a = ink(best);
-        if (a <= 0.0) continue;
-        float edge = min(length(across), 1.0);
-        float fold = 0.5 + 0.5 * sin(edge * 7.0 + along * 13.0);
-        vec3 lit = silk * (0.24 + 0.10 * fold + 0.24 * twist * twist);
-        lit += silk * backlight * (0.42 + 0.16 * fold);
-        lit += (silk * 0.5 + GOLD * 0.35) * pow(edge, 5.0) * 0.7;
-        col = mix(col, lit, a * mix(0.72, 0.40, along) * smoothstep(1.02, 0.86, along));
+        a = b;
     }
-    return col;
+    return d;
+}
+float bodyDist(vec2 p, int who, float size) {
+    vec3 d = bodyParts(p, who, size);
+    return smin(d.x, smin(d.y, d.z, 0.02 * size), 0.006 * size);
 }
 
-// Eyes, brows and a gauzy half veil, wrapped round the head so they turn with it.
-vec3 face(vec2 p, vec3 col, vec4 head, vec4 chin, float size, vec3 cloth, bool turban) {
-    vec2 q = (p - head.xy) / size;
-    float inside = ink(length(p - head.xy) - head.z * 1.01);
-    float yaw = atan(chin.x - head.x, (chin.w - head.w) * size);
-    vec3 hairCol = vec3(0.030, 0.018, 0.022) + GOLD * 0.05 * soft(abs(fract(q.x * 90.0) - 0.5), 0.3);
-    float round_ = sqrt(max(0.0, 1.0 - q.x * q.x / 0.00134));
-    float a = asin(clamp(q.x / 0.0366, -1.0, 1.0)) - yaw;
-    a -= TAU * floor(a / TAU + 0.5);
-    float brow = 0.020 - 0.55 * a * a * 0.02;
-    float isFace = smoothstep(1.18, 1.06, abs(a)) * smoothstep(brow + 0.003, brow - 0.001, q.y);
-    if (!turban) col = mix(col, hairCol, inside * (1.0 - isFace));
-    if (isFace <= 0.0) return col;
-    vec2 e = vec2(abs(a) - 0.42, q.y + 0.001 - 0.004 * (abs(a) - 0.42));
-    float lid = abs(e.y + 0.10 * e.x * e.x * 0.25 + 0.002) - 0.0012;
-    float eye = max(lid, abs(e.x) - 0.20);
-    float arch = max(abs(q.y - 0.0095 + 0.05 * e.x * e.x) - 0.0009, abs(e.x) - 0.23);
-    col = mix(col, vec3(0.015, 0.008, 0.012), smoothstep(gPx / size, -gPx / size, min(eye, arch)) * 0.95 * isFace * inside);
-    return col;
+// Distance, position across (-1..1), position down (0 waist .. 1 hem), turn of the cloth there.
+vec4 skirtAt(vec2 p, int who, float size) {
+    vec4 top = hs_skirt[who * ROWS], hem = hs_skirt[who * ROWS + ROWS - 1];
+    float v = (top.y - p.y) / (top.y - hem.y);
+    float s = clamp(v, 0.0, 1.0) * float(ROWS - 1);
+    int i = min(int(s), ROWS - 2);
+    int o = who * ROWS;
+    vec4 r0 = hs_skirt[o + max(i - 1, 0)], r1 = hs_skirt[o + i], r2 = hs_skirt[o + i + 1], r3 = hs_skirt[o + min(i + 2, ROWS - 1)];
+    float f = s - float(i);
+    vec4 r = 0.5 * (2.0 * r1 + (r2 - r0) * f + (2.0 * r0 - 5.0 * r1 + 4.0 * r2 - r3) * f * f + (3.0 * r1 - r0 - 3.0 * r2 + r3) * f * f * f);
+    float u = (p.x - r.x) / r.z;
+    float around = asin(clamp(u, -1.0, 1.0));
+    float wave = sin((around + r.w) * 6.0) * 0.022 + sin((around + r.w) * 3.0 + 1.0) * 0.014;
+    float bottom = hem.y - (0.055 * sqrt(max(0.0, 1.0 - u * u)) + wave) * size;
+    float d = max((abs(p.x - r.x) - r.z * (1.0 + 0.02 * sin(v * 9.0 + r.w))) * 0.9, max(p.y - top.y, bottom - p.y));
+    return vec4(d, u, v, r.w);
 }
 
-vec3 dancer(vec2 p, vec3 col, int n, vec3 backlight) {
-    vec4 reach = h_reach[n];
-    if (p.x < reach.x - 0.02 || p.x > reach.z + 0.02 || p.y < reach.y - 0.02 || p.y > reach.w + 0.02) return col;
-    // The added zero must stay: with a constant offset the D3D compiler drops this dancer's forearms.
-    int o = n * STRIDE + int(h_scene.x * 0.001);
-    vec4 info = h_body[o + 26];
-    float size = info.w, costume = info.z;
-    vec3 cloth = clothOf(costume);
-    col = ribbons(p, col, o, size, costume, backlight);
+struct Dress { vec3 ink; vec3 coat; vec3 sleeve; vec3 cloth; vec3 pleat; vec3 lit; vec3 sash; vec3 rimLow; vec3 rimHigh; float rimFrom; float rimTo; };
 
-    vec4 box = h_body[o + 27];
-    if (p.x < box.x - 0.05 || p.x > box.z + 0.05 || p.y < box.y - 0.05 || p.y > box.w + 0.03) return col;
-    #define J(i) h_body[o + i]
-    bool trousers = costume > 1.5;
-    float puff = trousers ? 0.026 * size : 0.004 * size;
-    vec3 vest = trousers ? vec3(0.42, 0.10, 0.03) : cloth;
-    vec3 sleeve = trousers ? vec3(0.62, 0.55, 0.44) : cloth * 1.15;
+const vec3 FUR = vec3(0.80, 0.88, 0.94);
 
-    vec3 legs = vec3(1e3, 0, 0);
-    for (int s = 0; s < 2; s++) {
-        int l = 14 + s * 4;
-        vec3 leg = join(limb(p, J(l), J(l + 1), puff), limb(p, J(l + 1), J(l + 2), puff), 0.02 * size);
-        leg = join(leg, limb(p, J(l + 2), J(l + 3), 0.0), 0.008 * size);
-        if (leg.x < legs.x) legs = leg;
-    }
-    float hidden = trousers ? 0.0 : step(J(25).y, p.y);
-    vec3 legCloth = cloth * (trousers ? 0.75 + 0.45 * sin(legs.y * 7.0 + 1.0) : 0.7);
-    col = mix(col, lightBody(legCloth, legs, p, size), ink(legs.x) * (1.0 - hidden));
+// One dancer against the light: colour and coverage.
+vec4 dancer(vec2 p, int who, float S, Dress dress) {
+    vec4 box = hs_box[who];
+    if (abs(p.x - box.x) > box.z || abs(p.y - box.y) > box.w) return vec4(0);
+    vec3 parts = bodyParts(p, who, S);
+    float cuff = cuffAt;
+    vec4 cloth = skirtAt(p, who, S);
+    float body = smin(parts.x, smin(parts.y, parts.z, 0.02 * S), 0.006 * S);
+    float figure = smin(body, cloth.x, 0.02 * S);
 
-    vec3 hair = limb(p, J(0), J(22), 0.0);
-    if (!trousers) {
-        hair = join(hair, limb(p, J(22), J(23), 0.0), 0.012 * size);
-        hair = join(hair, limb(p, J(23), J(24), 0.0), 0.012 * size);
-    }
-    col = mix(col, lightBody(vec3(0.05, 0.035, 0.05), hair, p, size), ink(hair.x));
+    // The coat: collar, a line of gold down the front, folds towards the waist.
+    int o = who * NODES;
+    vec2 neck = hs_node[o + 12].xy, waist = 0.5 * (hs_node[o + 2].xy + hs_node[o + 6].xy);
+    vec2 down = waist - neck;
+    float tall = max(length(down), 1e-4);
+    down /= tall;
+    vec2 q = vec2(dot(p - neck, vec2(-down.y, down.x)), dot(p - neck, down)) / S;
+    float v = q.y * S / tall;
+    float round_ = clamp(-parts.z / (0.075 * S), 0.0, 1.0);
+    vec3 coat = dress.coat * (0.55 + 0.75 * sqrt(round_)) * (0.86 + 0.22 * sin(q.x * 95.0 * (1.2 - 0.5 * v)));
+    float collar = abs(length(q * vec2(1.0, 1.25) - vec2(0.0, -0.045)) - 0.088);
+    float gold = smoothstep(0.0085, 0.0055, collar);
+    gold = max(gold, smoothstep(0.0055, 0.0035, abs(abs(q.x) - 0.013)) * step(0.055, q.y));
+    gold = max(gold, 0.9 * smoothstep(0.0085, 0.006, abs(q.x) + abs(mod(q.y, 0.034) - 0.017)) * step(0.075, q.y));
+    coat = mix(coat, GOLD * 0.8, gold);
 
-    vec3 trunk = join(limb(p, J(3), J(4), 0.0), limb(p, J(4), J(5), 0.0), 0.03 * size);
-    trunk = join(trunk, limb(p, J(6), J(10), 0.0), 0.035 * size);
-    trunk = join(trunk, limb(p, J(3), J(2), 0.0), 0.03 * size);
-    col = mix(col, lightBody(vest, trunk, p, size), ink(trunk.x));
-    vec3 skull = join(limb(p, J(0), J(1), 0.0), limb(p, J(2), vec4(J(0).xy, J(2).z * 0.86, 0.0), 0.0), 0.007 * size);
-    for (int s = 0; s < 2; s++) {
-        int l = 6 + s * 4;
-        vec3 arm = join(limb(p, J(l), J(l + 1), 0.002 * size), limb(p, J(l + 1), J(l + 2), 0.003 * size), 0.010 * size);
-        arm = join(arm, limb(p, J(l + 2), J(l + 3), 0.0025 * size), 0.006 * size);
-        // Where the sleeve meets the shoulder there is no edge to catch the light.
-        float seam = smoothstep(0.03, 0.10, length(p - J(l).xy) / size);
-        vec3 lit = vec3(mix(min(trunk.x, arm.x), arm.x, seam), mix(trunk.yz, arm.yz, max(seam, 0.35)));
-        float inFront = step(J(3).w - 0.01, J(l + 1).w);
-        float over = mix(clamp(0.5 + trunk.x / gPx, 0.0, 1.0), 1.0, inFront);
-        col = mix(col, lightBody(mix(vest, sleeve, seam), lit, p, size), ink(arm.x) * over);
-        float cuff = abs(dot(p - J(l + 2).xy, normalize(J(l + 2).xy - J(l + 1).xy)));
-        col = mix(col, GOLD * (0.45 + 0.4 * h_beat), ink(max(cuff - 0.006 * size, length(p - J(l + 2).xy) - J(l + 2).z * 1.35)));
-    }
-    col = mix(col, lightBody(vec3(0.30, 0.16, 0.10), skull, p, size), ink(skull.x));
-    col = face(p, col, J(0), J(1), size, trousers ? vest : cloth, trousers);
-    vec2 crown = p - J(0).xy - vec2(0.0, 0.018 * size);
-    if (trousers) {
-        vec2 t = (crown - vec2(0.0, 0.016 * size)) / size;
-        float wrap = (length(t * vec2(1.0, 1.35)) - 0.047) * size;
-        float cloths = 0.6 + 0.4 * sin((t.y + 0.5 * abs(t.x)) * 260.0);
-        col = mix(col, lightBody(vec3(0.85, 0.72, 0.50) * cloths, vec3(wrap, t / 0.047), p, size) + GOLD * 0.5 * soft(length(t) - 0.007, 0.004), ink(wrap));
-    } else {
-        float band = max(abs(crown.y + 5.0 * crown.x * crown.x / size) - 0.0042 * size, length(p - J(0).xy) - J(0).z * 1.02);
-        col = mix(col, GOLD * (0.42 + 0.4 * h_beat * step(abs(crown.x), 0.006 * size)), ink(band));
-    }
+    vec3 sleeve = dress.sleeve * (0.50 + 0.80 * sqrt(clamp(-parts.y / (0.045 * S), 0.0, 1.0)));
+    sleeve = mix(sleeve, GOLD * 0.8, smoothstep(0.006, 0.004, abs(cuff - 0.040)));
+    sleeve = mix(sleeve, FUR * (0.72 + 0.2 * noise(p / S * 160.0)), smoothstep(0.027, 0.023, cuff));
 
-    vec4 hip = J(5), hem = J(25);
-    {
-        float waistY = hip.y + 0.030 * size;
-        float v = (waistY - p.y) / max(waistY - hem.y, 1e-3);
-        if (v > 0.0 && v < 1.3) {
-            float cx = mix(hip.x, hem.x, v * v);
-            float w = mix(hip.z * 0.97, hem.z, pow(v, mix(1.55, 0.85, hem.w)));
-            float yaw = info.x;
-            w *= 1.0 + 0.035 * v * sin(yaw * 9.0 + v * 5.0);
-            float xn = (p.x - cx) / w;
-            float round_ = sqrt(max(0.0, 1.0 - xn * xn));
-            float a = asin(clamp(xn, -1.0, 1.0));
-            float pleat = sin(a * 9.0 - yaw * 9.0 + 1.2 * sin(v * 3.0));
-            float hemY = hem.y - hem.z * 0.16 * round_ - 0.010 * size * pleat;
-            float d = max((abs(xn) - 1.0) * w, hemY - p.y);
-            float depth = 0.5 + 0.5 * pleat;
-            vec3 skirt = vest * (0.07 + 0.16 * depth * v + 0.10 * round_);
-            skirt += vest * backlight * (0.12 + 0.55 * v * depth);
-            skirt += mix(EMBER, GOLD, 0.6) * pow(abs(xn), 7.0) * (0.35 + 0.5 * length(backlight));
-            float border = p.y - hemY;
-            skirt += GOLD * (0.42 * soft(abs(border - 0.012 * size), 0.005 * size) + 0.22 * soft(abs(border - 0.034 * size), 0.003 * size)) * (0.4 + 0.6 * depth);
-            col = mix(col, skirt, ink(d));
+    vec3 her = dress.ink;
+    vec2 skull = hs_node[o + 15].xy, up = normalize(skull - hs_node[o + 16].xy + 1e-5);
+    float brow = dot(p - skull, up) / S - 0.030;
+    her = mix(her, GOLD * (0.75 + 0.35 * hs_spark), smoothstep(0.0065, 0.0045, abs(brow)) * smoothstep(0.115, 0.105, length(p - skull) / S));
+    her = mix(her, coat, inside(max(parts.z, -0.0)));
+    her = mix(her, sleeve, inside(parts.y));
+
+    float around = asin(clamp(cloth.y, -1.0, 1.0)) + cloth.w;
+    float pleat = pow(0.5 + 0.5 * sin(around * 11.0 + sin(cloth.z * 3.0 + cloth.w) * 0.9), 2.0);
+    float sheer = smoothstep(0.35, 1.0, cloth.z);
+    vec3 skirt = mix(dress.cloth + dress.pleat * pleat * (0.35 + 0.65 * cloth.z), dress.lit, sheer * (0.12 + 0.55 * pleat) * (1.0 - 0.45 * abs(cloth.y)));
+    float star = abs(sin(around * 9.0)) * 0.030 + abs(cloth.z - 0.845);
+    skirt = mix(skirt, GOLD * 0.8, max(0.8 * smoothstep(0.030, 0.024, star), smoothstep(0.009, 0.005, abs(abs(cloth.z - 0.845) - 0.045))));
+    skirt = mix(skirt, FUR * (0.80 + 0.12 * noise(vec2(around * 26.0, cloth.z * 60.0))) * (0.75 + 0.25 * pleat), smoothstep(0.950, 0.962, cloth.z));
+    her = mix(her, skirt, inside(cloth.x) * smoothstep(0.02, 0.05, cloth.z));
+    float sash = inside(cloth.x) * smoothstep(0.045, 0.052, cloth.z) * smoothstep(0.150, 0.143, cloth.z);
+    vec3 band = dress.sash * (0.8 + 0.3 * sin(cloth.z * 150.0 + around * 2.0));
+    band = mix(band, GOLD * 0.85, smoothstep(0.010, 0.006, abs(abs(cloth.z - 0.0975) - 0.043)));
+    her = mix(her, band, sash);
+    her += mix(dress.rimLow, dress.rimHigh, smoothstep(dress.rimFrom, dress.rimTo, p.y)) * smoothstep(-0.0085 * S, -0.001, figure) * 0.8;
+    return vec4(her, inside(figure));
+}
+
+Dress dressOf(float who) {
+    float warm = 0.8 + 0.4 * h_heat;
+    vec3 low = GOLD * warm, high = mix(GOLD, MOONLIGHT, 0.55) * 0.8;
+    if (who < 0.5) return Dress(vec3(0.034, 0.026, 0.044), vec3(0.020, 0.150, 0.170), vec3(0.030, 0.215, 0.235), vec3(0.012, 0.075, 0.095), vec3(0.02, 0.17, 0.18),
+        vec3(0.90, 0.40, 0.09), vec3(0.62, 0.17, 0.04), low, high, -0.2, 0.3);
+    if (who < 1.5) return Dress(vec3(0.034, 0.026, 0.050), vec3(0.045, 0.110, 0.30), vec3(0.065, 0.155, 0.40), vec3(0.022, 0.045, 0.16), vec3(0.04, 0.12, 0.30),
+        vec3(0.80, 0.36, 0.10), vec3(0.72, 0.42, 0.10), low, high, -0.2, 0.3);
+    return Dress(vec3(0.036, 0.024, 0.034), vec3(0.260, 0.062, 0.022), vec3(0.420, 0.290, 0.150), vec3(0.120, 0.030, 0.018), vec3(0.25, 0.07, 0.02),
+        vec3(1.00, 0.45, 0.10), vec3(0.05, 0.30, 0.33), low, high, -0.2, 0.3);
+}
+vec3 silkOf(float who) {
+    return who < 0.5 ? vec3(0.62, 0.80, 0.98) : who < 1.5 ? vec3(0.20, 0.62, 0.80) : vec3(0.98, 0.42, 0.09);
+}
+
+vec3 scarf(vec2 p, vec3 col, int which, float who, vec3 backlight) {
+    vec4 box = h_scarfBox[which];
+    if (p.x < box.x || p.y < box.y || p.x > box.z || p.y > box.w) return col;
+    vec3 silk = silkOf(who);
+    float best = 1e3, along = 0.0, twist = 1.0;
+    vec2 across = vec2(0);
+    for (int i = 0; i < RIBBON - 1; i++) {
+        vec4 a = h_scarf[which * RIBBON + i], b = h_scarf[which * RIBBON + i + 1];
+        vec2 ab = b.xy - a.xy, ap = p - a.xy;
+        float h = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-7), 0.0, 1.0);
+        vec2 q = ap - ab * h;
+        float r = max(mix(a.z, b.z, h), 1e-5), d = length(q) - r;
+        if (d < best) {
+            best = d;
+            along = (float(i) + h) / float(RIBBON - 1);
+            twist = mix(a.w, b.w, h);
+            across = q / r;
         }
     }
+    float edge = min(length(across), 1.0);
+    float fold = 0.5 + 0.5 * sin(edge * 7.0 + along * 13.0);
+    vec3 lit = silk * (0.26 + 0.10 * fold + 0.24 * twist * twist);
+    lit += silk * backlight * (0.42 + 0.16 * fold);
+    lit += (silk * 0.5 + GOLD * 0.35) * pow(edge, 5.0) * 0.7;
+    return mix(col, lit, ink(best) * mix(0.80, 0.50, along) * smoothstep(1.02, 0.86, along));
+}
 
-    vec2 h = p - hip.xy - vec2(0, 0.022 * size);
-    h.y -= h.x * tan(info.y) * 0.8;
-    float belt = max(abs(h.x) - hip.z * 1.02, abs(h.y) - 0.010 * size);
-    float coin = length(vec2((fract(h.x / (0.017 * size)) - 0.5) * 0.017 * size, h.y + 0.018 * size)) - 0.0055 * size;
-    coin = max(coin, abs(h.x) - hip.z);
-    float shine = hash(vec2(floor(h.x / (0.017 * size)) + 90.0, floor(h_scroll.w * 6.0)));
-    col = mix(col, GOLD * (0.34 + 0.2 * (1.0 - abs(h.x) / hip.z)), ink(belt));
-    col = mix(col, GOLD * (0.30 + shine * (0.4 + 0.9 * h_beat)), ink(coin));
-    return col;
+vec3 turban(vec2 p, vec3 col, int slot, float size) {
+    vec2 skull = hs_node[slot * NODES + 15].xy, up = normalize(skull - hs_node[slot * NODES + 16].xy + 1e-5);
+    vec2 q = p - skull - up * 0.040 * size;
+    q = vec2(dot(q, vec2(up.y, -up.x)), dot(q, up)) / size;
+    float d = (length(q * vec2(1.0, 1.32)) - 0.112) * 0.8;
+    d = smin(d, length(q - vec2(0.0, 0.085)) - 0.030, 0.03);
+    float round_ = clamp(-d / 0.08, 0.0, 1.0);
+    vec3 wound = vec3(0.60, 0.40, 0.18) * (0.35 + 0.75 * sqrt(round_)) * (0.72 + 0.28 * sin((q.y + 0.45 * abs(q.x)) * 130.0));
+    wound = mix(wound, vec3(0.1, 0.75, 0.72), smoothstep(0.019, 0.015, length(q - vec2(0, 0.012))));
+    wound += GOLD * 0.75 * smoothstep(-0.012, -0.001, d);
+    return mix(col, wound, inside(d * size));
+}
+
+vec3 performer(vec2 p, vec3 col, int i, vec3 backlight) {
+    // The added zero must stay: with a constant offset the D3D compiler drops a dancer's forearms.
+    int slot = i + int(h_scene.x * 0.001);
+    vec4 role = h_cast[slot];
+    float size = role.x, who = role.y;
+    if (who < 0.5) col = scarf(p, col, DANCERS, who, backlight);
+    vec2 foot = (p - role.zw - vec2(0.0, 0.02 * size)) / size;
+    col *= 1.0 - 0.6 * exp(-dot(foot * vec2(2.6, 11.0), foot * vec2(2.6, 11.0)));
+    vec4 her = dancer(p, slot, size, dressOf(who));
+    col = mix(col, her.rgb, her.a);
+    if (who > 1.5) col = turban(p, col, slot, size);
+    return scarf(p, col, slot, who, backlight);
+}
+
+// ---------------------------------------------------------------- winter, from hearth-silk: silk-parts/night.glsl
+
+// Light snow: three depths, small and slow, falling past the shared clock.
+float snow(vec2 p, float near) {
+    float sum = 0.0;
+    for (int k = 0; k < 3; k++) {
+        float f = float(k), s = mix(13.0, 7.0, near) - f * 2.0;
+        vec2 q = p * s + vec2(sin(p.y * 2.2 + hs_time * 0.23 + f * 2.0) * 0.5 + f * 3.7, hs_time * (0.42 + 0.10 * f));
+        vec2 id = floor(q);
+        float h = hash(id + f * 17.0);
+        vec2 at = vec2(hash(id + 2.3), hash(id + 6.1)) * 0.6 + 0.2;
+        sum += step(mix(0.74, 0.86, near), h) * smoothstep(0.085, 0.02, length(fract(q) - at)) * (0.55 + 0.45 * h);
+    }
+    return min(sum, 1.0);
+}
+
+// Frost grown in from the upper corners of the whole picture, as on a cold window.
+float frost(vec2 p, float halfWidth) {
+    vec2 c = vec2(halfWidth - abs(p.x), 1.0 - p.y);
+    float away = length(c * vec2(1.0, 0.8)) / min(0.52, halfWidth * 0.62);
+    if (away > 1.0) return 0.0;
+    float r = length(c), a = atan(c.y, c.x) + 0.35 * (noise(c * 11.0) - 0.5);
+    float needles = pow(1.0 - abs(2.0 * noise(vec2(a * 9.0, r * 4.0)) - 1.0), 5.0);
+    float barbs = pow(1.0 - abs(2.0 * noise(vec2(a * 14.0 + r * 16.0, r * 26.0)) - 1.0), 4.0);
+    return clamp((1.0 - away) * 1.3, 0.0, 1.0) * (0.22 + 0.55 * needles + 0.40 * barbs * needles + 0.18 * barbs);
 }
 
 // ---------------------------------------------------------------- the arch we look through
@@ -426,12 +460,12 @@ vec3 frame(vec2 p, vec3 col, float glow) {
     vec2 q = vec2(p.x * 0.42 / w, p.y - 0.42);
     float d = archway(q, 0.42, 0.53);
     float round_ = q.y > 0.0 ? atan(q.y, 0.42 - abs(q.x) + 0.25) * 9.0 : 0.0;
-    if (q.y > 0.0) d += 0.020 * (1.0 - abs(sin(round_ * 1.7))) * smoothstep(0.0, 0.05, q.y);
+    if (q.y > 0.0) d += 0.020 * (1.0 - WIDE) * (1.0 - abs(sin(round_ * 1.7))) * smoothstep(0.0, 0.05, q.y);
     float a = ink(-d);
     float shade = smoothstep(-0.10, 0.0, d);
     col *= 1.0 - 0.35 * shade;
     if (a <= 0.0) return col;
-    vec3 stone = vec3(0.012, 0.022, 0.060);
+    vec3 stone = vec3(0.022, 0.040, 0.105);
     vec2 t = fract(p * 11.0) - 0.5;
     float star = star8(t, 0.27);
     stone += TEAL * 0.16 * smoothstep(0.03, -0.03, star);
@@ -441,7 +475,7 @@ vec3 frame(vec2 p, vec3 col, float glow) {
 }
 
 vec3 lamps(vec2 p, vec3 col) {
-    float side = h_scene.x * 0.62;
+    float side = h_scene.x * mix(0.62, 0.74, WIDE);
     for (float i = 0.0; i < 2.0; i++) {
         float s = i * 2.0 - 1.0;
         vec2 hook = vec2(s * side, 1.0);
@@ -465,7 +499,7 @@ vec3 lamps(vec2 p, vec3 col) {
 }
 
 vec3 picture(vec2 p) {
-    float fromFire = length((p - HEARTH - vec2(0, 0.22)) * vec2(1.0, 0.72));
+    float fromFire = length((p - HEARTH - vec2(0, 0.22)) * vec2(1.0 - 0.38 * WIDE, 0.72));
     float glow = exp(-fromFire * 2.7) * (0.55 + 0.75 * h_heat + 0.45 * h_swell);
 
     vec3 col = sky(p);
@@ -475,22 +509,26 @@ vec3 picture(vec2 p) {
     col += mix(EMBER, GOLD, 0.35) * glow * 0.20;
 
     vec3 backlight = mix(EMBER, GOLD, 0.6) * glow * 1.15;
+    vec2 f = flame(p);
+    vec3 fire = fireColour(f.y);
+    col += vec3(0.75, 0.84, 0.95) * snow(p, 0.0) * 0.5 * (1.0 - f.x);
     for (int i = 0; i <= DANCERS; i++) {
         if (i == int(h_behind + 0.5)) {
-            vec2 f = flame(p);
-            col = mix(col, fireColour(f.y), f.x * 0.96);
+            col = mix(col, fire, f.x * 0.96);
             col = brazier(p, col);
         }
-        if (i < DANCERS) col = dancer(p, col, i, backlight);
+        if (i < DANCERS) col = performer(p, col, i, backlight);
     }
     col += embers(p);
     col = lamps(p, col);
-    return frame(p, col, glow);
+    col += vec3(0.80, 0.88, 0.96) * snow(p + 5.3, 1.0) * 0.4;
+    col = frame(p, col, glow);
+    return mix(col, vec3(0.62, 0.79, 0.93), 0.5 * frost(p, h_scene.x));
 }
 
 void main() {
-    vec2 px = h_view.zw / iResolution.xy;
-    gPx = h_scene.y > 0.5 ? min(px.x, px.y) : max(px.x, px.y);
+    vec2 fit = h_view.zw / iResolution.xy;
+    gPx = h_scene.y > 0.5 ? min(fit.x, fit.y) : max(fit.x, fit.y);
     vec2 p = h_view.xy + (gl_FragCoord.xy - 0.5 * iResolution.xy) * gPx;
 
     float below = POOL - p.y;
@@ -505,5 +543,5 @@ void main() {
         col += GOLD * 0.35 * soft(below, 0.006);
     }
     col = col / (1.0 + 0.18 * max(col.r, max(col.g, col.b)));
-    fragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(0.88)), 1.0);
+    fragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(0.80)), 1.0);
 }
