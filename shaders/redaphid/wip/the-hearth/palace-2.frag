@@ -118,6 +118,9 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
 // The Hearth, palace 2: a wall of arches at night, a lamp and a figure in each, and the great fire in the middle.
 #define CW .300
 #define CH .400
+uniform float hp_dim, hp_front; // hearth-palace: how dark the build got, how far the returning light has come
+// 1 when lit. r is the order of going out, d the distance the returning light has to travel.
+float stillLit(float r,float d){ return 1.-smoothstep(r*.72,r*.72+.13,hp_dim)*(1.-smoothstep(d,d+.45,hp_front)); }
 
 vec3 costume(float k){ return k<.25?vec3(.02,.30,.34):k<.5?vec3(.05,.10,.42):k<.75?vec3(.62,.16,.035):vec3(.66,.42,.10); }
 
@@ -143,7 +146,10 @@ vec3 niche(vec2 p,float T,float wave){
   float cx=floor(p.x/CW+.5*odd+.5); vec2 id=vec2(cx,row);
   vec2 q=vec2(p.x-(cx-.5*odd)*CW,p.y-(row+.5)*CH);
   float r1=hash(id+3.1),r2=hash(id+8.7);
-  float lamp=.62+.55*wave+.10*sin(T*(.9+r1)+r2*40.)+.35*gHit+.2*gSlow;
+  // In a build the lamps go out one by one; on the drop the light runs back outward from the fire
+  float away=max(0.,length(vec2((cx-.5*odd)*CW,(row+.5)*CH+.2))-.25);
+  float on=stillLit(hash(id+5.3),away), crest=smoothstep(0.,.3,hp_front)*exp(-pow((hp_front-away-.45)/.40,2.));
+  float lamp=(.62+.55*wave+.10*sin(T*(.9+r1)+r2*40.)+.35*gHit+.2*gSlow)*mix(.07,1.,on)+.75*crest;
   float A=arch(q-vec2(0.,-.005),.096,.0);
   float ins=max(A,-.158-q.y);
 
@@ -153,7 +159,7 @@ vec3 niche(vec2 p,float T,float wave){
   vec3 wall=mix(vec3(.012,.040,.120),vec3(.012,.120,.135),smoothstep(-.02,.02,g.y));
   wall=mix(wall,vec3(.34,.10,.02),g.z*smoothstep(.19,.17,g.w));
   wall=mix(wall,vec3(.85,.52,.17)*.75,smoothstep(gPx*15.+.02,.02,g.x));
-  wall*=.38+1.1*fire+.25*wave;
+  wall*=(.38+.25*wave)*(.45+.55*on)+1.1*fire+.35*crest;
   wall+=vec3(.02,.05,.09)*smoothstep(-.6,1.,p.y);
   vec3 stone=vec3(.17,.105,.060)*(.45+1.5*fire+.3*wave)+vec3(.015,.035,.06);
   float panel=max(abs(q.x)-.137,abs(q.y-.004)-.176);
@@ -181,7 +187,7 @@ vec3 niche(vec2 p,float T,float wave){
   float chain=max(abs(q.x)-.0009,abs(q.y-.115)-.035);
   in0=mix(in0,vec3(.35,.2,.08),fill(chain));
   float body=length(lp*vec2(1.25,1.))-.0125;
-  in0=mix(in0,vec3(1.,.80,.42)*(.9+.4*lamp),fill(body));
+  in0=mix(in0,mix(vec3(.12,.07,.04),vec3(1.,.80,.42)*(.9+.4*lamp),on),fill(body));
   in0+=vec3(1.,.52,.14)*.55*lamp*exp(-ld*42.);
   col=mix(col,in0,fill(ins));
   col=mix(col,vec3(1.,.66,.24)*(.35+.65*lamp),line(max(A,-.166-q.y)-.004,.0032));

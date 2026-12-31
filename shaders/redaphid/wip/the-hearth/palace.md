@@ -37,3 +37,7 @@ start loops at `ZERO`, so that the compiler cannot unroll them. With separate ca
 A hissy build is louder than the bass drop after it, so loudness cannot find the drop. `hearth-ears` compares the
 bass with its own usual level. The swell starts when bass returns after at least 2.5 s away, at most once in 14 s.
 In a noisy room it may miss a drop, but noise did not make it fire at a wrong moment.
+
+In palace 2 and 5 the light itself carries the build. `hp_dim` remembers how far the bass has been away: lamps go out
+one by one (2), the windows fade (5). When the bass returns, `hp_front` travels outward from the fire at one picture
+unit a second and relights what it passes, so each lamp rises once. Both are 0 on wall tiles.

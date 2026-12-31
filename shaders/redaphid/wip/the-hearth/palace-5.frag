@@ -119,6 +119,14 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
 #define BAY .98
 #define SILL (-.235)
 #define GS 7.4
+uniform float hp_dim, hp_front; // hearth-palace: how dark the build got, how far the returning light has come
+// 1 when lit. r is the order of going out, d the distance the returning light has to travel.
+float stillLit(float r,float d){ return 1.-smoothstep(r*.72,r*.72+.13,hp_dim)*(1.-smoothstep(d,d+.45,hp_front)); }
+// The three windows differ: 0 mixed glass under a fan, 1 warm glass under a rose, 2 cool glass in tall sashes
+float kind(float b){ return mod(b,3.); }
+vec2 fireAt(float b,float T){ return vec2(.11*sin(T*.43+b*2.),.02+.05*sin(T*.31+b)); }
+// The light behind the glass sinks through a build. It returns at the middle window and runs outward
+float windowLight(float d){ return 1.-.86*smoothstep(.05,.80,hp_dim)*(1.-smoothstep(d,d+.55,hp_front)); }
 vec3 costume(float k){ return k<.25?vec3(.02,.30,.34):k<.5?vec3(.05,.10,.42):k<.75?vec3(.62,.16,.035):vec3(.66,.42,.10); }
 
 // A lit figure in a long dress; light comes from L (unit vector).
@@ -140,11 +148,12 @@ vec4 figure(vec2 q,float ph,vec3 cloth,vec2 L){
 
 
 // Colour of the glass at a point of the window. Lead lines are dark.
-vec3 glass(vec2 q,float blur,float T){
+vec3 glass(vec2 q,float blur,float T,float win){
   vec4 g=girih(q*GS+vec2(.5,.866),radians(63.+5.*sin(T*.17)),.055);
   vec2 u=q*GS+vec2(.5,.866);
   const vec2 LT=vec2(1.,1.7320508); vec2 a=mod(u,LT)-LT*.5,b=mod(u-LT*.5,LT)-LT*.5; vec2 loc=dot(a,a)<dot(b,b)?a:b,ctr=u-loc;
-  float pick=hash(floor(ctr*4.+.5)+5.);
+  float k=kind(win), pick=hash(floor(ctr*4.+.5)+5.+win*13.);
+  pick=k<.5?pick:k<1.5?pick*.62:.30+.70*pick;
   vec3 star=pick<.36?vec3(1.,.30,.04):pick<.68?vec3(.03,.62,.66):vec3(.03,.17,.85);
   vec3 field=mix(vec3(1.,.66,.16),vec3(.05,.42,.50),smoothstep(.35,.65,pick));
   vec3 c=mix(field,star,smoothstep(-.02-blur,.02+blur,g.y));
@@ -155,37 +164,46 @@ vec3 glass(vec2 q,float blur,float T){
 float windowShape(vec2 q){ return max(arch(q-vec2(0.,.26),.345,.10),SILL+.045-q.y); }
 
 vec3 picture(vec2 p,float T){
-  float bay=round(p.x/BAY); vec2 q=vec2(p.x-bay*BAY,p.y);
-  float glow=.82+.16*sin(T*.55+bay)+.30*gSlow+.55*gSwell;
-  // Where the fire stands behind the glass: the thrown light swings with it
-  vec2 L=vec2(.11*sin(T*.43+bay*2.),.02+.05*sin(T*.31+bay));
+  float bay=round(p.x/BAY), side=p.x<bay*BAY?-1.:1.; vec2 q=vec2(p.x-bay*BAY,p.y);
+  float glow=.82+.16*sin(T*.55+p.x/BAY)+.30*gSlow+.55*gSwell;
   float W=windowShape(q);
   bool wall=p.y>SILL;
-  // The floor: every ray goes from the fire through the glass and lands here
   float dep=max(SILL-p.y,0.), z=dep*2.+.02, persp=1./(1.+1.15*z);
-  vec2 hit=wall?q:vec2(L.x+(q.x*persp*1.16-L.x)*mix(1.,.90,z),SILL+.06+.86*z*(.88+.6*L.y));
-  float blur=wall?gPx*GS:.03+.22*z, in5=windowShape(hit), soft=wall?.026:.05;
-  vec3 gl=vec3(0); float sh=0.;
-  if(in5<.08){
-    gl=glass(hit,blur,T);
+  float blur=wall?gPx*GS:.03+.22*z, soft=wall?.026:.05;
+  vec3 gl=vec3(0), thrown=vec3(0); float sh=0.;
+  // The floor takes light from its own window and from the nearer neighbour, so the pools overlap
+  for(int i=ZERO;i<(wall?1:2);i++){
+    float b=bay+(i==0?0.:side), k=kind(b), x=p.x-b*BAY;
+    vec2 L=fireAt(b,T);
+    vec2 hit=wall?q:vec2(L.x+(x*persp*1.16-L.x)*mix(1.,.90,z),SILL+.06+.86*z*(.88+.6*L.y));
+    float in5=windowShape(hit);
+    if(in5>.08) continue;
+    gl=glass(hit,blur,T,b); sh=0.;
     // Shadows of the dancers between the fire and the glass, soft because they stand off it
-    float m=hit.x-L.x*.35<0.?-1.:1.; vec2 sq=(hit-vec2(m*.175+L.x*.35,SILL+.03))/.47;
-    if(sq.y<1.35) sh=smoothstep(soft,-soft,whole(dancer(sq,T*1.02+m*1.4+bay)));
+    float m=k>.5&&k<1.5?0.:hit.x-L.x*.35<0.?-1.:1.; vec2 sq=(hit-vec2(m*.175+L.x*.35,SILL+.03))/(m==0.?.60:.47);
+    if(sq.y<1.35) sh=smoothstep(soft,-soft,whole(dancer(sq,T*1.02+m*1.4+b*2.3)));
+    if(!wall){
+      float mull=abs(mod(hit.x+.069,.138)-.069);
+      thrown+=gl*smoothstep(.02+.05*z,-.03-.03*z,in5)*smoothstep(.002,.012+.018*z,mull)*(1.-.80*sh)*windowLight(.45*abs(b)+.25+.75*z);
+    }
   }
+  float back=windowLight(.45*abs(p.x)/BAY);
   vec3 col;
   if(wall){
     if(W<.0){
-      vec2 f=(q-vec2(L.x*.8,-.10))*vec2(1.5,.86);
-      float n=fbm(vec2(q.x*5.,q.y*3.-T*1.3));
-      float fire=exp(-dot(f,f)*(6.2-2.4*n)), light=.15+1.35*fire*(.70+.6*n)*glow;
+      vec2 f=(q-vec2(fireAt(bay,T).x*.8,-.10))*vec2(1.5,.86);
+      float n=fbm(vec2(q.x*5.+bay*7.,q.y*3.-T*1.3));
+      float fire=exp(-dot(f,f)*(6.2-2.4*n)), light=(.15+1.35*fire*(.70+.6*n)*glow)*back;
       light*=1.-.86*sh;
-      col=gl*light*1.25+vec3(1.,.50,.12)*.16*fire*glow*(1.-sh);
-      col+=gl*gHit*.22*step(.7,hash(floor(q*GS)));
-      // The window is five sashes under a fan
-      float mull=min(abs(mod(q.x+.069,.138)-.069),abs(q.y-.255)); if(q.y>.255) mull=min(abs(q.y-.255),abs(mod(atan(q.x,q.y-.255)+.2618,.5236)-.2618)*length(vec2(q.x,q.y-.255)));
-      col=mix(col,vec3(.045,.018,.008)+vec3(.22,.08,.02)*fire*glow,fill(mull-.0052));
+      col=gl*light*1.25+vec3(1.,.50,.12)*.16*fire*glow*back*(1.-sh);
+      col+=gl*gHit*.22*back*step(.7,hash(floor(q*GS)));
+      float k=kind(bay), bars=abs(mod(q.x+.069,.138)-.069), top=q.y-.255, mull=min(bars,abs(top));
+      if(q.y>.255&&k<.5) mull=min(abs(top),abs(mod(atan(q.x,top)+.2618,.5236)-.2618)*length(vec2(q.x,top)));
+      else if(q.y>.255&&k<1.5){ vec2 o=q-vec2(0.,.415); float l=length(o); mull=min(min(abs(top),abs(l-.125)),l<.125?max(abs(mod(atan(o.x,o.y)+.5236,1.0472)-.5236)*l,.03-l):1.); }
+      else if(k>1.5) mull=min(mull,abs(q.y-.02));
+      col=mix(col,vec3(.045,.018,.008)+vec3(.22,.08,.02)*fire*glow*back,fill(mull-.0052));
     } else {
-      float lit=glow*exp(-W*6.);
+      float lit=glow*back*exp(-W*6.);
       vec4 g=girih(p*13.+vec2(.5,.866),radians(66.),.05);
       col=mix(vec3(.020,.028,.062),vec3(.014,.058,.078),smoothstep(-.02,.02,g.y));
       col=mix(col,vec3(.60,.33,.10)*.8,smoothstep(gPx*13.+.018,.018,g.x)*.8);
@@ -194,32 +212,33 @@ vec3 picture(vec2 p,float T){
       col=mix(col,vec3(.06,.022,.010),line(W-.027,.0055));
     }
   } else {
-    vec3 thrown=gl*smoothstep(.02+.05*z,-.03-.03*z,in5);
-    float mull=abs(mod(hit.x+.069,.138)-.069); thrown*=smoothstep(.002,.012+.018*z,mull)*(1.-.80*sh);
     vec2 fl=vec2(p.x*persp*9.,z*7.); vec2 ft=abs(fract(fl)-.5);
     float joint=smoothstep(.49,.47,max(ft.x,ft.y));
     vec3 marble=vec3(.030,.034,.055)*(.8+.5*fbm(fl*1.7))*(.75+.25*joint);
-    col=marble+thrown*glow*(.92*exp(-z*.30))*(.72+.28*joint)*(.8+.35*vnoise(fl*2.));
-    col+=vec3(.9,.42,.10)*.10*exp(-dep*7.)*glow;
-    col=mix(col,vec3(1.,.60,.20)*.55*glow,line(dep-.004,.0035));
+    // The drop floods the floor with colour
+    col=marble+thrown*glow*(1.+1.5*gSwell)*(.92*exp(-z*.30))*(.72+.28*joint)*(.8+.35*vnoise(fl*2.));
+    col+=vec3(.9,.42,.10)*.10*exp(-dep*7.)*glow*back;
+    col=mix(col,vec3(1.,.60,.20)*.55*glow*(.3+.7*back),line(dep-.004,.0035));
   }
-  // Shafts of coloured light in the dusty air
+  // Shafts of coloured light in the dusty air, from the same two windows
   vec3 ray=vec3(0); float j=hash(p*913.)*.12;
-  for(int i=ZERO;i<6;i++){
-    float k=(float(i)+.5)/6.+j-.06; vec2 o=vec2(L.x,.16+L.y); vec2 sP=mix(q,o+(q-o)*.45,k); sP.y=max(sP.y,mix(sP.y,SILL+.10,.6*step(sP.y,SILL)));
-    float inn=smoothstep(.02,-.05,windowShape(sP)); if(inn>0.) ray+=mix(vec3(1.,.62,.24),vec3(.12,.46,.62),smoothstep(.35,.65,vnoise(sP*5.+bay*3.)))*inn*(1.-.6*k);
+  for(int i=ZERO;i<10;i++){
+    float n=float(i), near=step(n,4.5), b=bay+(near>.5?0.:side), k=(mod(n,5.)+.5)/5.+j-.06;
+    vec2 L=fireAt(b,T), o=vec2(L.x,.16+L.y), w=vec2(p.x-b*BAY,p.y), sP=mix(w,o+(w-o)*.45,k); sP.y=max(sP.y,mix(sP.y,SILL+.10,.6*step(sP.y,SILL)));
+    float inn=smoothstep(.02,-.05,windowShape(sP)); if(inn>0.) ray+=mix(vec3(1.,.62,.24),vec3(.12,.46,.62),smoothstep(.35,.65,vnoise(sP*5.+b*3.)))*inn*(1.-.6*k);
   }
   float dust=.6+.6*fbm(vec2(p.x*3.+T*.03,p.y*3.-T*.02));
-  col+=ray/6.*.26*glow*dust*smoothstep(-.02,.12,p.y>SILL?max(W,0.)+.03:.12);
+  col+=ray/5.*.24*glow*back*(1.+.8*gSwell)*dust*smoothstep(-.02,.12,p.y>SILL?max(W,0.)+.03:.12);
 
-  // One dancer in the thrown light
-  vec2 at=vec2(.05*sin(T*.37+bay*2.),-.735);
+  // One dancer in each window's light, each in another colour
+  vec2 L=fireAt(bay,T), at=vec2(.05*sin(T*.37+bay*2.),-.735);
   vec2 dq=(q-at)/.50;
   bool below=dq.y<.035; vec2 s2=vec2(dq.x/(1.+.5*max(-dq.y,0.))-L.x*dq.y*1.5,(.035-dq.y)*1.7+.035);
   if(abs(dq.x)<.62&&dq.y<1.35){
-    vec4 f=figure(below?s2:dq,T*1.02+2.+bay*1.7,vec3(.10,.05,.17),normalize(vec2(L.x*2.-at.x,.6)));
+    float k=kind(bay); vec3 dress=k<.5?vec3(.10,.05,.17):k<1.5?vec3(.02,.17,.19):vec3(.30,.075,.02);
+    vec4 f=figure(below?s2:dq,T*1.02+2.+bay*2.6,dress,normalize(vec2(L.x*2.-at.x,.6)));
     vec3 tint=mix(vec3(1.,.55,.18),vec3(.10,.50,.62),smoothstep(.3,.7,vnoise(vec2(q.x*6.+T*.2,q.y*4.))));
-    col=below?col*(1.-.75*f.a*smoothstep(1.2,.2,s2.y)):mix(col,f.rgb*(.55+.6*tint)*(.75+.3*glow),f.a);
+    col=below?col*(1.-.75*f.a*smoothstep(1.2,.2,s2.y)):mix(col,f.rgb*(.55+.6*tint)*(.75+.3*glow)*(.45+.55*back),f.a);
   }
   for(int i=ZERO;i<2;i++){ float k=float(i); vec2 s=p*(17.+9.*k)+vec2(T*.10,sin(T*.2+k)*.6-T*.05); float r=hash(floor(s)+k*7.);
     col+=vec3(1.,.72,.36)*.45*step(.80,r)*smoothstep(.07,.0,length(fract(s)-vec2(.2+.6*fract(r*31.),.2+.6*fract(r*83.))))*(.6+.4*sin(T*.7+r*90.)+1.2*gSpark); }
