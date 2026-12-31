@@ -72,7 +72,7 @@ const card = ({ id, name, line, label, status, link, many, manyChecked, synced, 
     el('div', { className: 'body' },
       el('h2', { textContent: name }),
       el('div', { className: 'marks' },
-        el('span', { className: `mark ${status}`, textContent: status === 'checked' ? 'flash checked: one screen' : 'rough' }),
+        el('span', { className: `mark ${status === 'checked' ? 'checked' : 'rough'}`, textContent: { checked: 'flash checked: one screen', redo: 'red check being redone' }[status] ?? 'rough' }),
         ...(label ? [el('span', { className: 'mark label', textContent: label })] : [])),
       el('p', { textContent: line }),
       ...(edges ? [el('p', { textContent: 'Once open, tap the left or right edge to step through the looks.' })] : []),
@@ -110,7 +110,7 @@ try {
   const render = (passed, which) => {
     const variants = listed.map((v) => {
       const valid = v.status === 'checked' && passed.has(v.check)
-      return { ...v, status: valid ? 'checked' : 'rough', manyChecked: valid && v.manyChecked }
+      return { ...v, status: valid ? 'checked' : v.status === 'redo' ? 'redo' : 'rough', manyChecked: valid && v.manyChecked }
     })
     const checked = variants.filter((v) => v.status === 'checked').length
     buttons[0].textContent = `All ${variants.length}`

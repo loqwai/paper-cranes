@@ -3,99 +3,71 @@
     "id": "palace-6",
     "name": "Winter Night",
     "line": "A big fire in a dark room. Snow, moonlight and saguaros outside the arches.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
-    "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "w": 1000,
     "h": 410,
     "label": "best on the projector",
-    "synced": true,
-    "pin": true,
-    "manyChecked": "at 240 bpm",
-    "check": "palace"
+    "pin": true
   },
   {
     "id": "palace-3",
     "name": "Star Floor",
     "line": "Two rings of dancers around the fire, on a star-tiled floor melting out of the snow.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
-    "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "w": 1000,
     "h": 410,
-    "synced": true,
-    "pin": true,
-    "manyChecked": "at 240 bpm",
-    "check": "palace"
+    "pin": true
   },
   {
     "id": "palace-1",
     "name": "Flame Dancers",
     "line": "The flames are the dancers, under a moonlit arch over a pool, with frost and snow outside.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 410,
-    "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
-    "synced": true,
-    "pin": true,
-    "manyChecked": "at 240 bpm",
-    "check": "palace"
+    "pin": true
   },
   {
     "id": "palace-2",
     "name": "Arcade",
     "line": "Lamp-lit arches with dancers, around one great fire.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 402,
-    "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
-    "synced": true,
-    "pin": true,
-    "manyChecked": "at 240 bpm",
-    "check": "palace"
+    "pin": true
   },
   {
     "id": "palace-4",
     "name": "Rooftops",
     "line": "Snowy roofs, a huge moon, a beacon fire, and dancers swinging fire.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 410,
-    "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
-    "synced": true,
-    "pin": true,
-    "manyChecked": "at 240 bpm",
-    "check": "palace"
+    "pin": true
   },
   {
     "id": "palace-5",
     "name": "Glass Window",
     "line": "Fire behind coloured glass, its light thrown across the floor.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "w": 1000,
     "h": 402,
-    "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
-    "synced": true,
-    "pin": true,
-    "manyChecked": "at 240 bpm",
-    "check": "palace"
+    "pin": true
   },
   {
     "id": "courtyard",
     "name": "Courtyard",
     "line": "Three dancers in winter coats around a great fire, in a snowy, moonlit palace courtyard.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show-courtyard.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-dance&controller=hearth-ears&grid=0",
-    "many": "https://hearth-show-courtyard.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-dance&controller=hearth-ears",
     "w": 1000,
-    "h": 410,
-    "synced": true,
-    "check": "courtyard",
-    "manyChecked": "in part"
+    "h": 410
   },
   {
     "id": "plasma",
@@ -112,7 +84,7 @@
     "id": "silk-1",
     "name": "Moon Silk",
     "line": "One dancer before a winter moon, a long fire-gold silk streaming round the scene.",
-    "status": "rough",
+    "status": "redo",
     "link": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-1&grid=0",
     "w": 1000,
     "h": 932,
@@ -122,7 +94,7 @@
     "id": "silk-2",
     "name": "Snowy Arcade",
     "line": "Dancers in lamplit arches under a snowy roof, moving one after another.",
-    "status": "rough",
+    "status": "redo",
     "link": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-2&grid=0",
     "w": 1000,
     "h": 932
@@ -131,13 +103,13 @@
     "id": "silk-3",
     "name": "Shadow Dancers",
     "line": "Two dancers by the fire, their giant shadows on the wall, snow outside.",
-    "status": "rough",
+    "status": "redo",
     "link": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-3&grid=0",
     "w": 1000,
     "h": 932
   },
   {
-    "status": "rough",
+    "status": "redo",
     "id": "silk-4",
     "name": "Winter Garden",
     "line": "Three dancers circle a fire, seen from above, with snow all round.",
@@ -146,7 +118,7 @@
     "h": 932
   },
   {
-    "status": "rough",
+    "status": "redo",
     "id": "silk-5",
     "name": "Whirling Skirt",
     "line": "One skirt opens until it fills the screen.",
@@ -158,136 +130,107 @@
     "id": "plasma-8",
     "name": "Living Marble",
     "line": "Fire and ice share the screen, meet at a gold line, and open on the drop.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-8&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true,
-    "check": "plasma",
-    "many": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-8&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
-    "manyChecked": "at 240 bpm",
-    "synced": true
+    "edges": true
   },
   {
     "id": "plasma-5",
     "name": "Event Horizon",
     "line": "A black hole with a ring of fire, in a cold blue sky.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true,
-    "check": "plasma",
-    "many": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
-    "manyChecked": "at 240 bpm",
-    "synced": true
+    "edges": true
   },
   {
     "id": "plasma-6",
     "name": "Silk Drift",
     "line": "Soft folds of ember light, drifting into blue.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true,
-    "check": "plasma",
-    "many": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
-    "manyChecked": "at 240 bpm",
-    "synced": true
+    "edges": true
   },
   {
     "id": "plasma-7",
     "name": "Winter Poster",
     "line": "Bold bands of fire and frost with dark outlines.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-7&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true,
-    "check": "plasma",
-    "warn": "One screen only: red flashing fails across phones."
+    "edges": true
   },
   {
     "id": "plasma-3",
     "name": "Fire and Ice Marble",
     "line": "Thin layers of fire and ice, gold where they touch.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true,
-    "check": "plasma",
-    "warn": "One screen only: red is close to the limit across phones."
+    "edges": true
   },
   {
     "id": "plasma-4",
     "name": "Aurora Over Coals",
     "line": "Flames on a bed of glowing coals, under northern lights.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true,
-    "check": "plasma",
-    "many": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
-    "manyChecked": "at 240 bpm",
-    "synced": true
+    "edges": true
   },
   {
     "id": "plasma-2",
     "name": "Coal in Winter",
     "line": "A burning coal with a cracking crust, against blue ice.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true,
-    "check": "plasma",
-    "warn": "One screen only: red is close to the limit across phones."
+    "edges": true
   },
   {
     "id": "plasma-1",
     "name": "Ember",
     "line": "A smooth ball of fire in a winter night, with ribbons of ice light drifting behind it.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks&grid=0",
     "w": 1000,
     "h": 846,
-    "edges": true,
-    "check": "plasma",
-    "many": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma",
-    "manyChecked": "at 240 bpm",
-    "synced": true
+    "edges": true
   },
   {
     "id": "coal-deep",
     "name": "Coal: Deep Winter",
     "line": "A small coal, far out in the ice.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&knob_5=0.25&knob_16=0.8&grid=0",
     "w": 1000,
-    "h": 998,
-    "check": "plasma"
+    "h": 998
   },
   {
     "id": "coal-wild",
     "name": "Coal: Wild Fire",
     "line": "The coal swells, twists and burns bright.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&knob_5=1&knob_4=0.3&knob_3=0.8&knob_7=1&grid=0",
     "w": 1000,
-    "h": 998,
-    "check": "plasma"
+    "h": 998
   },
   {
     "id": "coal-calm",
     "name": "Coal: Calm Eclipse",
     "line": "A calm, round coal inside a pale ring.",
-    "status": "checked",
+    "status": "redo",
     "link": "https://hearth-show-plasma.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/plasma-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&knob_3=0.1&knob_7=0.35&knob_8=0.4&knob_12=0.9&knob_5=0.5&grid=0",
     "w": 1000,
-    "h": 998,
-    "check": "plasma"
+    "h": 998
   }
 ]
