@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { layoutOf, viewOf } from './hearth-mosaic.js'
+import { layoutOf, stageOf, viewOf } from './hearth-mosaic.js'
 import { make } from './hearth-dance.js'
 
 describe('hearth mosaic', () => {
@@ -13,6 +13,13 @@ describe('hearth mosaic', () => {
         expect(nine[0]).toBeCloseTo(-one[0])
         expect(two[0] - one[0] - one[2]).toBeCloseTo(one[2] * 0.08)
         expect(one[1] + one[3] / 2).toBeCloseTo(1)
+    })
+
+    it('widens the scene for a landscape projector but never for a tile', () => {
+        const layout = layoutOf({ cols: 3, rows: 3, gap: 0.08 })
+        expect(stageOf(layout, 0, true, 16 / 9)).toEqual({ view: [0, 0, 32 / 9, 2], half: 16 / 9 })
+        expect(stageOf(layout, 5, true, 16 / 9)).toEqual({ view: viewOf(layout, 5), half: layout.width / 2 })
+        expect(stageOf(layout, 0, true, 0.4).half).toBe(layout.width / 2)
     })
 })
 

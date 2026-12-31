@@ -9,7 +9,8 @@
  *   tile=1..N   this phone's spot, counted left to right, top to bottom. Absent: whole scene plus the grid.
  *   cols, rows  mosaic size (3 x 3)
  *   gap         dead space between two screens, as a share of one screen's width (0.08)
- *   grid=0      whole scene without the "tap your spot" grid
+ *   grid=0      whole scene without the "tap your spot" grid. On a landscape screen (a projector) the scene
+ *               widens to fill it instead of standing in the middle.
  *   clock       hold the shared clock at this many seconds (tests and stills)
  *
  * There is no pairing. Every phone works out the same scene from the same clock, so nothing here may
@@ -157,6 +158,13 @@ const makeGrid = ({ layout, isWhole, claim, release }) => {
     return show
 }
 
+// What the shader needs to place itself: the view, and half the width of the whole scene.
+export const stageOf = (layout, tile, projector, aspect) => {
+    if (tile) return { view: viewOf(layout, tile), half: layout.width / 2 }
+    if (!projector || aspect * 2 <= layout.width) return { view: viewOf(layout, 0), half: layout.width / 2 }
+    return { view: [0, 0, aspect * 2, 2], half: aspect }
+}
+
 export function make(cranes) {
     const params = new URLSearchParams(location.search)
     const number = (name, fallback) => {
@@ -186,7 +194,8 @@ export function make(cranes) {
         return ((Date.now() + offset) / 1000) % DAY
     }
 
-    if (params.get('grid') !== '0' && params.get('embed') !== 'true') {
+    const projector = params.get('grid') === '0' || params.get('embed') === 'true'
+    if (!projector) {
         let show
         const choose = (next) => {
             tile = next
@@ -208,11 +217,12 @@ export function make(cranes) {
     // Scroll positions are wrapped here, in doubles: a day of seconds times a rate is too coarse for a phone's floats.
     return () => {
         const time = held ?? sharedSeconds()
+        const { view, half } = stageOf(layout, tile, projector, innerWidth / innerHeight)
         return {
             h_time: time,
             h_scroll: [(time * 1.15) % 256, (time * 0.35) % 256, (time * 0.11) % 256, time % (Math.PI * 64)],
-            h_view: viewOf(layout, tile),
-            h_scene: [layout.width / 2, tile ? 1 : 0],
+            h_view: view,
+            h_scene: [half, tile ? 1 : 0],
         }
     }
 }
