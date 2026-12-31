@@ -80,7 +80,7 @@ float map(vec3 p) {
 }
 
 vec3 fire(float x) {
-    vec3 c = mix(vec3(0.010, 0.004, 0.006), vec3(0.42, 0.080, 0.010), smoothstep(0.0, 0.32, x));
+    vec3 c = mix(vec3(0.010, 0.004, 0.006), vec3(0.42, 0.055, 0.008), smoothstep(0.0, 0.32, x));
     c = mix(c, vec3(1.0, 0.33, 0.04), smoothstep(0.25, 0.58, x));
     c = mix(c, vec3(1.0, 0.68, 0.22), smoothstep(0.5, 0.82, x));
     return mix(c, vec3(1.0, 0.89, 0.62), smoothstep(0.8, 1.15, x));

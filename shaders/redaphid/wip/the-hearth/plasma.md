@@ -8,7 +8,7 @@ https://2cb.pw/hearth always opens the newest draft. It points at `/draft` on th
 
 `?shader=redaphid/wip/the-hearth/plasma-1&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks`
 
-Tap the left or right edge of the screen, or press the arrow keys, for the next look (`controllers/hearth-looks.js`). This is off on a mosaic tile and on the spot grid.
+Tap the left or right edge of the screen, or press the arrow keys, for the next look (`controllers/hearth-looks.js`). This is off on a mosaic tile and on the spot grid. A step lets go of the knobs in the link, so a preset does not leak into the next look.
 
 For a mosaic, use `&tile=1` to `&tile=9` on nine phones. See `the-hearth.md` for the other mosaic settings.
 

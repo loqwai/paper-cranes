@@ -64,6 +64,12 @@ export function make(cranes) {
         cranes.shader = code
         const url = new URL(location.href)
         url.searchParams.set('shader', FOLDER + file)
+        // A preset in the link belongs to the look it was made for. The page reads the link once, so its knobs
+        // are let go here too. A knob moved by hand since then stays.
+        for (const key of [...url.searchParams.keys()].filter(key => /^knob_\d+$/.test(key))) {
+            url.searchParams.delete(key)
+            if (!(key in cranes.manualFeatures)) cranes.manualFeatures[key] = undefined
+        }
         history.replaceState(history.state, '', url)
     }
     addEventListener('keydown', event => {
