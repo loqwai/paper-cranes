@@ -79,6 +79,6 @@ Large areas follow loudness over about a second (`h_heat`) and one long rise whe
 
 ## Traps
 
-Dark ember must stay below 0.80 red in the finished picture (red over red plus green plus blue). At 0.80 a nearly still area flips in and out of saturated red, and the flash counter reads it as red flashing. `plasma-7` failed on two mosaic tiles that way.
+Measure saturated red in linear light. In screen values these oranges look safely below the 0.80 line, in linear light most of the fire scale from ember to orange is above it. So anything that pulses in the fire counts as red flashing, and the kick must stay on thin lines there.
 
 Thin layers over the whole frame flash as they sweep past. The first `plasma-3` ran on the same clock as the orb and flashed 39% of the screen. It has its own slow clock, `p_pour`.
