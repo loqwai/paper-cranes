@@ -23,7 +23,9 @@
   article img { display: block; width: 100%; height: auto; background: #0b0807 }
   .body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1 }
   h2 { font-size: 23px; line-height: 1.15; overflow-wrap: anywhere }
-  .mark { align-self: flex-start; font-size: 15px; font-weight: 600; border-radius: 99px; padding: 3px 11px; border: 2px solid }
+  .mark { font-size: 15px; font-weight: 600; border-radius: 99px; padding: 3px 11px; border: 2px solid }
+  .marks { display: flex; flex-wrap: wrap; gap: 8px }
+  .label { color: #8fd8ff }
   .rough { color: #ffc46b; border-style: dashed }
   .checked { color: #6fe3a1 }
   .body p { color: #d9c7a8 }
@@ -58,14 +60,16 @@ const el = (tag, props = {}, ...kids) => {
   return node
 }
 
-const card = ({ id, name, line, status, link, many, w, h }, i) => {
+const card = ({ id, name, line, label, status, link, many, w, h }, i) => {
   const src = `sheets/${id}.webp`
-  const img = el('img', { loading: i < 2 ? 'eager' : 'lazy', alt: `Contact sheet: ${name}`, width: w, height: h, src })
+  const img = el('img', { loading: i < 2 ? 'eager' : 'lazy', alt: `Pictures of ${name}`, width: w, height: h, src })
   return el('article', { id },
     el('a', { href: src, ariaLabel: `Full contact sheet, ${name}` }, img),
     el('div', { className: 'body' },
       el('h2', { textContent: name }),
-      el('span', { className: `mark ${status}`, textContent: status === 'checked' ? 'flash checked' : 'rough' }),
+      el('div', { className: 'marks' },
+        el('span', { className: `mark ${status}`, textContent: status === 'checked' ? 'flash checked' : 'rough' }),
+        ...(label ? [el('span', { className: 'mark label', textContent: label })] : [])),
       el('p', { textContent: line }),
       el('div', { className: 'buttons' },
         el('a', { className: 'go', href: link, textContent: many ? 'One screen' : 'Open' }),

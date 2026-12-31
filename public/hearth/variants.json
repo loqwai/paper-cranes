@@ -1,13 +1,13 @@
 [
   {
     "id": "plasma",
-    "name": "Plasma draft",
-    "line": "The newest draft: living fire in a glass orb, in a teal night. Still changing.",
+    "name": "Plasma",
+    "line": "Always the newest draft.",
     "status": "rough",
     "link": "https://2cb.pw/hearth",
     "pin": true,
     "w": 1000,
-    "h": 1044
+    "h": 460
   },
   {
     "id": "palace-6",
@@ -17,7 +17,29 @@
     "link": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace&grid=0",
     "many": "https://hearth-palace.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-6&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
     "w": 1000,
-    "h": 950
+    "h": 950,
+    "label": "best on the projector",
+    "pin": true
+  },
+  {
+    "status": "rough",
+    "id": "silk-4",
+    "name": "Garden From Above",
+    "line": "Three whirling dancers circle the fire, ribbons looping behind them.",
+    "link": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-4&grid=0",
+    "many": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-4",
+    "w": 1000,
+    "h": 870
+  },
+  {
+    "status": "rough",
+    "id": "silk-5",
+    "name": "Whirling Skirt",
+    "line": "One skirt slowly opens into a mandala as big as the wall.",
+    "link": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-5&grid=0",
+    "many": "https://hearth-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-5",
+    "w": 1000,
+    "h": 870
   },
   {
     "id": "courtyard",
