@@ -146,7 +146,7 @@ void main() {
     x = x * (0.30 + 0.70 * dusk) - p_light.x * 0.08 + p_light.z * 0.14;
     vec3 col = fire(clamp(x, 0.0, 0.88)) * min(FIRE_GLOW, 1.25) * hot;
     float chill = 0.10 + 0.42 * strand + 0.20 * waves * exp(-far * 0.6) + 0.5 * band + 0.10 * p_light.z + 0.20 * lit * strand;
-    col += ice(clamp(chill * (0.30 + 0.70 * dusk) + 0.26 * SNAP * pow(strand, 6.0) * smoothstep(0.55, 0.75, noise(uv * 5.0 + 20.0)), 0.0, 1.05)) * COLD_GLOW * cool;
+    col += ice(clamp(chill * (0.30 + 0.70 * dusk) + (h_scene.y > 0.5 ? 0.08 : 0.26) * SNAP * pow(strand, 6.0) * smoothstep(0.55, 0.75, noise(uv * 5.0 + 20.0)), 0.0, 1.05)) * COLD_GLOW * cool;
 
     // His four-pointed stars, on the frost.
     vec2 grid = p / 0.17, id = floor(grid);

@@ -126,15 +126,15 @@ void main() {
 
     float x = 0.24 + 0.62 * (1.0 - exp(-0.42 * rank)) + 0.11 * (1.0 - depth) + band - p_light.x * 0.08 + p_light.z * 0.16;
     vec3 col = fire(clamp(x + 0.10 * ember, 0.0, 0.84)) * min(FIRE_GLOW, 1.25) * hot;
-    col += ice(clamp(x + (0.16 + 0.6 * SNAP) * needle, 0.0, 1.02)) * COLD_GLOW * 1.1 * (1.0 - hot);
+    col += ice(clamp(x + (0.16 + (h_scene.y > 0.5 ? 0.15 : 0.6) * SNAP) * needle, 0.0, 1.02)) * COLD_GLOW * 1.1 * (1.0 - hot);
     col *= mix(0.03, 1.0, ink);
 
     // Beside the ink, a bright cut edge that takes the kick band by band.
     float cut = smoothstep(0.016, 0.007, edge) * ink;
     vec3 leaf = hot > 0.5 ? vec3(1.0, 0.74, 0.30) : vec3(0.62, 0.88, 1.0);
-    col += leaf * cut * (0.12 + 0.12 * LOUD + 1.3 * lit);
+    col += leaf * cut * (0.12 + 0.12 * LOUD + (h_scene.y > 0.5 ? 0.2 : 1.3) * lit);
     float seam = abs(warm) / slope;
-    col += vec3(1.0, 0.72, 0.28) * exp(-seam * 120.0) * (0.55 + 0.9 * RIM_HIT);
+    col += vec3(1.0, 0.72, 0.28) * exp(-seam * 120.0) * (0.55 + (h_scene.y > 0.5 ? 0.25 : 0.9) * RIM_HIT);
 
     float snow = motes(p, 0.15, -1.0, 3.0) + 0.7 * motes(p * 1.03 + 5.0, 0.085, -1.0, 17.0);
     col += vec3(0.80, 0.92, 1.0) * snow * (1.0 - hot) * GLINT;

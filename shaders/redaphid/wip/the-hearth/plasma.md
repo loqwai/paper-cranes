@@ -81,4 +81,6 @@ Large areas follow loudness over about a second (`h_heat`) and one long rise whe
 
 Measure saturated red in linear light. In screen values these oranges look safely below the 0.80 line, in linear light most of the fire scale from ember to orange is above it. So anything that pulses in the fire counts as red flashing, and the kick must stay on thin lines there.
 
+On a tile everything is magnified, so a line that is thin on one screen is a wide area there. `plasma-3`, `5`, `7` and `9` give the kick or snap less light when `h_scene.y` is 1.
+
 Thin layers over the whole frame flash as they sweep past. The first `plasma-3` ran on the same clock as the orb and flashed 39% of the screen. It has its own slow clock, `p_pour`.
