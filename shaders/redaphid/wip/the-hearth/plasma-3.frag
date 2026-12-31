@@ -34,6 +34,7 @@ uniform vec4 p_turn;    // two turning angles, flow, falling clock
 uniform vec4 p_fold;    // three slow fold offsets, fold density
 uniform vec4 p_shape;   // fold strength, softness, lens, reach of the fire
 uniform vec4 p_ring;    // ring radius, radiation phase, colour spin phase, where the void begins
+uniform float p_pour;   // the slow clock the marble is poured on
 uniform vec4 p_light;   // warm depth, drop flare, bright lift, beat punch
 
 out vec4 fragColor;
@@ -58,7 +59,7 @@ float hash(vec2 p) {
 }
 
 float folds(vec3 p) {
-    vec3 q = p * p_fold.w * (1.0 + p_fold.x * 0.3) + p_turn.z;
+    vec3 q = p * p_fold.w * (1.0 + p_fold.x * 0.3) + p_pour;
     float one = sin(q.x + p_fold.x + sin(q.z + p_fold.y + sin(q.y + p_fold.z)));
     vec3 h = q * 0.5 + p_fold.yzx;
     return tanh((one + 0.5 * sin(h.x + sin(h.z + sin(h.y)))) * 0.6);
@@ -99,9 +100,9 @@ void main() {
     vec2 q = rot(pull * 0.5) * uv * (1.0 - pull * 0.3);
 
     // Folds bent by folds bent by folds: marble that never stops being poured.
-    vec3 a = vec3(q * 0.95, 0.4 + 0.3 * sin(p_turn.x));
+    vec3 a = vec3(q * 0.95, 0.4 + 0.25 * sin(p_pour * 0.5));
     vec2 one = vec2(folds(a), folds(a.yxz + 3.1));
-    vec3 b = vec3(q * 1.25 + 0.30 * p_shape.x * one, 2.0 + 0.3 * sin(p_turn.y));
+    vec3 b = vec3(q * 1.25 + 0.30 * p_shape.x * one, 2.0 + 0.25 * cos(p_pour * 0.5));
     vec2 two = vec2(folds(b), folds(b.yxz + 1.7));
     float pour = folds(vec3(q * 1.15 + 0.26 * p_shape.x * two + 0.1 * one, 5.0));
     float grain = folds(vec3(q * 5.5 + 1.1 * two + 0.8 * one, 7.0));

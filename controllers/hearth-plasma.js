@@ -29,6 +29,7 @@ const CLOCKS = {
     wave: [k => mix(0.05, 0.45, k(6)) * TAU, TAU],
     spin: [k => k(2) * 0.6, TAU],
     fall: [() => 1, 256],
+    pour: [k => 0.05 + 0.10 * k(11), TAU * 2],
 }
 
 // A day holds a whole number of turns, so the shared clock has no seam at midnight.
@@ -67,7 +68,7 @@ export function make() {
                 ? onSharedClock(features.h_time ?? 0, speed(place), period)
                 : (phase[name] + speed(place) * pace * dt) % period
         }
-        const { turnA, turnB, flow, drift, evolve, wave, spin, fall } = phase
+        const { turnA, turnB, flow, drift, evolve, wave, spin, fall, pour } = phase
         const breath = Math.sin((TAU * (features.h_time ?? 0)) / 18)
 
         return {
@@ -90,6 +91,7 @@ export function make() {
                 mix(0.10, 0.40, place(5)) + (tiled ? 0.012 * breath : 0.05 * (heat - 0.3) + 0.05 * (features.h_swell ?? 0)),
             ],
             p_ring: [mix(0.15, 0.55, place(12)), wave, spin, mix(0.45, 0.95, place(16))],
+            p_pour: pour, // for thin layers over the whole frame, where flow would sweep them past too fast
             p_light: [light(4), mix(0, 1.6, light(13)), light(14), light(15)],
         }
     }
