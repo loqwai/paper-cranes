@@ -105,6 +105,19 @@ describe('decadence-dj', () => {
     expect(flashesIn(r.frames).length).toBeGreaterThan(12)
   })
 
+  it('throws the shards once, however fast he taps', () => {
+    const thrown = (rate) => {
+      delete globalThis.__decadenceStory
+      const r = rig()
+      r.run(8, { dj_on: 1, dj_drop: 0 })
+      const from = r.frames.at(-1)
+      const to = r.run(1.5, (t) => ({ dj_on: 1, dj_drop: 1 + Math.floor(t * rate) }))
+      return to.out.ds_blow - from.out.ds_blow - (to.o.ds_blow - from.o.ds_blow)
+    }
+    expect(thrown(20)).toBeGreaterThan(0.2)
+    expect(thrown(20)).toBeCloseTo(thrown(0), 2)
+  })
+
   it('only ever moves forward, whatever the faders do', () => {
     const r = rig()
     r.run(120, (t) => ({ dj_on: t % 30 < 25 ? 1 : 0, dj_act: Math.floor(t / 4) % 7, dj_drop: Math.floor(t / 11), dj_speed: Math.floor(t * 3) % 2, dj_energy: Math.floor(t * 2) % 2 }))

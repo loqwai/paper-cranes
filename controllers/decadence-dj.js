@@ -12,7 +12,9 @@
  *   dj_beat    any number that changes whenever the server is heard; still for 15 s = the DJ is gone
  *
  * PRECEDENCE  his drop > the midnight countdown > his act > the story.
- * FLASHES     his taps and the mic's kicks share one budget of 3 a second while a drop is showing.
+ * FLASHES     his taps and the mic's kicks share one budget of 3 a second while a drop is showing. Shards
+ *             that sweep past a spot too fast flicker it just the same, so a drop throws them hard once,
+ *             and taps close behind it kick the picture without throwing again.
  * FORWARD     phases only gain; the glass is one phase too: 0..1 it empties, 1..2 it turns over, and
  *             an empty glass at half a turn is a full one at none, so 2 is 0.
  */
@@ -47,7 +49,7 @@ export function makeDj() {
   const fader = { energy: 0, hue: 0, speed: 0 }                // -1..1, 0 neutral
   const ahead = Object.fromEntries(PHASES.map((k) => [k, 0])), last = {}
   let glass = null, turning = 0                                // the glass's own phase and speed while he holds an act
-  let holdT = 0, burst = 0, drop = 0, flashes = [], tapAt = -9, punch = 0, punchT = 9, lastKick = 0
+  let holdT = 0, burst = 0, surge = 0, surgeAt = -9, drop = 0, flashes = [], tapAt = -9, punch = 0, punchT = 9, lastKick = 0
 
   const listen = (f, dt) => {
     beatAge = f.dj_beat === beat && Number.isFinite(beat) ? beatAge + dt : 0
@@ -69,13 +71,21 @@ export function makeDj() {
     if (tapped) {
       if (holdT === 0 && drop < 0.05) flashes = []              // the first tap never waits
       holdT = HOLD
-      if (flashes.length < PER_SECOND && time - tapAt >= 0.34) { tapAt = time; burst = 1; flash(1) }
+      if (flashes.length < PER_SECOND && time - tapAt >= 0.34) {
+        const first = time - surgeAt > 2
+        if (first) { surgeAt = time; surge = 1 }
+        tapAt = time
+        burst = Math.max(burst, first ? 1 : 0.35)
+        flash(first ? 1 : 0.6)
+      }
     }
     const kicked = o.ds_kick > lastKick + 0.15
     lastKick = o.ds_kick
     if (kicked && drop > 0.05 && time - tapAt > 1 && flashes.every((t) => time - t > 0.4)) flash(o.ds_kick)
     holdT = Math.max(0, holdT - dt)
-    burst = Math.max(0, burst - dt / 5)
+    burst = Math.max(0, burst - dt / 3)
+    surge *= Math.exp(-dt / 0.3)
+    if (surge < 1e-3) surge = 0
     drop += ((holdT > 0 ? 1 : 0) - drop) * ease(dt, holdT > 0 ? 0.1 : 1.5)
     if (holdT === 0 && drop < 1e-3) drop = 0
   }
@@ -126,8 +136,9 @@ export function makeDj() {
     for (const k of PHASES) {
       const step = o['ds_' + k] - (last[k] ?? o['ds_' + k])
       last[k] = o['ds_' + k]
-      if (speed !== 1) ahead[k] += step * (speed - 1)
-      if (k === 'blow' && burst > 0) ahead[k] += dt * burst * (0.5 + 0.5 * drop)
+      const rate = k === 'blow' ? Math.min(speed, 1.25) : speed
+      if (rate !== 1) ahead[k] += step * (rate - 1)
+      if (k === 'blow' && surge > 0) ahead[k] += dt * surge
       out['ds_' + k] = o['ds_' + k] + ahead[k]
     }
 
@@ -154,7 +165,8 @@ export function makeDj() {
     if (drop > 0) {
       for (const k of LEVELS) out['ds_' + k] = mix(out['ds_' + k], ACTS[SHATTER].p[k], drop)
       out.ds_kick = mix(out.ds_kick, punch * (1 - Math.min(1, punchT / 0.38)) ** 3, Math.min(1, drop * 4))
-      out.ds_burst = Math.max(o.ds_burst, burst)
+      out.ds_snare *= 1 - 0.7 * drop
+      out.ds_burst = Math.max(o.ds_burst * (1 - drop), burst)
     }
     return out
   }
@@ -170,8 +182,9 @@ export function makeDj() {
 }
 
 // The live link belongs to decadence-live.js. A sticker plays on without it, and a link that sets
-// dj_on itself is a test that no live show should overrule.
+// dj_on itself is a test that no live show should overrule. The address is worked out here at run time
+// because Vite answers 500 for this whole file when a written-out import is missing.
 export const listenLive = () => {
   if (typeof location === 'undefined' || new URLSearchParams(location.search).has('dj_on')) return
-  import('./decadence-live.js').then((m) => m.connect()).catch((e) => console.warn('no live DJ:', e.message))
+  import(/* @vite-ignore */ new URL('./decadence-live.js', import.meta.url).href).then((m) => m.connect()).catch((e) => console.warn('no live DJ:', e.message))
 }
