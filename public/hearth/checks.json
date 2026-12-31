@@ -56,5 +56,31 @@
       "assets/AudioProcessor.js": "697c587469865cfabccd49d11fa62c384e5cfb5f7a3439d7586e25ab9050651b",
       "assets/shaderLoader.js": "6d67c60685b39f3c00d5f105e4e313503c207e5b98ec019221796dfef3470f82"
     }
+  },
+  "silk": {
+    "base": "https://hearth-show-silk.paper-cranes-visuals.pages.dev",
+    "commit": "12a6f3b9",
+    "files": {
+      "controllers/hearth-ears.js": "b6dc3b14fd2504b285c2f28434128cb8238cf7e3e89867af7fb589ec0802cc62",
+      "controllers/hearth-mosaic.js": "73c8184d1f83c54517a121d8f8338969fe8054409c943f57401e924473a177e2",
+      "controllers/hearth-silk-1.js": "c0a5b065fc0115c9ca6b220621fc419fcb969a87bcec794f5f9853090e086185",
+      "controllers/hearth-silk-2.js": "75fa6e0f7f3861233754d6db3b0a2d5597192f570d82a91f8fd66874988d94e3",
+      "controllers/hearth-silk-3.js": "e3e876ca2091fcc404bbd5c412d06c1257da43c00e3b012702ac8ab2d02ee8bc",
+      "controllers/hearth-silk-4.js": "93fc3ea5e9373522e235d77e8c17e3125c44f7c1c094360f0305e6c1961751b4",
+      "controllers/hearth-silk-5.js": "9e418abb3a0e8c8f56ff9ff428b9571e73fac5f724f6717a6e74f81eed870c9e",
+      "controllers/hearth-silk-body.js": "32ff32aefa6eceab12868803ae6d52a79171129e6d08736a3a246b950269bdca",
+      "controllers/hearth-silk-cloth.js": "03e944abd601756c1c9842b3c429bfd456e96b7349c4cdf31d4dd58391e164d7",
+      "controllers/hearth-silk-ember.js": "cf1ee6c87dff7e87db0cdf26ae6714ccf6550c59cd4c1afeae08ed94f1adf776",
+      "controllers/wavelet-ease.js": "a959fd932e1da33b13f292118e6893e57428af396fb89b682b305cf6be0a23c4",
+      "shaders/redaphid/wip/the-hearth/silk-1.frag": "ce89abb09906a310a28eed19a931f9f9a78c6926372645f2475ecd7efd6c16e8",
+      "shaders/redaphid/wip/the-hearth/silk-2.frag": "4d776b731c1c8a5e47f8ba80e1163cbd45cd6099e09d7d6ca8f8748690ad6d90",
+      "shaders/redaphid/wip/the-hearth/silk-3.frag": "c3c2589a0f13f31570e551f53fe52d6f24bbb0d4a395e441d4e2e237ed4e21c6",
+      "shaders/redaphid/wip/the-hearth/silk-4.frag": "2c1ddc76cb04cc6d38d855664cff7499661c1c3e1dfc7a8d76358cc7cd588e6e",
+      "shaders/redaphid/wip/the-hearth/silk-5.frag": "4c5f344cbed65fd23675d1a64f9b62c0e9f943244f8e5fd34e3d1dca672c479a",
+      "assets/index.js": "dfbcac4a1364e353524ef1ae760871d41bb46083198b8be6953adc5af432c070",
+      "assets/Visualizer.js": "32a46911ec23bf4d9a221d6202711abd6c43086c74c2c31fe5527c13a9182061",
+      "assets/AudioProcessor.js": "697c587469865cfabccd49d11fa62c384e5cfb5f7a3439d7586e25ab9050651b",
+      "assets/shaderLoader.js": "6d67c60685b39f3c00d5f105e4e313503c207e5b98ec019221796dfef3470f82"
+    }
   }
 }

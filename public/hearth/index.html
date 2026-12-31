@@ -23,7 +23,7 @@
   article img { display: block; width: 100%; height: auto; background: #0b0807 }
   .body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1 }
   h2 { font-size: 23px; line-height: 1.15; overflow-wrap: anywhere }
-  .mark { font-size: 15px; font-weight: 600; border-radius: 99px; padding: 3px 11px; border: 2px solid }
+  .mark { font-size: 15px; font-weight: 600; border-radius: 17px; padding: 3px 11px; border: 2px solid }
   .marks { display: flex; flex-wrap: wrap; gap: 8px }
   .label { color: #8fd8ff }
   .body .warn { color: #ffd0b8; border-left: 4px solid #ff6b4a; padding-left: 10px }
@@ -47,7 +47,7 @@
     <button data-show="all" aria-pressed="true">All</button>
     <button data-show="checked" aria-pressed="false">Flash checked</button>
   </div>
-  <p class="small">Rough: not fully checked for flashing yet.<br>Red check being redone: our test for red flashing was wrong. Treat these as not checked.</p>
+  <p class="small">Rough: not fully checked for flashing yet.<br>Red check being redone: our test for red flashing was wrong. Treat these as not checked.<br>Flash checked: passed on a computer with fast music, only for the views the card names.</p>
 </header>
 <main id="grid"><p id="note">Loading…</p></main>
 <script type="module">
@@ -64,7 +64,7 @@ const el = (tag, props = {}, ...kids) => {
   return node
 }
 
-const card = ({ id, name, line, label, status, link, many, manyChecked, synced, warn, edges, w, h }, i) => {
+const card = ({ id, name, line, label, status, link, many, manyChecked, synced, checkedFor, warn, edges, w, h }, i) => {
   const src = `sheets/${id}.webp`
   const img = el('img', { loading: i < 2 ? 'eager' : 'lazy', alt: `Pictures of ${name}`, width: w, height: h, src })
   return el('article', { id },
@@ -72,7 +72,7 @@ const card = ({ id, name, line, label, status, link, many, manyChecked, synced, 
     el('div', { className: 'body' },
       el('h2', { textContent: name }),
       el('div', { className: 'marks' },
-        el('span', { className: `mark ${status === 'checked' ? 'checked' : 'rough'}`, textContent: { checked: 'flash checked: one screen', redo: 'red check being redone' }[status] ?? 'rough' }),
+        el('span', { className: `mark ${status === 'checked' ? 'checked' : 'rough'}`, textContent: { checked: `flash checked: ${checkedFor ?? 'one screen'}`, redo: 'red check being redone' }[status] ?? 'rough' }),
         ...(label ? [el('span', { className: 'mark label', textContent: label })] : [])),
       el('p', { textContent: line }),
       ...(edges ? [el('p', { textContent: 'Once open, tap the left or right edge to step through the looks.' })] : []),

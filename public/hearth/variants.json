@@ -84,47 +84,57 @@
     "id": "silk-1",
     "name": "Moon Silk",
     "line": "One dancer before a winter moon, a long fire-gold silk streaming round the scene.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-1&grid=0",
     "w": 1000,
     "h": 932,
-    "warn": "Many phones: can flash too much. A fix is coming."
+    "warn": "Many phones: can flash too much. A fix is coming.",
+    "check": "silk",
+    "checkedFor": "projector. Phones still being checked"
   },
   {
     "id": "silk-2",
     "name": "Snowy Arcade",
     "line": "Dancers in lamplit arches under a snowy roof, moving one after another.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-2&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-2&grid=0",
     "w": 1000,
-    "h": 932
+    "h": 932,
+    "check": "silk",
+    "checkedFor": "projector. Phones still being checked"
   },
   {
     "id": "silk-3",
     "name": "Shadow Dancers",
     "line": "Two dancers by the fire, their giant shadows on the wall, snow outside.",
-    "status": "redo",
+    "status": "checked",
     "link": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-3&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-3&grid=0",
     "w": 1000,
-    "h": 932
+    "h": 932,
+    "check": "silk",
+    "checkedFor": "projector. Phones still being checked"
   },
   {
-    "status": "redo",
+    "status": "checked",
     "id": "silk-4",
     "name": "Winter Garden",
     "line": "Three dancers circle a fire, seen from above, with snow all round.",
     "link": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-4&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-4&grid=0",
     "w": 1000,
-    "h": 932
+    "h": 932,
+    "check": "silk",
+    "checkedFor": "projector. Phones still being checked"
   },
   {
-    "status": "redo",
+    "status": "checked",
     "id": "silk-5",
     "name": "Whirling Skirt",
     "line": "One skirt opens until it fills the screen.",
     "link": "https://hearth-show-silk.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/silk-5&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-5&grid=0",
     "w": 1000,
-    "h": 932
+    "h": 932,
+    "check": "silk",
+    "checkedFor": "projector. Phones still being checked"
   },
   {
     "id": "plasma-8",
