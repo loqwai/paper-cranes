@@ -1,8 +1,9 @@
 /**
  * decadence-dj: lets a DJ steer the Sands of Eternity story on every sticker phone at once.
  *
- * Not a stage of its own: decadence-tag lays it over the story it already runs. The story underneath
- * is never touched, it plays on unseen. With no DJ every value passes through exactly as it came.
+ * Not a stage of its own: decadence-tag and decadence-hourglass lay it over the story they already run,
+ * once it has loaded. The story underneath is never touched, it plays on unseen. With no DJ every value
+ * passes through exactly as it came.
  *
  * Read as features every frame, written by decadence-live.js (or by hand: ?dj_on=1&dj_act=3):
  *   dj_on      0/1

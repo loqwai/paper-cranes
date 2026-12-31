@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { make as makeStory } from './decadence-hourglass.js'
+import { makeStory } from './decadence-hourglass.js'
 import { makeDj } from './decadence-dj.js'
 
 const PHASES = ['ds_wind', 'ds_fall', 'ds_swirl', 'ds_spin', 'ds_blow', 'ds_loop']
