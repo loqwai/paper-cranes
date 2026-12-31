@@ -108,7 +108,7 @@
     "h": 932,
     "warn": "Many phones: can flash too much. A fix is coming.",
     "check": "silk",
-    "checkedFor": "projector. Phones still being checked"
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "silk-2",
@@ -119,7 +119,7 @@
     "w": 1000,
     "h": 932,
     "check": "silk",
-    "checkedFor": "projector. Phones still being checked"
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "silk-3",
@@ -130,7 +130,7 @@
     "w": 1000,
     "h": 932,
     "check": "silk",
-    "checkedFor": "projector. Phones still being checked"
+    "checkedFor": "projector, one screen"
   },
   {
     "status": "checked",
@@ -141,7 +141,7 @@
     "w": 1000,
     "h": 932,
     "check": "silk",
-    "checkedFor": "projector. Phones still being checked"
+    "checkedFor": "projector, one screen"
   },
   {
     "status": "checked",
@@ -152,7 +152,7 @@
     "w": 1000,
     "h": 932,
     "check": "silk",
-    "checkedFor": "projector. Phones still being checked"
+    "checkedFor": "projector, one screen"
   },
   {
     "id": "plasma-8",
