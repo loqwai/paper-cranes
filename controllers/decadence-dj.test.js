@@ -48,15 +48,29 @@ describe('decadence-dj', () => {
     }
   })
 
-  it.each([140, 174, 240, 300])('shows under 3 hits a second at %i bpm, and never none', (bpm) => {
-    const fast = (t) => { const b = (t * bpm / 60) % 1, h = Math.exp(-b * 6), q = Math.exp(-((b + 0.5) % 1) * 6); return { energy: 0.015 + 0.04 * h, waveletBand0: 0.25 * h, waveletBand1: 0.3 * h, waveletBand4: 0.2 * q, waveletBass: 0.4 * h, wavelet_bassHit: b < 0.09 ? 0.5 : 0 } }
-    const r = rig(fast)
-    r.run(6, { dj_on: 1, dj_act: 5 })
+  const fastBass = (bpm) => (t) => { const b = (t * bpm / 60) % 1, h = Math.exp(-b * 6), q = Math.exp(-((b + 0.5) % 1) * 6); return { energy: 0.015 + 0.04 * h, waveletBand0: 0.25 * h, waveletBand1: 0.3 * h, waveletBand4: 0.2 * q, waveletBass: 0.4 * h, wavelet_bassHit: b < 0.09 ? 0.5 : 0 } }
+  const hitTimes = (frames) => frames.filter(({ out }, i) => i && ['ds_kick', 'ds_snare'].some((k) => out[k] > frames[i - 1].out[k] + 0.1)).map((x) => x.t)
+  const closest = (ts) => Math.min(...ts.slice(1).map((t, i) => t - ts[i]))
+  it.each([140, 174, 240, 300].flatMap((bpm) => [0, 1, 2, 3, 4, 5, 6].map((act) => [bpm, act])))('shows under 3 hits a second at %i bpm with act %i, energy at 1', (bpm, dj_act) => {
+    const r = rig(fastBass(bpm)), set = { dj_on: 1, dj_act, dj_energy: 1 }
+    r.run(6, set)
     const from = r.frames.length
-    r.run(20, { dj_on: 1, dj_act: 5 })
-    const hits = r.frames.slice(from).filter(({ out }, i) => ['ds_kick', 'ds_snare'].some((k) => out[k] > r.frames[from + i - 1].out[k] + 0.1)).length
-    expect(hits / 20).toBeLessThan(3)
-    expect(hits / 20).toBeGreaterThan(1.2)
+    r.run(12, set)
+    const hits = hitTimes(r.frames.slice(from))
+    expect(closest(hits)).toBeGreaterThan(0.4)
+    expect(hits.length / 12).toBeGreaterThan(1.2)
+  })
+
+  it('keeps the cap through the glide back, then lets the sticker go', () => {
+    const r = rig(fastBass(300)), set = { dj_on: 1, dj_act: 5, dj_energy: 1 }
+    r.run(8, set)
+    const from = r.frames.length
+    r.run(30, { dj_on: 0 })
+    const back = r.frames.slice(from), gliding = back.filter(({ o, out }) => Math.abs(out.ds_shatter - o.ds_shatter) > 0.02)
+    expect(gliding.length).toBeGreaterThan(60)
+    expect(closest(hitTimes(gliding))).toBeGreaterThan(0.4)
+    const { o, out } = back.at(-1)
+    for (const k in o) if (!PHASES.includes(k)) expect(out[k], k).toBeCloseTo(o[k], 5)
   })
 
   it('glides to his act in about a second, without a cut, and stays', () => {
