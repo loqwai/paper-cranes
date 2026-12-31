@@ -1,6 +1,7 @@
 {
   "about": "Shaders measured to flash too strongly for photosensitive viewers. The list page marks them. A shader that is not here may only be unmeasured, so never show it as safe.",
-  "measured": "2026-12-31, opened from the list at 174 and 240 bpm",
+  "method": "Opened from the list at 174 and 240 bpm.",
+  "measured": "2026-12-31",
   "limits": "More than 3 flashes a second over 10% of the screen as one area, 25% in total, or the whole screen (brightness, or red by WCAG 2.2 or the older rule).",
   "names": [
     "automata/4",
