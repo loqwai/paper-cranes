@@ -2,6 +2,7 @@ import { render } from 'preact'
 import { useState, useEffect, useRef, useMemo } from 'preact/hooks'
 import { html } from 'htm/preact'
 import { readStore, writeStore } from './src/listStore.js'
+import { getPresetUrl } from './src/presetUrl.js'
 
 // Check if we're in remote control mode
 const params = new URLSearchParams(window.location.search)
@@ -151,43 +152,6 @@ const FOLDER_PREFIX = 'folder:'
 // ---------------------------------------------------------------------------
 // URL building
 // ---------------------------------------------------------------------------
-
-/**
- * Creates a preset URL by combining the visualizer base URL with preset parameters
- * @param {string} visualizerUrl - Base visualizer URL
- * @param {string} line - Line containing a preset URL
- * @returns {string} Combined URL with merged parameters
- */
-const getPresetUrl = (visualizerUrl, line) => {
-  const presetUrlMatch = line.match(/https?:\/\/[^\s]+/)
-  if (!presetUrlMatch) return visualizerUrl
-
-  const presetUrl = new URL(presetUrlMatch[0])
-  const baseUrl = new URL(visualizerUrl, window.location.href)
-  const resultUrl = new URL(baseUrl.pathname, window.location.origin)
-
-  // Preset params first, visualizer params override. SKIP `controller` here — `.set()` collapses
-  // duplicate keys, which silently drops a chained controller (lattice-nav + lattice-controls →
-  // just the last one) and breaks panning. The chain is reattached below with `.append()`.
-  for (const [key, value] of presetUrl.searchParams) {
-    if (key === 'controller') continue
-    resultUrl.searchParams.set(key, value)
-  }
-  for (const [key, value] of baseUrl.searchParams) {
-    if (key === 'controller') continue
-    resultUrl.searchParams.set(key, value)
-  }
-
-  // Reattach the controller CHAIN in order, preserving duplicates. Visualizer wins if it declares
-  // its own controllers; otherwise the preset's full pipeline is kept.
-  const baseControllers = baseUrl.searchParams.getAll('controller')
-  const controllers = baseControllers.length ? baseControllers : presetUrl.searchParams.getAll('controller')
-  controllers.forEach((controller) => resultUrl.searchParams.append('controller', controller))
-
-  resultUrl.pathname = ''
-
-  return resultUrl.toString()
-}
 
 const getEditUrl = (visualizationUrl) => {
   try {
