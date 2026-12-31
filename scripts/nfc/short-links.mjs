@@ -63,16 +63,20 @@ if (!verifyOnly) {
   }
 }
 
+// Asking for a slug that is not there yet makes Cloudflare answer 404 for it for the next minute.
+if (dryRun) process.exit(0)
+
 // VERIFY: every short must answer 301 with Location === full
+const ATTEMPTS = verifyOnly ? 3 : 50
 const check = async v => {
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     try {
       const r = await fetch(v.short, { redirect: 'manual' })
       const loc = r.headers.get('location')
       if (r.status === 301 && loc === v.full) return { slug: slugOf(v.short), ok: true }
-      if (attempt === 2) return { slug: slugOf(v.short), ok: false, status: r.status, loc }
+      if (attempt === ATTEMPTS - 1) return { slug: slugOf(v.short), ok: false, status: r.status, loc }
     } catch (e) {
-      if (attempt === 2) return { slug: slugOf(v.short), ok: false, error: String(e) }
+      if (attempt === ATTEMPTS - 1) return { slug: slugOf(v.short), ok: false, error: String(e) }
     }
     await new Promise(r => setTimeout(r, 1500))
   }
