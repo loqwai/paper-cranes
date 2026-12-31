@@ -4,7 +4,7 @@
 // @tags: hearth, mosaic, palace, fire
 uniform vec4 h_view;   // hearth-mosaic: centre x, centre y, width, height of what this phone shows
 uniform vec2 h_scene;  // hearth-mosaic: half width of the whole picture, 1 when this phone is one tile
-uniform float h_heat, h_swell, h_beat, h_air; // hearth-ears
+uniform float h_heat, h_tension, h_swell, h_beat, h_air; // hearth-ears
 uniform float hp_clock; // hearth-palace
 
 // ---- shared by every palace-N.frag: tile, music, fire, dancer, arch, girih ----
@@ -12,6 +12,8 @@ uniform float hp_clock; // hearth-palace
 // Always 0, but the compiler cannot know: it keeps loops as loops, and the page starts several times faster.
 #define ZERO min(0,int(iTime))
 float gHit, gSpark, gSlow, gSwell, gPx;
+float gTense; // 0..1 while a build holds the bass back
+float gFlame; // height of a fire: drawn down by the build, thrown up by the drop
 
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -104,7 +106,8 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
   // On a wall the mic only drives detail inside a phone: it fades to nothing at the edge, so tiles always join.
   vec2 e=min(fragCoord,iResolution.xy-fragCoord)/iResolution.x;
   float inside=alone?1.:smoothstep(0.,.22,min(e.x,e.y));
-  gHit=h_beat*inside; gSpark=h_air*inside; gSlow=alone?h_heat:.45; gSwell=alone?h_swell:0.;
+  gHit=h_beat*inside; gSpark=h_air*inside; gSwell=alone?h_swell:0.; gTense=alone?h_tension:0.;
+  gSlow=alone?h_heat*(1.-.55*gTense):.45; gFlame=1.-.42*gTense+.22*gSwell;
   gPx=.7*unit;
   vec3 c=picture(h_view.xy+(fragCoord-.5*iResolution.xy)*unit,h_view.w>0.?hp_clock:iTime);
   c=1.-exp(-c*1.55);
@@ -234,7 +237,7 @@ vec3 picture(vec2 p,float T){
       float tw=.075+.018*smoothstep(-.05,-.7,b.y);
       float tower=max(abs(b.x)-tw,b.y); tower=min(tower,max(abs(b.x)-.120+.99*max(0.,-b.y),max(b.y-.012,-.055-b.y)));
       if(b.y>-.03){
-        float heat=hearthFire(b*vec2(1.05,1.02)-vec2(0.,.012),T);
+        float heat=hearthFire(b*vec2(1.05,1.02/gFlame)-vec2(0.,.012),T);
         vec2 gq=(b-vec2(0.,.14))*vec2(1.3,1.); col+=vec3(.80,.27,.045)*glow*.55*exp(-dot(gq,gq)*15.);
         vec3 f=fireRamp(heat*(1.+.12*gHit)); col=mix(col,f*1.25,smoothstep(.05,.42,heat))+f*.2;
         for(int j=ZERO;j<2;j++){ float k=float(j); vec2 sp=vec2(b.x*20.+k*3.3+.8*sin(b.y*9.+T*.7),b.y*11.-T*(1.+.45*k)); float q=hash(floor(sp)+k*9.);

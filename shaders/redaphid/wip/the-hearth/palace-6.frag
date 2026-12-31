@@ -4,7 +4,7 @@
 // @tags: hearth, mosaic, palace, fire
 uniform vec4 h_view;   // hearth-mosaic: centre x, centre y, width, height of what this phone shows
 uniform vec2 h_scene;  // hearth-mosaic: half width of the whole picture, 1 when this phone is one tile
-uniform float h_heat, h_swell, h_beat, h_air; // hearth-ears
+uniform float h_heat, h_tension, h_swell, h_beat, h_air; // hearth-ears
 uniform float hp_clock; // hearth-palace
 
 // ---- shared by every palace-N.frag: tile, music, fire, dancer, arch, girih ----
@@ -12,6 +12,8 @@ uniform float hp_clock; // hearth-palace
 // Always 0, but the compiler cannot know: it keeps loops as loops, and the page starts several times faster.
 #define ZERO min(0,int(iTime))
 float gHit, gSpark, gSlow, gSwell, gPx;
+float gTense; // 0..1 while a build holds the bass back
+float gFlame; // height of a fire: drawn down by the build, thrown up by the drop
 
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -104,7 +106,8 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
   // On a wall the mic only drives detail inside a phone: it fades to nothing at the edge, so tiles always join.
   vec2 e=min(fragCoord,iResolution.xy-fragCoord)/iResolution.x;
   float inside=alone?1.:smoothstep(0.,.22,min(e.x,e.y));
-  gHit=h_beat*inside; gSpark=h_air*inside; gSlow=alone?h_heat:.45; gSwell=alone?h_swell:0.;
+  gHit=h_beat*inside; gSpark=h_air*inside; gSwell=alone?h_swell:0.; gTense=alone?h_tension:0.;
+  gSlow=alone?h_heat*(1.-.55*gTense):.45; gFlame=1.-.42*gTense+.22*gSwell;
   gPx=.7*unit;
   vec3 c=picture(h_view.xy+(fragCoord-.5*iResolution.xy)*unit,h_view.w>0.?hp_clock:iTime);
   c=1.-exp(-c*1.55);
@@ -187,14 +190,14 @@ vec3 outside(vec2 p,float T){
 
 vec3 picture(vec2 p,float T){
   float bay=round(p.x/BAY); vec2 q=vec2(p.x-bay*BAY,p.y);
-  float glow=.70+.12*sin(T*.45)+.75*gSlow+.60*gSwell;
+  float glow=.70+.12*sin(T*.45)+.75*gSlow+.95*gSwell;
   float fr=length((p-vec2(0.,-.30))*vec2(.80,1.)), warm=glow/(1.+4.5*fr*fr);
   float A=max(arch(q-vec2(0.,.20),.405,.0),SILL-q.y);
   vec3 col;
   if(A<0.){
     col=outside(p,T);
     // Frost grows in from the frame, and melts back as the room gets louder
-    float edge=-A, reach=.150+.02*sin(T*.21+bay)-.09*gSlow-.03*gSwell;
+    float edge=-A, reach=.150+.02*sin(T*.21+bay)-.09*gSlow-.03*gSwell+.15*gTense;
     float fern=1.-abs(2.*fbm(q*vec2(17.,17.)+3.*vec2(vnoise(q*7.),vnoise(q*7.+9.)))-.94)*2.2;
     float frost=smoothstep(reach,.0,edge+.085*(vnoise(q*9.+bay*5.)-.5));
     col=mix(col,vec3(.66,.82,.92)*(.45+.55*fern),frost*(.35+.5*clamp(fern,0.,1.)));
@@ -225,7 +228,7 @@ vec3 picture(vec2 p,float T){
     col+=vec3(.9,.36,.07)*.22*glow*exp(-length(p-vec2(0.,FLOOR))*5.);
   }
   // The fire
-  vec2 b=(p-vec2(0.,-.545))/vec2(1.36,1.72);
+  vec2 b=(p-vec2(0.,-.545))/vec2(1.36,1.72*gFlame*gFlame);
   col+=vec3(.95,.34,.06)*glow*.42*exp(-dot((p-vec2(0.,-.28))*vec2(1.25,1.),(p-vec2(0.,-.28))*vec2(1.25,1.))*9.);
   if(abs(b.x)<.30&&b.y>-.02&&b.y<.70){
     float heat=hearthFire(b,T*.80)*(.88+.26*gSlow+.10*gHit);
