@@ -64,7 +64,7 @@ const el = (tag, props = {}, ...kids) => {
   return node
 }
 
-const card = ({ id, name, line, label, status, link, many, manyChecked, synced, checkedFor, note, warn, edges, w, h }, i) => {
+const card = ({ id, name, line, label, status, link, many, manyChecked, synced, checkedFor, roughAs, note, warn, edges, w, h }, i) => {
   const src = `sheets/${id}.webp`
   const img = el('img', { loading: i < 2 ? 'eager' : 'lazy', alt: `Pictures of ${name}`, width: w, height: h, src })
   return el('article', { id },
@@ -72,7 +72,7 @@ const card = ({ id, name, line, label, status, link, many, manyChecked, synced, 
     el('div', { className: 'body' },
       el('h2', { textContent: name }),
       el('div', { className: 'marks' },
-        el('span', { className: `mark ${status === 'checked' ? 'checked' : 'rough'}`, textContent: { checked: `flash checked: ${checkedFor ?? 'one screen'}`, redo: 'red check being redone' }[status] ?? 'rough' }),
+        el('span', { className: `mark ${status === 'checked' ? 'checked' : 'rough'}`, textContent: { checked: `flash checked: ${checkedFor ?? 'one screen'}`, redo: 'red check being redone' }[status] ?? roughAs ?? 'rough' }),
         ...(label ? [el('span', { className: 'mark label', textContent: label })] : [])),
       el('p', { textContent: line }),
       ...(edges ? [el('p', { textContent: 'Once open, tap the left or right edge to step through the looks.' })] : []),
