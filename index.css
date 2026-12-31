@@ -1,3 +1,7 @@
+/* Same intent as user-scalable=no, which is ignored inside an iframe (list page Peek) and on iOS. */
+html {
+  touch-action: pan-x pan-y;
+}
 body {
   min-height: 100vh;
   min-width: 100vw;

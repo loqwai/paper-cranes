@@ -576,6 +576,20 @@ const PerformOverlay = ({
   `
 }
 
+/**
+ * Back to 1x. Browsers keep pinch zoom across a reload, so a zoomed list stays
+ * zoomed, and there is no API to set page scale. Changing initial-scale makes the
+ * browser apply it again. Don't cap maximum-scale instead: lifting the cap only
+ * takes effect at the next layout, which leaves pinching dead until then.
+ */
+const resetPageZoom = () => {
+  if (!(window.visualViewport?.scale > 1)) return
+  const viewport = document.querySelector('meta[name=viewport]')
+  const original = viewport.content
+  viewport.content = original.replace('initial-scale=1.0', 'initial-scale=1.001')
+  setTimeout(() => (viewport.content = original), 100)
+}
+
 const addTo = (set, value) => new Set([...set, value])
 const removeFrom = (set, value) => new Set([...set].filter((entry) => entry !== value))
 
@@ -709,6 +723,13 @@ const List = () => {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Back closes Peek instead of leaving the list
+  useEffect(() => {
+    const closePeek = () => setPerform(null)
+    window.addEventListener('popstate', closePeek)
+    return () => window.removeEventListener('popstate', closePeek)
+  }, [])
+
   // Keep the URL shareable/reloadable
   useEffect(() => {
     const next = new URL(window.location)
@@ -720,7 +741,7 @@ const List = () => {
     apply('wip', showWip ? 'true' : '')
     apply('tags', [...includeTags].join(','))
     apply('notags', [...excludeTags].join(','))
-    window.history.replaceState({}, '', next)
+    window.history.replaceState(window.history.state, '', next)
   }, [filterText, sortMode, favoritesOnly, mobileOnly, showWip, includeTags, excludeTags])
 
   useEffect(() => {
@@ -944,6 +965,9 @@ const List = () => {
 
   const startPerform = (queue, index = 0) => {
     if (queue.length === 0) return
+    resetPageZoom()
+    // Closing with the button leaves this entry in place, so reuse it next time.
+    if (!window.history.state?.peek) window.history.pushState({ peek: true }, '')
     setSheet(null)
     setPerform({ queue, index })
     persistRecent(queue[index].name)
@@ -968,6 +992,12 @@ const List = () => {
       persistRecent(picked.name)
       return { queue: [...previous.queue, picked], index: previous.queue.length }
     })
+  }
+
+  /** Results are ranked best first, so a search started mid-list has to jump to the top. */
+  const search = (text) => {
+    setFilterText(text)
+    window.scrollTo(0, 0)
   }
 
   const clearAllFilters = () => {
@@ -1025,11 +1055,11 @@ const List = () => {
             spellcheck="false"
             placeholder="type to filter…"
             value=${filterText}
-            onInput=${(e) => setFilterText(e.target.value)}
+            onInput=${(e) => search(e.target.value)}
             onKeyDown=${(e) => e.key === 'Enter' && e.target.blur()}
           />
           ${filterText
-            ? html`<button class="find-clear" onClick=${() => setFilterText('')} aria-label="Clear search">✕</button>`
+            ? html`<button class="find-clear" onClick=${() => search('')} aria-label="Clear search">✕</button>`
             : null}
         </div>
         <div class="status-strip">
@@ -1078,6 +1108,7 @@ const List = () => {
             setSheet(null)
             window.scrollTo({ top: 0 })
             searchRef.current?.focus()
+            searchRef.current?.select()
           }}
         >
           <span class="glyph">🔍</span><span class="label">Find</span>
@@ -1247,6 +1278,7 @@ const List = () => {
 }
 
 render(html`<${List} />`, document.getElementsByTagName('main')[0])
+resetPageZoom()
 
 // Reload the page when shader files change on disk
 if (import.meta.hot) {

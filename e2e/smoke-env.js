@@ -71,9 +71,10 @@ export const startSmoke = async () => {
   if (VIDEO_DIR) fs.mkdirSync(VIDEO_DIR, { recursive: true })
 
   // A fresh context per page (own storage, own service worker), with what went wrong collected.
-  const newPage = async ({ viewport = DESKTOP, init, name } = {}) => {
+  const newPage = async ({ viewport = DESKTOP, init, name, touch = false } = {}) => {
     const ctx = await browser.newContext({
       viewport,
+      ...(touch ? { isMobile: true, hasTouch: true } : {}),
       ...(VIDEO_DIR ? { recordVideo: { dir: VIDEO_DIR, size: viewport } } : {}),
     })
     if (init) await ctx.addInitScript(init)
