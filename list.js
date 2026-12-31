@@ -576,6 +576,19 @@ const PerformOverlay = ({
   `
 }
 
+/**
+ * Back to 1x. Browsers keep pinch zoom across a reload, so a zoomed list stays
+ * zoomed. There is no API for page scale: capping maximum-scale snaps it back,
+ * then the original viewport is restored so pinching still works.
+ */
+const resetPageZoom = () => {
+  if (!(window.visualViewport?.scale > 1)) return
+  const viewport = document.querySelector('meta[name=viewport]')
+  const original = viewport.content
+  viewport.content = `${original}, maximum-scale=1`
+  requestAnimationFrame(() => requestAnimationFrame(() => (viewport.content = original)))
+}
+
 const addTo = (set, value) => new Set([...set, value])
 const removeFrom = (set, value) => new Set([...set].filter((entry) => entry !== value))
 
@@ -944,6 +957,7 @@ const List = () => {
 
   const startPerform = (queue, index = 0) => {
     if (queue.length === 0) return
+    resetPageZoom()
     setSheet(null)
     setPerform({ queue, index })
     persistRecent(queue[index].name)
@@ -1247,6 +1261,7 @@ const List = () => {
 }
 
 render(html`<${List} />`, document.getElementsByTagName('main')[0])
+resetPageZoom()
 
 // Reload the page when shader files change on disk
 if (import.meta.hot) {

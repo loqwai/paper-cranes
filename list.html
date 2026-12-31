@@ -610,6 +610,9 @@
 
     /* ---------------- Perform overlay: live preview + one-tap next -------- */
     .perform {
+      /* A pinch meant for the shader must not zoom the list page around it: the
+         zoom outlives the overlay, and even a reload. */
+      touch-action: pan-x pan-y;
       position: fixed;
       inset: 0;
       z-index: 120;
