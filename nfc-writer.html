@@ -509,7 +509,6 @@ function render() {
   els.redo.disabled = !state.done.length
   if (els.previewDetails.open) setPreview(cur?.name, cur && previewUrlFor(cur.name))
   renderQueue()
-  saveState()
 }
 
 function setPreview(name, url) {
@@ -530,6 +529,7 @@ function setPreview(name, url) {
 
 const goTo = index => {
   state.index = Math.min(Math.max(index, 0), QUEUE.length)
+  saveState()
   render()
   if (phase !== "idle") show("ready")
 }
@@ -569,6 +569,7 @@ const finish = cur => {
   state.done = [...state.done.filter(name => name !== cur.name), cur.name]
   state.index++
   while (state.done.includes(QUEUE[state.index]?.name)) state.index++
+  saveState()
   render()
   const next = QUEUE[state.index]
   show("wrote", `${TITLE(cur)}. ${next ? `Next: ${TITLE(next)}` : "That was the last one."}`)
