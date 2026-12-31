@@ -142,5 +142,185 @@
     "title": "mint-2",
     "short": "https://2cb.pw/coat-mint-2",
     "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&fullscreen=true&knob_14=0&knob_16=0.5&knob_5=0.4&knob_1=0.88&knob_2=0.6&smoothing=0.05&energyZScore=0.15&bassZScore=0.1&trebleZScore=0.05&spectralFluxZScore=0&spectralFluxNormalized=0.3&spectralEntropyNormalized=0.5&trebleNormalized=0.25&spectralCentroidNormalized=0.4&midsNormalized=0.38&pitchClassNormalized=0.5"
+  },
+  {
+    "name": "coat-navy-1",
+    "title": "navy 1",
+    "short": "https://2cb.pw/coat-navy-1",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-navy&controller=the-coat&knob_16=0.05"
+  },
+  {
+    "name": "coat-navy-2",
+    "title": "navy 2",
+    "short": "https://2cb.pw/coat-navy-2",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-navy&controller=the-coat&knob_16=0.15"
+  },
+  {
+    "name": "coat-navy-3",
+    "title": "navy 3",
+    "short": "https://2cb.pw/coat-navy-3",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-navy&controller=the-coat&knob_16=0.25"
+  },
+  {
+    "name": "coat-navy-4",
+    "title": "navy 4",
+    "short": "https://2cb.pw/coat-navy-4",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-navy&controller=the-coat&knob_16=0.35"
+  },
+  {
+    "name": "coat-navy-5",
+    "title": "navy 5",
+    "short": "https://2cb.pw/coat-navy-5",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-navy&controller=the-coat&knob_16=0.45"
+  },
+  {
+    "name": "coat-navy-6",
+    "title": "navy 6",
+    "short": "https://2cb.pw/coat-navy-6",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-navy&controller=the-coat&knob_16=0.55"
+  },
+  {
+    "name": "coat-navy-7",
+    "title": "navy 7",
+    "short": "https://2cb.pw/coat-navy-7",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-navy&controller=the-coat&knob_16=0.65"
+  },
+  {
+    "name": "coat-navy-8",
+    "title": "navy 8",
+    "short": "https://2cb.pw/coat-navy-8",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-navy&controller=the-coat&knob_16=0.75"
+  },
+  {
+    "name": "coat-navy-9",
+    "title": "navy 9",
+    "short": "https://2cb.pw/coat-navy-9",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-navy&controller=the-coat&knob_16=0.85"
+  },
+  {
+    "name": "coat-navy-10",
+    "title": "navy 10",
+    "short": "https://2cb.pw/coat-navy-10",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-navy&controller=the-coat&knob_16=0.95"
+  },
+  {
+    "name": "coat-shadow-1",
+    "title": "shadow 1",
+    "short": "https://2cb.pw/coat-shadow-1",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&knob_16=0.05"
+  },
+  {
+    "name": "coat-shadow-2",
+    "title": "shadow 2",
+    "short": "https://2cb.pw/coat-shadow-2",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&knob_16=0.15"
+  },
+  {
+    "name": "coat-shadow-3",
+    "title": "shadow 3",
+    "short": "https://2cb.pw/coat-shadow-3",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&knob_16=0.25"
+  },
+  {
+    "name": "coat-shadow-4",
+    "title": "shadow 4",
+    "short": "https://2cb.pw/coat-shadow-4",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&knob_16=0.35"
+  },
+  {
+    "name": "coat-shadow-5",
+    "title": "shadow 5",
+    "short": "https://2cb.pw/coat-shadow-5",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&knob_16=0.45"
+  },
+  {
+    "name": "coat-shadow-6",
+    "title": "shadow 6",
+    "short": "https://2cb.pw/coat-shadow-6",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&knob_16=0.55"
+  },
+  {
+    "name": "coat-shadow-7",
+    "title": "shadow 7",
+    "short": "https://2cb.pw/coat-shadow-7",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&knob_16=0.65"
+  },
+  {
+    "name": "coat-shadow-8",
+    "title": "shadow 8",
+    "short": "https://2cb.pw/coat-shadow-8",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&knob_16=0.75"
+  },
+  {
+    "name": "coat-shadow-9",
+    "title": "shadow 9",
+    "short": "https://2cb.pw/coat-shadow-9",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&knob_16=0.85"
+  },
+  {
+    "name": "coat-shadow-10",
+    "title": "shadow 10",
+    "short": "https://2cb.pw/coat-shadow-10",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-shadow&controller=the-coat&knob_16=0.95"
+  },
+  {
+    "name": "coat-skyblue-1",
+    "title": "skyblue 1",
+    "short": "https://2cb.pw/coat-skyblue-1",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&knob_16=0.05"
+  },
+  {
+    "name": "coat-skyblue-2",
+    "title": "skyblue 2",
+    "short": "https://2cb.pw/coat-skyblue-2",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&knob_16=0.15"
+  },
+  {
+    "name": "coat-skyblue-3",
+    "title": "skyblue 3",
+    "short": "https://2cb.pw/coat-skyblue-3",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&knob_16=0.25"
+  },
+  {
+    "name": "coat-skyblue-4",
+    "title": "skyblue 4",
+    "short": "https://2cb.pw/coat-skyblue-4",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&knob_16=0.35"
+  },
+  {
+    "name": "coat-skyblue-5",
+    "title": "skyblue 5",
+    "short": "https://2cb.pw/coat-skyblue-5",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&knob_16=0.45"
+  },
+  {
+    "name": "coat-skyblue-6",
+    "title": "skyblue 6",
+    "short": "https://2cb.pw/coat-skyblue-6",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&knob_16=0.55"
+  },
+  {
+    "name": "coat-skyblue-7",
+    "title": "skyblue 7",
+    "short": "https://2cb.pw/coat-skyblue-7",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&knob_16=0.65"
+  },
+  {
+    "name": "coat-skyblue-8",
+    "title": "skyblue 8",
+    "short": "https://2cb.pw/coat-skyblue-8",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&knob_16=0.75"
+  },
+  {
+    "name": "coat-skyblue-9",
+    "title": "skyblue 9",
+    "short": "https://2cb.pw/coat-skyblue-9",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&knob_16=0.85"
+  },
+  {
+    "name": "coat-skyblue-10",
+    "title": "skyblue 10",
+    "short": "https://2cb.pw/coat-skyblue-10",
+    "full": "https://visuals.beadfamous.com/?shader=redaphid/the-coat/bracelet-skyblue&controller=the-coat&knob_16=0.95"
   }
 ]
