@@ -8,7 +8,7 @@ https://2cb.pw/hearth always opens the newest draft. It points at `/draft` on th
 
 `?shader=redaphid/wip/the-hearth/plasma-1&wavelet=true&grid=0&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-plasma&controller=hearth-looks`
 
-Tap the left or right edge of the screen, or press the arrow keys, for the next look (`controllers/hearth-looks.js`). This is off on a mosaic tile and on the spot grid.
+Tap the left or right edge of the screen, or press the arrow keys, for the next look (`controllers/hearth-looks.js`). This is off on a mosaic tile and on the spot grid. A step lets go of the knobs in the link, so a preset does not leak into the next look.
 
 For a mosaic, use `&tile=1` to `&tile=9` on nine phones. See `the-hearth.md` for the other mosaic settings.
 
@@ -24,6 +24,7 @@ For a mosaic, use `&tile=1` to `&tile=9` on nine phones. See `the-hearth.md` for
 | `plasma-6` | warm and cold silk over the whole frame, after `taco/clean-plasma` |
 | `plasma-7` | the bands of `plasma-knobs` as a flat poster, frost and ember, inked in black |
 | `plasma-8` | the marble of `plasma-3` made to answer the music. Loudness slowly leans it to fire or ice, a build draws the light in to the seam, the drop opens it. The border stays near the middle, so one phone always shows both |
+| `plasma-9` | combed fur, warm round a hearth and frosted beyond it: the strands, stars and outgoing waves of `taco/clean-plasma` |
 
 ## Colour
 
@@ -60,10 +61,24 @@ Numbers and meanings are those of `plasma-event-horizon/4`. An untouched knob re
 | wild fire | `&knob_5=1&knob_4=0.3&knob_3=0.8&knob_7=1` |
 | calm eclipse | `&knob_3=0.1&knob_7=0.35&knob_8=0.4&knob_12=0.9&knob_5=0.5` |
 
+## Presets on plasma-9
+
+These are the seeds saved with `taco/clean-plasma` and `taco/plasma`. There they only nudged the hue and the number of waves. Here each also places the hearth and sets how big it burns, which way the fur is combed and how coarse it is.
+
+| Preset | Add to the link |
+|---|---|
+| tiger hide (also the default) | `&seed=0.618&seed2=0.755&seed3=0.892&seed4=0.029` |
+| last ember | `&seed=0.236&seed2=0.373&seed3=0.51&seed4=0.647` |
+| big blaze | `&seed=0.854&seed2=0.991&seed3=0.128&seed4=0.265` |
+| woven blanket | `&seed=0.472&seed2=0.609&seed3=0.746&seed4=0.883` |
+| snowed in | `&seed=0.09&seed2=0.227&seed3=0.364&seed4=0.501` |
+
 ## Sound
 
 Large areas follow loudness over about a second (`h_heat`) and one long rise when the bass comes back (`h_swell`). `plasma-8` also follows a build (`h_tension`). The kick (low wavelet bands) lights cracks, edges and rings. The snap (high bands) lights snow, sparks and fine ice. Each starts at most once every 0.35 s. In a mosaic, sound and moved knobs change light only.
 
-## Trap
+## Traps
+
+Measure saturated red in linear light. In screen values these oranges look safely below the 0.80 line, in linear light most of the fire scale from ember to orange is above it. So anything that pulses in the fire counts as red flashing, and the kick must stay on thin lines there.
 
 Thin layers over the whole frame flash as they sweep past. The first `plasma-3` ran on the same clock as the orb and flashed 39% of the screen. It has its own slow clock, `p_pour`.

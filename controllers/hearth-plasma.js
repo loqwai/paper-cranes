@@ -64,6 +64,11 @@ export function make() {
         return [n, Number.isFinite(value) ? value : saved]
     }))
     const eased = { ...fromLink }
+    // The seeds of taco/clean-plasma, from the link only, so nine phones with one link agree.
+    const seeds = [['seed', 0.618], ['seed2', 0.755], ['seed3', 0.892], ['seed4', 0.029]].map(([name, usual]) => {
+        const value = parseFloat(link.get(name))
+        return Number.isFinite(value) ? value : usual
+    })
     const phase = Object.fromEntries(Object.keys(CLOCKS).map(name => [name, 0]))
     const held = link.has('clock')
     const kick = makeHit(0.17), snap = makeHit(0.11)
@@ -125,6 +130,7 @@ export function make() {
                 features.p_snap ?? snap(Math.max(features.waveletBand4Normalized ?? 0, features.waveletBand5Normalized ?? 0), awake, dt),
             ],
             p_orbit: orbit,
+            p_seed: seeds,
             // plasma-8: fire against ice, layers drawn together, glow drawn to the seam. The first two move things, so a tile holds them still.
             p_sway: tiled ? [0, 0, tight] : [0.13 * lean + 0.10 * swell, tight, tight],
             p_rise: tiled ? 0.7 : 0.50 + 0.38 * loud + 0.35 * swell, // each tile hears its own mic, so height would not join up

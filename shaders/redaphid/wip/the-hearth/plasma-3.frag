@@ -112,7 +112,7 @@ void main() {
     float pour = folds(vec3(q * 1.15 + 0.26 * p_shape.x * two + 0.1 * one, 5.0));
     float grain = folds(vec3(q * 5.5 + 1.1 * two + 0.8 * one, 7.0));
 
-    float warm = 0.85 * pour + 0.10 * grain + 0.32 * one.x + (p_shape.w - 0.29) * 2.6 - 0.26 - 0.25 * r * r;
+    float warm = 0.85 * pour + 0.10 * grain + 0.32 * one.x + (p_shape.w - 0.29) * 1.1 - 0.16 - 0.25 * r * r;
     float slope = max(length(vec2(dFdx(warm), dFdy(warm))) / gPx, 0.4);
     float seam = abs(warm) / slope;
     float band = 0.12 * sin(p_ring.z + pour * 4.0 + r * 5.0);
@@ -128,7 +128,7 @@ void main() {
     float flame = 0.05 + 0.36 * smoothstep(0.0, 1.2, warm) + 0.42 * shade * smoothstep(0.0, 0.4, warm) + 0.16 * grain * hot + band;
     float front = abs(warm) - 1.0 * (1.0 - KICK);
     float lit = RIM_HIT * exp(-front * front * 9.0);
-    flame += (0.22 + 0.9 * lit) * leaf + 0.12 * LOUD - 0.06 - p_light.x * 0.10 + p_light.z * 0.16;
+    flame += (0.22 + (h_scene.y > 0.5 ? 0.1 : 0.9) * lit) * leaf + 0.12 * LOUD - 0.06 - p_light.x * 0.10 + p_light.z * 0.16;
     vec3 col = fire(clamp(flame, 0.0, 1.12)) * FIRE_GLOW * hot;
 
     float waves = (0.5 + 0.5 * sin(r * 14.0 - p_ring.y)) * smoothstep(0.05, 0.25, r) * smoothstep(1.0, 0.45, r);

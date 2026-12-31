@@ -147,7 +147,7 @@ void main() {
                 float near = pow(inner / hr, 0.8);
                 float beam = 1.0 + 0.45 * dot(dir.yx * vec2(-1.0, 1.0), normalize(vel.xz + 1e-4));
                 float pulse = RIM_HIT * exp(-pow((hr - front) * 1.5, 2.0));
-                float x = (0.10 + t * (0.62 + 0.25 * LOUD) + 0.35 * near * near) * near * beam * 1.25 + pulse * t * 0.5;
+                float x = (0.10 + t * (0.62 + 0.25 * LOUD) + 0.35 * near * near) * near * beam * 1.25 + pulse * t * (h_scene.y > 0.5 ? 0.1 : 0.5);
                 x += 0.12 * sin(p_ring.z + hr) - p_light.x * 0.10 + p_light.z * 0.16;
                 float a = rim * clamp(0.35 + t * 1.2, 0.0, 1.0);
                 col += clear * a * fire(clamp(x * 1.2 + 0.05, 0.0, 1.15)) * FIRE_GLOW * 1.5;
@@ -175,7 +175,7 @@ void main() {
 
     // The photon ring, light that went all the way round.
     float ring = exp(-abs(closest - 1.55) * 13.0) * (1.0 - eaten);
-    col += clear * vec3(1.0, 0.86, 0.62) * ring * (0.45 + 0.5 * LOUD + 0.7 * RIM_HIT);
+    col += clear * vec3(1.0, 0.86, 0.62) * ring * (0.45 + 0.5 * LOUD + (h_scene.y > 0.5 ? 0.25 : 0.7) * RIM_HIT);
 
     col = col / (1.0 + 0.22 * max(col.r, max(col.g, col.b)));
     col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
