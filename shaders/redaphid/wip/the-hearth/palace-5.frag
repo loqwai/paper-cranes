@@ -126,7 +126,8 @@ float stillLit(float r,float d){ return 1.-smoothstep(r*.72,r*.72+.13,hp_dim)*(1
 float kind(float b){ return mod(b,3.); }
 vec2 fireAt(float b,float T){ return vec2(.11*sin(T*.43+b*2.),.02+.05*sin(T*.31+b)); }
 // The light behind the glass sinks through a build. It returns at the middle window and runs outward
-float windowLight(float d){ return 1.-.86*smoothstep(.05,.80,hp_dim)*(1.-smoothstep(d,d+.55,hp_front)); }
+// It never sinks below keep: on a small projector the hall must not look like a dead screen
+float windowLight(float d,float keep){ return 1.-(1.-keep)*smoothstep(.05,.80,hp_dim)*(1.-smoothstep(d,d+.55,hp_front)); }
 vec3 costume(float k){ return k<.25?vec3(.02,.30,.34):k<.5?vec3(.05,.10,.42):k<.75?vec3(.62,.16,.035):vec3(.66,.42,.10); }
 
 // A lit figure in a long dress; light comes from L (unit vector).
@@ -184,10 +185,10 @@ vec3 picture(vec2 p,float T){
     if(sq.y<1.35) sh=smoothstep(soft,-soft,whole(dancer(sq,T*1.02+m*1.4+b*2.3)));
     if(!wall){
       float mull=abs(mod(hit.x+.069,.138)-.069);
-      thrown+=gl*smoothstep(.02+.05*z,-.03-.03*z,in5)*smoothstep(.002,.012+.018*z,mull)*(1.-.80*sh)*windowLight(.45*abs(b)+.25+.75*z);
+      thrown+=gl*smoothstep(.02+.05*z,-.03-.03*z,in5)*smoothstep(.002,.012+.018*z,mull)*(1.-.80*sh)*windowLight(.45*abs(b)+.25+.75*z,.34);
     }
   }
-  float back=windowLight(.45*abs(p.x)/BAY);
+  float back=windowLight(.45*abs(p.x)/BAY,wall?mix(.80,.34,smoothstep(SILL,.22,p.y)):.45);
   vec3 col;
   if(wall){
     if(W<.0){
@@ -238,7 +239,7 @@ vec3 picture(vec2 p,float T){
     float k=kind(bay); vec3 dress=k<.5?vec3(.10,.05,.17):k<1.5?vec3(.02,.17,.19):vec3(.30,.075,.02);
     vec4 f=figure(below?s2:dq,T*1.02+2.+bay*2.6,dress,normalize(vec2(L.x*2.-at.x,.6)));
     vec3 tint=mix(vec3(1.,.55,.18),vec3(.10,.50,.62),smoothstep(.3,.7,vnoise(vec2(q.x*6.+T*.2,q.y*4.))));
-    col=below?col*(1.-.75*f.a*smoothstep(1.2,.2,s2.y)):mix(col,f.rgb*(.55+.6*tint)*(.75+.3*glow)*(.45+.55*back),f.a);
+    col=below?col*(1.-.75*f.a*smoothstep(1.2,.2,s2.y)):mix(col,f.rgb*(.55+.6*tint)*(.75+.3*glow)*(.80+.20*back),f.a);
   }
   for(int i=ZERO;i<2;i++){ float k=float(i); vec2 s=p*(17.+9.*k)+vec2(T*.10,sin(T*.2+k)*.6-T*.05); float r=hash(floor(s)+k*7.);
     col+=vec3(1.,.72,.36)*.45*step(.80,r)*smoothstep(.07,.0,length(fract(s)-vec2(.2+.6*fract(r*31.),.2+.6*fract(r*83.))))*(.6+.4*sin(T*.7+r*90.)+1.2*gSpark); }
