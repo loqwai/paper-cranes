@@ -31,3 +31,5 @@ Movement never follows the microphone: two phones hear different things and the 
 
 - **silk-1, the veil dancer.** One sheet of saffron silk comes in from the top of the picture, runs through
   one hand, behind her back, through the other hand and out at the bottom. Its lining is teal, so a turn shows.
+- **silk-2, the arches.** One arch, one lamp and one dancer per spot of the mosaic, for any `cols` and `rows`.
+  Three voices of the same phrase, 1.1 s apart along the diagonals, odd rows mirrored. Two silks weave along each row.

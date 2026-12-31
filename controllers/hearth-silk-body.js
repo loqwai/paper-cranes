@@ -21,7 +21,7 @@ export const POSE_SECONDS = 1.5
 const PHRASE = [
     [0, 15, 0.095, 0.03, 8, 4, 10, 52, 98, 140, -28, 8, 48],
     [0, -30, -0.108, 0.05, -10, 6, -12, 12, -14, 38, 50, 96, 142],
-    [0, -72, -0.041, 0.03, -6, -26, -8, 62, 84, 60, 26, 48, 84],
+    [0, -72, -0.041, 0.03, -4, -20, 3, 62, 84, 60, 26, 48, 84],
     [0, -20, 0.108, 0.07, 14, 2, 14, -34, 14, 62, 58, 118, 150],
     [0, 30, -0.095, 0.03, -12, 4, -10, 56, 112, 150, 54, 108, 146],
     [150, 20, 0.000, 0.0, 0, 0, 0, 22, 34, 58, 18, 30, 54],
@@ -77,7 +77,7 @@ const solveFrame = (seconds) => {
     const chest = add(waist, up(lean * 0.4, arch * 0.75), 0.2)
     const neck = add(chest, up(lean, arch), 0.175 + breathe)
     const headUp = up(lean + tilt, arch * 1.25)
-    const head = add(neck, headUp, 0.152)
+    const head = add(neck, headUp, 0.162)
 
     const arm = (sign, c) => {
         const lift = Math.max(0, Math.sin(now[c] * RAD))

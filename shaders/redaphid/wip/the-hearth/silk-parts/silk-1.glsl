@@ -57,33 +57,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     Silk silk = silkAt(p, 0, vec3(1.0, 0.47, 0.10), vec3(0.05, 0.50, 0.52));
     col = col * silk.backPass + silk.backGlow;
 
-    // Her.
-    vec4 box = hs_box[0];
-    if (abs(p.x - box.x) < box.z && abs(p.y - box.y) < box.w) {
-        const float S = 0.74;
-        float body = bodyDist(p, 0, S);
-        vec4 cloth = skirtAt(p, 0, S);
-        float figure = smin(body, cloth.x, 0.02 * S);
-
-        float around = asin(clamp(cloth.y, -1.0, 1.0)) + cloth.w;
-        float pleat = pow(0.5 + 0.5 * sin(around * 11.0 + sin(cloth.z * 3.0 + cloth.w) * 0.9), 2.0);
-        float sheer = smoothstep(0.35, 1.0, cloth.z);
-        vec3 skirt = mix(vec3(0.018, 0.035, 0.11) + vec3(0.02, 0.10, 0.17) * pleat * (0.35 + 0.65 * cloth.z), vec3(0.85, 0.30, 0.06), sheer * (0.12 + 0.55 * pleat) * (1.0 - 0.45 * abs(cloth.y)));
-        skirt += GOLD * smoothstep(0.022, 0.012, abs(cloth.z - 0.955)) * 0.75;
-        skirt += GOLD * smoothstep(0.010, 0.004, abs(cloth.z - 0.90)) * 0.45;
-        vec3 inkCol = vec3(0.022, 0.030, 0.075);
-        vec3 her = mix(inkCol, GOLD * (0.75 + 0.4 * hs_spark), bangles(p, 0, S));
-        her = mix(her, skirt, inside(cloth.x) * smoothstep(0.02, 0.10, cloth.z));
-
-        // Hip scarf with coins, and the rim of firelight and moonlight.
-        float scarf = inside(cloth.x) * smoothstep(0.12, 0.13, cloth.z) * smoothstep(0.205, 0.195, cloth.z + 0.018 * cos(around * 14.0));
-        float coin = smoothstep(0.35, 0.15, length(vec2(fract(around * 5.0) - 0.5, (cloth.z - 0.175) * 14.0)));
-        her = mix(her, vec3(0.42, 0.17, 0.04) + GOLD * coin * (0.55 + 0.5 * hs_spark), scarf);
-        float rim = smoothstep(-0.0085 * S, -0.001, figure);
-        vec3 rimLight = mix(GOLD * 1.0, MOON * 0.75, smoothstep(-0.25, 0.25, p.y));
-        her += rimLight * rim * 0.8;
-        col = mix(col, her, inside(figure));
-    }
+    Dress dress = Dress(vec3(0.022, 0.030, 0.075), vec3(0.018, 0.035, 0.11), vec3(0.02, 0.10, 0.17), vec3(0.85, 0.30, 0.06),
+        vec3(0.42, 0.17, 0.04), GOLD * 0.8, MOON * 0.6, -0.25, 0.25);
+    vec4 her = dancer(p, 0, 0.74, dress);
+    col = mix(col, her.rgb, her.a);
 
     col = col * silk.frontPass + silk.frontGlow;
     fragColor = vec4(finish(col, fragCoord), 1.0);
