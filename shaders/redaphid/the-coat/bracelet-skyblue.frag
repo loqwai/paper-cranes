@@ -146,6 +146,8 @@ float slow(int index, float value, float lo, float hi) {
 // God rays — quiet below average energy, bloom above it
 #define GODRAY_INTENSITY (clamp(slowEnergyZ, 0.0, 1.5) * 2.5 + clamp(slowTrebleZ, 0.0, 1.0) * 1.0)
 // Eye wash — kicks in above-average energy, scales up from there
+#define MAX_WASH 0.25
+#define MAX_RAYS 1.0
 #define EYE_WASH_STRENGTH (clamp(slowEnergyZ, 0.0, 1.0) * 0.5 + clamp(slowBassZ, 0.0, 1.0) * 0.2 + clamp(slowTrebleZ, 0.0, 1.0) * 0.4)
 // Continuous zoom breathes with intensity
 #define INTENSITY_ZOOM (energyNormalized * 0.55 + max(trebleZScore, 0.0) * 0.2)
@@ -670,7 +672,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     float wash_le = exp(-r_le * 0.8);
     float wash_re = exp(-r_re * 0.8);
-    float eye_wash = (wash_le + wash_re) * drop_hit * EYE_WASH_STRENGTH;
+    // Capped: a long drop holds these at full strength, which turned this pale coat and its sky white.
+    float eye_wash = min((wash_le + wash_re) * drop_hit * EYE_WASH_STRENGTH, MAX_WASH);
 
     // ---- COLOR ----
     float hue = mix(HUE_BASE, HUE_DROP, slowIsDrop);
@@ -870,7 +873,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     col = mix(col, col + hot * 0.6, eye_wash);
     col += eye_wash * hot * 0.4;
     vec3 ray_col = mix(hot, vec3(0.4, 0.85, 1.0), smoothstep(0.45, 0.85, slowCentroid));
-    col += god_rays * ray_col * GODRAY_INTENSITY;
+    col += god_rays * ray_col * min(GODRAY_INTENSITY, MAX_RAYS);
 
     // ---- INFINITY MIRROR removed (spinning-tile repetition clashed with spacy ambient bg) ----
 
