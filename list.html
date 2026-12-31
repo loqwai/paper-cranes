@@ -177,10 +177,11 @@
     }
 
     /* ---------------- Shader rows ---------------- */
-    /* As many phone-width columns as fit: one folded, two on an unfolded or sideways phone. */
+    /* As many phone-width columns as fit: one folded, two on an unfolded or sideways phone.
+       320px gives two columns from about 660px wide; the narrowest unfolded Folds are about 673px. */
     .shader-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
       column-gap: 6px;
       align-items: start;
     }
