@@ -25,6 +25,103 @@
 //   knob_16: THEME SHIFT
 uniform float drop_glow;    // from the-coat controller
 uniform float pitch_change; // from the-coat controller — transient pulse on chord/pitch jumps
+// ============================================================================
+// FLASH SAFETY: photosensitive viewers need 3 flashes a second or fewer.
+// The coat links pin these signals. Without the pins they jump on every kick and strobe the whole screen white,
+// so everything below reads ~1s averages of them. Each is averaged twice: one pass leaves a ripple.
+// A settled average returns the raw value exactly, so a pinned link looks the same as with no averaging.
+// The canvas is opaque, so the alpha of the bottom-left pixels is free to carry them between frames,
+// 16 bits per slot over two pixels. Slot 0 is the clock, which keeps the timing equal at 60 and 120 fps.
+// ============================================================================
+#define SLOW_SECONDS 0.5
+#define MAX_WASH 0.25
+#define MAX_RAYS 1.0
+float slowKeep;      // share of the old value kept this frame; 0 when there is none
+float slowAlpha = 1.0;
+float slow_energyZScore;
+float slow_bassZScore;
+float slow_trebleZScore;
+float slow_spectralFluxZScore;
+float slow_spectralFluxNormalized;
+float slow_spectralEntropyNormalized;
+float slow_trebleNormalized;
+float slow_spectralCentroidNormalized;
+float slow_midsNormalized;
+float slow_drop_glow;
+float slow_energyNormalized;
+float slow_bassNormalized;
+float slow_spectralRoughnessNormalized;
+float slow_pitchClassNormalized;
+
+float readSlot(int slot) {
+    float hi = texelFetch(prevFrame, ivec2(slot * 2, 0), 0).a;
+    float lo = texelFetch(prevFrame, ivec2(slot * 2 + 1, 0), 0).a;
+    return (floor(hi * 255.0 + 0.5) * 256.0 + floor(lo * 255.0 + 0.5)) / 65535.0;
+}
+
+void writeSlot(int slot, float value) {
+    ivec2 px = ivec2(gl_FragCoord.xy);
+    if (px.y != 0 || px.x / 2 != slot) return;
+    float bits = floor(clamp(value, 0.0, 1.0) * 65535.0 + 0.5);
+    slowAlpha = (px.x % 2 == 0 ? floor(bits / 256.0) : mod(bits, 256.0)) / 255.0;
+}
+
+float keepSlow(int slot, float target) {
+    float next = mix(target, readSlot(slot), slowKeep);
+    writeSlot(slot, next);
+    return next;
+}
+
+float slow(int index, float value, float lo, float hi) {
+    float target = clamp((value - lo) / (hi - lo), 0.0, 1.0);
+    // Only the bottom row does the averaging. Every other pixel reads last frame's result, which is cheaper.
+    float next = slowKeep > 0.0 && gl_FragCoord.y > 1.0
+        ? readSlot(index * 2)
+        : keepSlow(index * 2, keepSlow(index * 2 - 1, target));
+    return abs(next - target) < 0.001 ? value : mix(lo, hi, next);
+}
+
+void slowSignals() {
+    float now = fract(time / 4.0) * 0.99;
+    float before = readSlot(0);
+    float dt = min(fract((now - before) / 0.99 + 1.0) * 4.0, 0.1);
+    // A resize clears alpha to 1, which the clock never writes.
+    slowKeep = frame < 2 || before > 0.995 ? 0.0 : exp(-dt / SLOW_SECONDS);
+    writeSlot(0, now);
+    slow_energyZScore = slow(1, energyZScore, -1.5, 2.5);
+    slow_bassZScore = slow(2, bassZScore, -1.5, 2.5);
+    slow_trebleZScore = slow(3, trebleZScore, -1.5, 2.5);
+    slow_spectralFluxZScore = slow(4, spectralFluxZScore, -1.5, 2.5);
+    slow_spectralFluxNormalized = slow(5, spectralFluxNormalized, 0.0, 1.0);
+    slow_spectralEntropyNormalized = slow(6, spectralEntropyNormalized, 0.0, 1.0);
+    slow_trebleNormalized = slow(7, trebleNormalized, 0.0, 1.0);
+    slow_spectralCentroidNormalized = slow(8, spectralCentroidNormalized, 0.0, 1.0);
+    slow_midsNormalized = slow(9, midsNormalized, 0.0, 1.0);
+    slow_drop_glow = slow(10, drop_glow, 0.0, 1.0);
+    // These bounce the size, pattern and colour of the whole coat: half as much on live music, and not at all in a drop,
+    // when the coat is large and bright. A link that pins the energy gets neither: its average equals its raw value.
+    float live = slow(11, energyZScore == slow_energyZScore ? 0.0 : 1.0, 0.0, 1.0);
+    float drop = max(smoothstep(0.3, 0.5, slow_energyZScore), smoothstep(0.0, 0.2, slow_drop_glow));
+    float calm = max(drop, live * 0.5);
+    slow_energyNormalized = mix(energyNormalized, slow(12, energyNormalized, 0.0, 1.0), calm);
+    slow_bassNormalized = mix(bassNormalized, slow(13, bassNormalized, 0.0, 1.0), calm);
+    slow_spectralRoughnessNormalized = mix(spectralRoughnessNormalized, slow(14, spectralRoughnessNormalized, 0.0, 1.0), calm);
+    slow_pitchClassNormalized = mix(pitchClassNormalized, slow(15, pitchClassNormalized, 0.0, 1.0), calm);
+}
+#define energyZScore slow_energyZScore
+#define bassZScore slow_bassZScore
+#define trebleZScore slow_trebleZScore
+#define spectralFluxZScore slow_spectralFluxZScore
+#define spectralFluxNormalized slow_spectralFluxNormalized
+#define spectralEntropyNormalized slow_spectralEntropyNormalized
+#define trebleNormalized slow_trebleNormalized
+#define spectralCentroidNormalized slow_spectralCentroidNormalized
+#define midsNormalized slow_midsNormalized
+#define drop_glow slow_drop_glow
+#define energyNormalized slow_energyNormalized
+#define bassNormalized slow_bassNormalized
+#define spectralRoughnessNormalized slow_spectralRoughnessNormalized
+#define pitchClassNormalized slow_pitchClassNormalized
 #define PI 3.14159265
 
 // ============================================================================
@@ -373,6 +470,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 res = iResolution.xy;
     vec2 uv = (fragCoord - 0.5 * res) / min(res.x, res.y);
 
+    slowSignals();
     float pump = PUMP;
     Pose P = makePose(BEAT_PHASE, HIP_SWAY, SNAP, GROOVE);
 
@@ -590,7 +688,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     float wash_le = exp(-r_le * 0.8);
     float wash_re = exp(-r_re * 0.8);
-    float eye_wash = (wash_le + wash_re) * drop_hit * EYE_WASH_STRENGTH;
+    // Capped: a long drop holds these at full strength, which turns the whole picture white.
+    float eye_wash = min((wash_le + wash_re) * drop_hit * EYE_WASH_STRENGTH, MAX_WASH);
 
     // ---- COLOR ----
     float hue = mix(HUE_BASE, HUE_DROP, IS_DROP);
@@ -791,7 +890,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     col = mix(col, col + hot * 0.6, eye_wash);
     col += eye_wash * hot * 0.4;
     vec3 ray_col = mix(hot, vec3(0.4, 0.85, 1.0), smoothstep(0.45, 0.85, spectralCentroidNormalized));
-    col += god_rays * ray_col * GODRAY_INTENSITY;
+    col += god_rays * ray_col * min(GODRAY_INTENSITY, MAX_RAYS);
 
     // ---- INFINITY MIRROR removed (spinning-tile repetition clashed with spacy ambient bg) ----
 
@@ -1004,5 +1103,5 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
         col = hsl2rgb(hsl_p);
     }
-    fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    fragColor = vec4(clamp(col, 0.0, 1.0), slowAlpha);
 }
