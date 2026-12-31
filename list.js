@@ -578,15 +578,16 @@ const PerformOverlay = ({
 
 /**
  * Back to 1x. Browsers keep pinch zoom across a reload, so a zoomed list stays
- * zoomed. There is no API for page scale: capping maximum-scale snaps it back,
- * then the original viewport is restored so pinching still works.
+ * zoomed, and there is no API to set page scale. Changing initial-scale makes the
+ * browser apply it again. Don't cap maximum-scale instead: lifting the cap only
+ * takes effect at the next layout, which leaves pinching dead until then.
  */
 const resetPageZoom = () => {
   if (!(window.visualViewport?.scale > 1)) return
   const viewport = document.querySelector('meta[name=viewport]')
   const original = viewport.content
-  viewport.content = `${original}, maximum-scale=1`
-  requestAnimationFrame(() => requestAnimationFrame(() => (viewport.content = original)))
+  viewport.content = original.replace('initial-scale=1.0', 'initial-scale=1.001')
+  setTimeout(() => (viewport.content = original), 100)
 }
 
 const addTo = (set, value) => new Set([...set, value])
