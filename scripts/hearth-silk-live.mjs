@@ -11,7 +11,10 @@ for (const n of scenes) {
     page.on('pageerror', e => errors.push(e.message))
     const [scene, extra = ''] = n.split('&tile')
     await page.goto(`${base}/?shader=redaphid/wip/the-hearth/silk-${scene}&noaudio=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-silk-${scene}&grid=0${extra && `&tile${extra}`}`)
-    await page.waitForTimeout(2500)
+    // Frames are counted even while the shader compiles behind a black screen, so wait for a real picture.
+    const opened = Date.now()
+    while ((await page.screenshot()).length < 40000 && Date.now() - opened < 30000) await page.waitForTimeout(200)
+    await page.waitForTimeout(1500)
     const seen = await page.evaluate(async () => {
         const before = window.cranes.frameCount
         await new Promise(r => setTimeout(r, 1000))
