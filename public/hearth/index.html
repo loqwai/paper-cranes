@@ -53,7 +53,7 @@
 <script type="module">
 const grid = document.querySelector('#grid')
 const manyNotes = ({ manyChecked, synced }) => {
-  if (manyChecked) return [`flash checked ${manyChecked}, not yet tried on real phones`, synced ? 'lines up in tests' : 'phones may not line up yet']
+  if (manyChecked) return [`flash checked${manyChecked === true ? '' : ` ${manyChecked}`}, not yet tried on real phones`, synced ? 'lines up in tests' : 'phones may not line up yet']
   return ['flashing not checked yet', synced ? 'lines up in tests, not yet tried on real phones' : 'phones may not line up yet']
 }
 const buttons = [...document.querySelectorAll('.filters button')]
@@ -64,7 +64,7 @@ const el = (tag, props = {}, ...kids) => {
   return node
 }
 
-const card = ({ id, name, line, label, status, link, many, manyChecked, synced, checkedFor, warn, edges, w, h }, i) => {
+const card = ({ id, name, line, label, status, link, many, manyChecked, synced, checkedFor, note, warn, edges, w, h }, i) => {
   const src = `sheets/${id}.webp`
   const img = el('img', { loading: i < 2 ? 'eager' : 'lazy', alt: `Pictures of ${name}`, width: w, height: h, src })
   return el('article', { id },
@@ -76,6 +76,7 @@ const card = ({ id, name, line, label, status, link, many, manyChecked, synced, 
         ...(label ? [el('span', { className: 'mark label', textContent: label })] : [])),
       el('p', { textContent: line }),
       ...(edges ? [el('p', { textContent: 'Once open, tap the left or right edge to step through the looks.' })] : []),
+      ...(note ? [el('p', { textContent: note })] : []),
       ...(warn ? [el('p', { className: 'warn', textContent: warn })] : []),
       el('div', { className: 'buttons' },
         el('a', { className: 'go', href: link, textContent: many ? 'One screen' : 'Open' }),
