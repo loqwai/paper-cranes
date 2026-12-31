@@ -140,6 +140,7 @@ void main() {
     float band = 0.10 * sin(p_ring.z + fibre * 6.0);
     float front = far - 1.1 * (1.0 - KICK);
     float lit = RIM_HIT * exp(-front * front * 22.0);
+    if (h_scene.y > 0.5) lit *= 0.2; // a strand is wide on a tile
 
     float x = 0.16 + 0.50 * strand + 0.24 * smoothstep(0.0, 0.7, warm) + band + 0.28 * lit * strand;
     x = x * (0.30 + 0.70 * dusk) - p_light.x * 0.08 + p_light.z * 0.14;
