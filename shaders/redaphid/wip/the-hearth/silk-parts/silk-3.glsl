@@ -59,7 +59,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float groove = smoothstep(0.035, 0.0, abs(star)) + 0.6 * smoothstep(0.03, 0.0, abs(star8(k, 0.12)));
     float shine = smoothstep(0.035, 0.0, abs(star8(k - vec2(0.0, 0.022), 0.27)));
     wall *= 1.0 - 0.20 * groove + 0.13 * shine;
-    wall *= 0.90 + 0.22 * fbm(p * 7.0);
+    wall *= (0.90 + 0.22 * fbm(p * 7.0)) * mix(1.0, 1.45, hs_set.w);
 
     // The shadows: each dancer has a lamp of her own, so the two colours cross.
     vec2 sway = vec2(0.010 * sin(t * 0.9), 0.006 * sin(t * 1.2));

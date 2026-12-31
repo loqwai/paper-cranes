@@ -9,6 +9,8 @@ const TAU = Math.PI * 2
 const BREATH = 96
 // The embroidery has 32 stars around: any faster and they pass a point more than 3 times a second.
 const CLOTH_TURN = 27
+// A lone screen dances up to 1.4 times faster when the music is loud, so its turn starts slower.
+const LONE_TURN = 40
 const HER_TURN = 13.5
 
 export function make() {
@@ -25,7 +27,7 @@ export function make() {
             hs_half: half,
             hs_time: seconds % 3600,
             hs_her: TAU * ((seconds / HER_TURN) % 1),
-            hs_whirl: [TAU * ((seconds / CLOTH_TURN) % 1), least + (corner - least) * open, open, (wide ? 0.29 : 0.205) + 0.055 * open],
+            hs_whirl: [TAU * ((seconds / (wide ? LONE_TURN : CLOTH_TURN)) % 1), least + (corner - least) * open, open, (wide ? 0.29 : 0.205) + 0.055 * open],
         }
     }
 }
