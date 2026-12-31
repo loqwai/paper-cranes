@@ -30,12 +30,14 @@ uniform float pitch_change; // from the-coat controller
 // ============================================================================
 // FLASH SAFETY: photosensitive viewers need 3 flashes a second or fewer.
 // Whatever lights or moves a large area reads these ~1s averages, not the raw per-kick features.
+// Each is averaged twice in a row: one pass leaves a ripple that adds up where several inputs multiply.
 // The canvas is opaque, so the alpha of the bottom-left pixels is free to carry them between frames,
-// 16 bits per value over two pixels. Slot 0 is the clock, which keeps the timing equal at 60 and 120 fps.
+// 16 bits per slot over two pixels. Slot 0 is the clock, which keeps the timing equal at 60 and 120 fps.
 // ============================================================================
-#define SLOW_SECONDS 1.0
+#define SLOW_SECONDS 0.5
 float slowZoom, slowDrop, slowIsDrop, slowEnergyZ, slowBassZ, slowTrebleZ;
-float slowBass, slowMids, slowTreble, slowEnergy, slowCentroid, slowEntropy;
+float slowBass, slowMids, slowTreble, slowEnergy, slowCentroid, slowEntropy, slowPitch, slowPitchChange;
+float slowFurTrigger, slowFlux, slowFluxZ, slowPump;
 float slowKeep;      // share of the old value kept this frame; 0 when there is none
 float slowAlpha = 1.0;
 
@@ -61,11 +63,17 @@ void startSlow() {
     writeSlot(0, now);
 }
 
-float slow(int slot, float value, float lo, float hi) {
-    float target = clamp((value - lo) / (hi - lo), 0.0, 1.0);
+float keepSlow(int slot, float target) {
     float next = mix(target, readSlot(slot), slowKeep);
     writeSlot(slot, next);
-    return mix(lo, hi, next);
+    return next;
+}
+
+// Only the bottom row does the averaging. Every other pixel reads last frame's result, which is cheaper.
+float slow(int index, float value, float lo, float hi) {
+    if (slowKeep > 0.0 && gl_FragCoord.y > 1.0) return mix(lo, hi, readSlot(index * 2));
+    float once = keepSlow(index * 2 - 1, clamp((value - lo) / (hi - lo), 0.0, 1.0));
+    return mix(lo, hi, keepSlow(index * 2, once));
 }
 #define PI 3.14159265
 
@@ -153,9 +161,9 @@ float slow(int slot, float value, float lo, float hi) {
 // VJ breathing rainbow — full cycle every ~60s, mids nudge the hue
 // knob_16: THEME SHIFT — proportional aesthetic dial. 0 = baseline, 1 = full theme inversion (hue +0.5 rotation, sat boost).
 #define THEME_SHIFT 0.0  // BRACELET: knob_16 is BRACELET_SEED; theme shift forced 0
-#define HUE_BASE (fract(0.78 + time * 0.003 + pitchClassNormalized * 0.08 + midsNormalized * 0.10 + PALETTE_WARMTH + THEME_SHIFT * 0.5))
+#define HUE_BASE (fract(0.78 + time * 0.003 + slowPitch * 0.08 + slowMids * 0.10 + PALETTE_WARMTH + THEME_SHIFT * 0.5))
 // Drop shifts toward hot orange/yellow
-#define HUE_DROP (fract(0.99 + spectralCentroidNormalized * 0.05 + PALETTE_WARMTH + THEME_SHIFT * 0.5))
+#define HUE_DROP (fract(0.99 + slowCentroid * 0.05 + PALETTE_WARMTH + THEME_SHIFT * 0.5))
 
 // --- COAT SURFACE (the star of the show) ---
 // Fluff bristles up on energy spikes AND spectral roughness
@@ -165,14 +173,14 @@ float slow(int slot, float value, float lo, float hi) {
 // Color shift driven by drops AND energy — more reactive than before
 #define DROP_COLOR_AMT clamp(slowIsDrop + clamp(slowEnergyZ, 0.0, 1.0) * 0.4 + clamp(slowBassZ, 0.0, 1.0) * 0.2, 0.0, 1.0)
 // Shoulder gleam pulses with spectral flux — light catches on timbral changes
-#define GLEAM_INTENSITY (0.15 + spectralFluxNormalized * 0.35)
+#define GLEAM_INTENSITY (0.15 + slowFlux * 0.35)
 
 // Fractal fur — THE signature feature (living-coat preset)
 // Entropy (chaos) + roughness (grit) + kurtosis (peaked) trigger the fur fibers
 // Lower threshold than before so it's visible more often
 #define FUR_TRIGGER clamp(spectralEntropyNormalized * 0.7 + spectralRoughnessNormalized * 0.5 + clamp(spectralKurtosisZScore, 0.0, 1.0) * 0.2, 0.0, 1.0)
 // Warp speed driven by centroid — brighter sounds = faster swirl
-#define WARP_SPEED (spectralCentroidNormalized * 0.6 + spectralFluxNormalized * 0.2)
+#define WARP_SPEED (slowCentroid * 0.6 + slowFlux * 0.2)
 // Rim boost: flux + bass make the chrome edge blaze
 #define RIM_BOOST (2.5 + spectralFluxNormalized * 2.0 + clamp(bassZScore, 0.0, 1.0) * 1.0 + (beat ? 1.5 : 0.0) + smoothstep(0.5, 0.9, energyNormalized) * 1.2)
 
@@ -442,6 +450,12 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     slowEnergy   = slow(10, energyNormalized, 0.0, 1.0);
     slowCentroid = slow(11, spectralCentroidNormalized, 0.0, 1.0);
     slowEntropy  = slow(12, spectralEntropyNormalized, 0.0, 1.0);
+    slowPitch    = slow(13, pitchClassNormalized, 0.0, 1.0);
+    slowPitchChange = slow(14, pitch_change, 0.0, 1.0);
+    slowFurTrigger  = slow(15, FUR_TRIGGER, 0.0, 1.0);
+    slowFlux     = slow(16, spectralFluxNormalized, 0.0, 1.0);
+    slowFluxZ    = slow(17, spectralFluxZScore, -1.5, 2.5);
+    slowPump     = slow(18, PUMP, 0.0, 2.1);
 
     float pump = PUMP;
     Pose P = makePose(BEAT_PHASE, HIP_SWAY, SNAP, GROOVE);
@@ -475,7 +489,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 zoomCenter = P.head_c + vec2(0.0, 0.18);
     // VJ CAMERA DRIFT — slow lateral sway + flux nudge so the frame never sits locked
     vec2 cam_drift = vec2(
-        sin(time * 0.12) * 0.015 + spectralFluxZScore * 0.012,
+        sin(time * 0.12) * 0.015 + slowFluxZ * 0.012,
         sin(time * 0.09 + 1.3) * 0.010
     );
     zoomCenter += cam_drift;
@@ -611,7 +625,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     float chest_glow_d = length(uv - vec2(P.hip * 0.7, -0.02)) * 3.0;
     float chest_glow = exp(-chest_glow_d*chest_glow_d);
-    chest_glow *= smoothstep(0.005, -0.005, d_body) * (0.3 + pump * 0.7);
+    chest_glow *= smoothstep(0.005, -0.005, d_body) * (0.3 + slowPump * 0.7);
 
     // Eyes
     float ct = cos(P.tilt), st = sin(P.tilt);
@@ -704,7 +718,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // spectral roughness (dissonance). These are independent from the
     // energy/bass features that drive the eyes, so the coat and eyes
     // react to DIFFERENT musical qualities.
-    float fur_trigger = FUR_TRIGGER;
+    float fur_trigger = slowFurTrigger;
     // Only show when musically interesting (above baseline)
     float fur_fractal_amt = smoothstep(0.55, 0.90, fur_trigger);
     if (fur_fractal_amt > 0.01) {
@@ -723,7 +737,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             fbm(fp2 + vec2(2.1, warp_t * 0.5))
         ) * 1.5);
         // Shape the fibers: sharp ridges that look like individual strands
-        float strand = pow(abs(sin(fibers * PI * (4.0 + spectralFluxZScore * 1.5))), 3.0);
+        float strand = pow(abs(sin(fibers * PI * (4.0 + slowFluxZ * 1.5))), 3.0);
         // Color the strands: lighter than the base coat, tinted toward
         // cyan/white so they read as light catching individual fur fibers
         // BRACELET-NAVY: strands tint toward slightly-brighter navy
@@ -765,7 +779,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             // Slow breathing — independent low-frequency oscillation so it feels alive
             float breath = 0.85 + 0.15 * sin(time * 0.4) + clamp(slowBassZ, 0.0, 1.5) * 0.25;
             // Amber hue — slight pitchClass wander keeps it musical
-            float hearth_hue = fract(0.08 + pitchClassNormalized * 0.04);
+            float hearth_hue = fract(0.08 + slowPitch * 0.04);
             vec3 hearth_col = hsl2rgb(vec3(hearth_hue, 0.85, 0.45));
             col += hearth_col * hearth * warm_gate * breath * 0.55;
         }
@@ -785,7 +799,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float band_region = smoothstep(0.4, 0.18, length(sc));
         bands *= band_region;
         // Iridescent: hue drifts with vertical position + time + pitch — different bands have different hues
-        float ribbon_hue = fract(0.7 + sc.y * 0.8 + time * 0.06 + pitchClassNormalized * 0.25);
+        float ribbon_hue = fract(0.7 + sc.y * 0.8 + time * 0.06 + slowPitch * 0.25);
         vec3 ribbon_col = hsl2rgb(vec3(ribbon_hue, 0.85, 0.55));
         float mids_gain = 0.4 + slowMids * 0.8;
         col += ribbon_col * bands * coat * (1.0 - curls) * mids_gain * knob_14 * 1.2;
@@ -827,7 +841,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float trail_dist = abs(uv.x - drip_src.x);
         float trail_mask = smoothstep(drip_src.y, drip_y, uv.y) * smoothstep(drip_y - 0.02, drip_y, uv.y);
         float trail = exp(-trail_dist * trail_dist * 3000.0) * trail_mask * (0.4 + bass_hit * 0.6);
-        vec3 drip_col = hsl2rgb(vec3(fract(0.58 + pitchClassNormalized * 0.15), 0.85, 0.6));
+        vec3 drip_col = hsl2rgb(vec3(fract(0.58 + slowPitch * 0.15), 0.85, 0.6));
         col += drip_col * (drop_glow + trail * 0.5) * (0.4 + bass_hit * 0.8) * knob_15 * 1.3;
     }
     // VJ DRIP POOL — rippling puddle at bottom of frame that catches the drops (iter 15)
@@ -844,8 +858,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         ripple = pow(ripple, 3.0);
         // Ripple fades outward
         float ripple_falloff = exp(-pool_d * 6.0);
-        vec3 pool_col = hsl2rgb(vec3(fract(0.58 + pitchClassNormalized * 0.15), 0.75, 0.45));
-        vec3 ripple_col = hsl2rgb(vec3(fract(0.58 + pitchClassNormalized * 0.15 + 0.08), 0.9, 0.65));
+        vec3 pool_col = hsl2rgb(vec3(fract(0.58 + slowPitch * 0.15), 0.75, 0.45));
+        vec3 ripple_col = hsl2rgb(vec3(fract(0.58 + slowPitch * 0.15 + 0.08), 0.9, 0.65));
         col += pool_col * pool_edge * pool_mask * knob_15 * 0.6;
         col += ripple_col * ripple * ripple_falloff * pool_mask * pool_edge * knob_15 * 0.8;
     }
@@ -869,7 +883,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // EYE TUNNELS composite — bright rings in hot palette, sit on top of base eye glow.
     // EYE TUNNELS color: hue cycles with depth (log-radius), so each ring band is a different color — Rezz-style harsh contrast palette instead of flat warm.
     if (tunnel > 0.001) {
-        float tunnel_hue = fract(0.55 + log(max((r_le + r_re) * 0.5, 0.005)) * 0.4 + time * 0.15 + pitchClassNormalized * 0.25);
+        float tunnel_hue = fract(0.55 + log(max((r_le + r_re) * 0.5, 0.005)) * 0.4 + time * 0.15 + slowPitch * 0.25);
         vec3 tunnel_col = hsl2rgb(vec3(tunnel_hue, 0.9, 0.65));
         // Tunnel brightness scales with energy — permanent presence, but louder on louder music.
         float tunnel_loudness = 0.6 + smoothstep(0.2, 0.8, slowEnergy) * 1.4;
