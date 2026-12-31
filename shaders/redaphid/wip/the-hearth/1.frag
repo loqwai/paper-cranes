@@ -101,6 +101,7 @@ vec3 sky(vec2 p) {
     col += MOONLIGHT * step(0.72, h) * twinkle * smoothstep(0.10, 0.0, length(at)) * (h - 0.6) * 2.2 * smoothstep(0.1, 0.3, m - 0.05 * WIDE);
 
     float disc = length(p - MOON) - 0.082 - 0.058 * WIDE;
+    if (disc > gPx) return col;
     vec2 face = (p - MOON) * (1.0 - 0.41 * WIDE);
     float seas = noise(face * 26.0) * 0.5 + noise(face * 52.0) * 0.25;
     col = mix(col, vec3(0.93, 0.95, 0.90) * (0.93 - 0.32 * smoothstep(0.35, 0.65, seas)), ink(disc));
@@ -191,6 +192,11 @@ vec2 flame(vec2 p) {
     float tall = 0.86 + (h_scene.y > 0.5 ? 0.12 : 0.22 * HEAT + 0.16 * h_swell);
     float y = q.y / tall;
     if (y < -0.03 || y > 1.15 || abs(q.x) > 0.42) return vec2(0);
+    float w = 0.265 * pow(max(0.0, 1.0 - y), 0.72) * smoothstep(-0.10, 0.12, y);
+    float thin = 1.1 * smoothstep(0.55, 1.12, y), wild = 0.9 + 2.1 * y;
+    // Leave early where even the liveliest noise could not light a flame.
+    float closest = max(0.0, abs(q.x) - 0.075 * abs(y) - 0.05 * (0.25 + abs(y)));
+    if ((1.0 - closest / max(w, 0.02) - thin) * 1.15 + 0.48 * wild <= 0.0) return vec2(0);
     float s = h_scroll.x;
     float bend = (noise(vec2(3.0, q.y * 3.2 - s)) - 0.5) * 0.15 * y;
     float curl = noise(vec2(q.x * 7.0 + 11.0, q.y * 5.0 - s)) - 0.5;
@@ -199,9 +205,9 @@ vec2 flame(vec2 p) {
     lick += 0.5 * noise(vec2(u.x * 23.0 + 5.0, u.y * 8.0 - s * 2.0));
     lick += 0.14 * noise(vec2(u.x * 46.0, u.y * 16.0 - s * 4.0));
     lick /= 1.64;
-    float w = 0.265 * pow(max(0.0, 1.0 - y), 0.72) * smoothstep(-0.10, 0.12, y);
-    float body = 1.0 - abs(u.x) / max(w, 0.02) - 1.1 * smoothstep(0.55, 1.12, y);
-    float f = body * 1.15 + (lick - 0.52) * (0.9 + 2.1 * y);
+    float body = 1.0 - abs(u.x) / max(w, 0.02) - thin;
+    float f = body * 1.15 + (lick - 0.52) * wild;
+    if (f <= 0.0) return vec2(0);
     float tongues = noise(vec2(u.x * 17.0 + 40.0, u.y * 6.0 - s * 1.0)) - noise(vec2(u.x * 31.0, u.y * 9.0 - s * 2.0));
     return vec2(smoothstep(0.0, 0.34, f) * smoothstep(1.04, 0.88, y), clamp(f * 0.72 - y * 0.42 + 0.16 + 0.34 * tongues, 0.0, 1.0));
 }
@@ -232,10 +238,11 @@ vec3 embers(vec2 p) {
         g.y -= h_scroll.y * (1.0 + i);
         vec2 id = floor(g);
         float h = hash(id + 91.0 * i);
+        if (h < 0.66) continue;
         vec2 at = fract(g) - 0.5 - 0.6 * (vec2(hash(id + 13.0), hash(id + 29.0)) - 0.5);
         float life = exp(-abs(p.x) * 3.2) * smoothstep(-0.45, -0.1, p.y) * smoothstep(1.0, 0.1, p.y);
         float d = length(at) / size;
-        sum += mix(EMBER, GOLD, h) * step(0.66, h) * life * (soft(d, 0.0045) * 1.3 + 0.10 * exp(-d * 130.0)) * (0.7 + 0.6 * h_air);
+        sum += mix(EMBER, GOLD, h) * life * (soft(d, 0.0045) * 1.3 + 0.10 * exp(-d * 130.0)) * (0.7 + 0.6 * h_air);
     }
     return sum;
 }
@@ -249,6 +256,8 @@ uniform vec4 hs_node[NODES * DANCERS];   // x, y, radius, joint: 0 start, 1 skin
 uniform vec4 hs_skirt[ROWS * DANCERS];   // x, y, half width, turn
 uniform vec4 hs_box[DANCERS];            // centre and half size of everything the dancer covers
 
+uniform vec4 h_part[4 * DANCERS];        // corners of the torso, head, right arm and left arm, with room to blend
+
 float cuffAt; // how far inside the open end of a sleeve, in dancer units
 
 // Distances to skin and hair, to the sleeves and to the coat.
@@ -256,7 +265,12 @@ vec3 bodyParts(vec2 p, int who, float size) {
     vec3 d = vec3(1e3);
     vec4 a = vec4(0);
     cuffAt = 1.0;
-    for (int i = 0; i < NODES; i++) {
+    for (int part = 0; part < 4; part++) {
+      vec4 box = h_part[who * 4 + part];
+      if (p.x < box.x || p.y < box.y || p.x > box.z || p.y > box.w) continue;
+      int from = part == 0 ? 0 : part == 1 ? 15 : part == 2 ? 22 : 32;
+      int to = part == 0 ? 15 : part == 1 ? 22 : part == 2 ? 32 : NODES;
+      for (int i = from; i < to; i++) {
         vec4 b = hs_node[who * NODES + i];
         if (b.w > 0.5) {
             vec2 pa = p - a.xy, ba = b.xy - a.xy;
@@ -276,6 +290,7 @@ vec3 bodyParts(vec2 p, int who, float size) {
             } else d.x = smin(d.x, e, k);
         }
         a = b;
+      }
     }
     return d;
 }
@@ -440,8 +455,9 @@ float snow(vec2 p, float near) {
         vec2 q = p * s + vec2(sin(p.y * 2.2 + hs_time * 0.23 + f * 2.0) * 0.5 + f * 3.7, hs_time * (0.42 + 0.10 * f));
         vec2 id = floor(q);
         float h = hash(id + f * 17.0);
+        if (h < mix(0.74, 0.86, near)) continue;
         vec2 at = vec2(hash(id + 2.3), hash(id + 6.1)) * 0.6 + 0.2;
-        sum += step(mix(0.74, 0.86, near), h) * smoothstep(0.085, 0.02, length(fract(q) - at)) * (0.55 + 0.45 * h);
+        sum += smoothstep(0.085, 0.02, length(fract(q) - at)) * (0.55 + 0.45 * h);
     }
     return min(sum, 1.0);
 }
@@ -506,9 +522,10 @@ vec3 picture(vec2 p) {
     float fromFire = length((p - HEARTH - vec2(0, 0.22)) * vec2(1.0 - 0.38 * WIDE, 0.72));
     float glow = exp(-fromFire * 2.7) * (0.55 + 0.75 * HEAT + 0.45 * h_swell);
 
-    vec3 col = sky(p);
-    col = palace(p, col, glow);
-    col = arcade(p, col, glow);
+    // Each of these hides the one before it, so start from the first that shows.
+    vec3 col = vec3(0);
+    if (p.y > 0.0) col = palace(p, sky(p), glow);
+    if (p.y > GROUND - gPx) col = arcade(p, col, glow);
     col = court(p, col, glow);
     col += mix(EMBER, GOLD, 0.35) * glow * 0.20;
 

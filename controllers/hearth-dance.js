@@ -169,6 +169,19 @@ const blurOf = (time, frame) => {
     return smooth(0.4, 1.1, fastest)
 }
 
+// Corners of the torso, head and each arm, so the shader only measures the parts near a pixel. The margin is
+// wider than any blend between parts, so leaving a part out never shows.
+const PARTS = [[0, 15], [15, 22], [22, 32], [32, 42]]
+const partsOf = (nodes, slot, size) => PARTS.flatMap(([from, to]) => {
+    const box = [Infinity, Infinity, -Infinity, -Infinity]
+    for (let i = slot * 42 + from; i < slot * 42 + to; i++) {
+        const [x, y, r] = [nodes[i * 4], nodes[i * 4 + 1], nodes[i * 4 + 2] + 0.05 * size]
+        box[0] = Math.min(box[0], x - r); box[1] = Math.min(box[1], y - r)
+        box[2] = Math.max(box[2], x + r); box[3] = Math.max(box[3], y + r)
+    }
+    return box
+})
+
 export function make() {
     const frames = Array.from({ length: DANCERS }, (_, i) => framesOf(keysOf(i), POSE))
     let ahead = 0
@@ -191,8 +204,10 @@ export function make() {
         const scarves = cast.map(({ i, frame, place }) => scarf(time, i, 'right', between(time, act => act.silk[i]), i ? 0.042 : 0.052, place, frame, w))
         const hero = cast.find(({ i }) => i === 0)
         scarves.push(scarf(time, 0, 'left', between(time, act => act.silk[0]), 0.052, hero.place, hero.frame, w))
+        const bodies = dancerUniforms(cast.map(({ frame, place }) => ({ ...place, body: dancerAt(time, frame) })))
         return {
-            ...dancerUniforms(cast.map(({ frame, place }) => ({ ...place, body: dancerAt(time, frame) }))),
+            ...bodies,
+            h_part: cast.flatMap(({ place }, slot) => partsOf(bodies.hs_node, slot, place.size)),
             h_cast: cast.flatMap(({ i, place }) => [place.size, i, place.x, place.y]),
             h_scarf: scarves.flatMap(s => s.points),
             h_scarfBox: scarves.flatMap(s => s.box),
