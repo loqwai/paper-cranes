@@ -10,6 +10,15 @@ https://2cb.pw/hearth always opens the newest draft. It points at `/draft` on th
 
 For a mosaic, use `&tile=1` to `&tile=9` on nine phones. See `the-hearth.md` for the other mosaic settings.
 
+## Drafts
+
+| Draft | Look |
+|---|---|
+| `plasma-1` | a smooth ember orb, ribbons of ice light behind it |
+| `plasma-2` | the same orb with a cooling crust, gold in the cracks, and faceted frost around it |
+| `plasma-3` | fire and ice marbled over the whole frame in thin layers, gold where they touch |
+| `plasma-4` | aurora over a bed of coals, tongues of plasma between them |
+
 ## Colour
 
 Everything has a temperature: moonlight, ice, teal, lapis, night, ember, gold. Fire and ice only meet through night, so no blend can pass through magenta.

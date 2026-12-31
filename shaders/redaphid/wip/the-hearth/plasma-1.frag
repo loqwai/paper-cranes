@@ -141,13 +141,17 @@ void main() {
     float chill = (0.14 + 0.50 * ribbon + 0.24 * vein + 0.16 * waves + 0.5 * band) * open + 0.10 * p_light.z;
     col += ice(clamp(chill, 0.0, 1.1)) * COLD_GLOW * cool;
 
+    // Heat leaking into the cold: the blue goes dark first, so ember never lies over it as violet.
+    float leak = exp(min(edge, 0.0) * 13.0) * (1.0 - hot);
+    col *= 1.0 - 0.9 * leak;
+    col += vec3(1.0, 0.34, 0.03) * 0.34 * leak * leak * FIRE_GLOW;
+
     // Photon ring: moonlight caught at the edge of the cold.
     float halo = abs(r - p_ring.x - 0.03 * sheet);
     col += vec3(0.60, 0.84, 1.0) * (0.55 * exp(-halo * 150.0) + 0.10 * exp(-halo * 22.0)) * cool * (0.7 + RIM_HIT);
 
     // The front itself: a thin gold line that takes the beat, and heat leaking into the snow.
     col += vec3(1.0, 0.70, 0.26) * exp(-abs(edge) * 190.0) * (0.55 + RIM_HIT);
-    col += vec3(0.95, 0.24, 0.03) * 0.30 * exp(min(edge, 0.0) * 13.0) * (1.0 - hot) * FIRE_GLOW;
 
     float snow = motes(p, 0.15, -1.0, 3.0) + 0.7 * motes(p * 1.03 + 5.0, 0.085, -1.0, 17.0);
     float sparks = motes(p + 9.0, 0.11, 1.0, 41.0);
