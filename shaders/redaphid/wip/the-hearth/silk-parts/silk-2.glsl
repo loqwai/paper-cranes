@@ -8,6 +8,7 @@
 
 uniform vec4 hs_grid;   // pitch of the arches in x and y, then columns and rows
 uniform float hs_size;
+uniform float hs_lift;  // how far the arches sit off the middle; not zero only for the wide arcade
 
 // Interlaced eight-point stars, the wall between the arches.
 vec3 tilework(vec2 p, float size) {
@@ -44,9 +45,12 @@ vec4 weave(vec2 p, float row) {
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
-    vec2 p = picturePosition(fragCoord);
+    vec2 whole = picturePosition(fragCoord);
+    vec2 p = whole - vec2(0.0, hs_lift);
+    bool arcade = hs_lift != 0.0;
     float warmth = 0.85 + 0.35 * hs_swell;
     vec2 cell = floor(p / hs_grid.xy + hs_grid.zw * 0.5);
+    if (arcade) cell.y = 0.0;
     vec2 q = p - (cell + 0.5 - hs_grid.zw * 0.5) * hs_grid.xy;
     float voice = mod(cell.x - cell.y + 60.0, 3.0);
     float H = hs_grid.y, W = hs_grid.x;
@@ -60,6 +64,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float frame = abs(open - H * 0.016);
     col = mix(col, vec3(0.30, 0.13, 0.04) + GOLD * 0.35 * smoothstep(0.0, H * 0.7, a.y), inside(open - H * 0.030));
     col += GOLD * 0.55 * smoothstep(H * 0.005, H * 0.002, frame);
+    // Snow lying on the shoulders of the arch.
+    float shoulder = ogee(a - vec2(0.0, H * (0.020 + 0.010 * noise(vec2(p.x / H * 24.0, 3.0)))), W * 0.415, H * 0.475) - H * 0.030;
+    col = mix(col, vec3(0.70, 0.80, 0.92), inside(max(shoulder, H * 0.030 - open)) * step(0.0, a.y));
 
     if (open < px) {
         // Lamplight inside, a different colour for each voice of the canon.
@@ -86,11 +93,32 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         col = mix(col, room, inside(open));
     }
 
+    if (arcade) {
+        float roof = 0.70, x = p.x;
+        // Night over the roof, with the moon rising behind it.
+        vec3 night = mix(vec3(0.05, 0.13, 0.30), LAPIS * 0.35, smoothstep(0.65, 1.15, p.y)) + 0.8 * stars(p);
+        vec2 m = p - vec2(-0.36, 0.80);
+        night += vec3(0.16, 0.24, 0.36) * exp(-length(m) * 2.6);
+        night = mix(night, MOON * (0.82 + 0.20 * fbm(m * 7.0 + 4.0)), inside(length(m) - 0.235));
+        night += vec3(0.75, 0.84, 0.95) * snow(p, 0.0) * 0.5;
+        col = mix(col, night, inside(roof - p.y));
+        float drift = 0.030 + 0.022 * noise(vec2(x * 7.0, 1.0));
+        col = mix(col, vec3(0.72, 0.82, 0.93), inside(max(p.y - roof - 0.016 * noise(vec2(x * 4.0, 9.0)), roof - drift - p.y)));
+        // Paved court in front.
+        float court = -0.755;
+        if (p.y < court) {
+            float z = 0.16 / (0.02 + court - p.y);
+            vec2 s = fract(vec2(p.x * z, z) * 2.2) - 0.5;
+            vec3 stone = vec3(0.030, 0.050, 0.095) + vec3(0.03, 0.05, 0.08) * smoothstep(0.06, 0.02, 0.5 - max(abs(s.x), abs(s.y)));
+            col = (stone + vec3(0.34, 0.15, 0.04) * exp(-(court - p.y) * 9.0) * (0.55 + 0.45 * cos(q.x / W * 6.2832))) * warmth;
+        }
+    }
+
     // One silk per row: behind the dancer, in front of the arch.
     vec4 silk = weave(q + vec2((cell.x + 0.5 - hs_grid.z * 0.5) * W, 0.10 * H), cell.y);
     col = mix(col, silk.rgb, silk.a);
 
-    float mirror = mod(cell.y, 2.0) < 0.5 ? 1.0 : -1.0;
+    float mirror = mod(arcade ? cell.x : cell.y, 2.0) < 0.5 ? 1.0 : -1.0;
     Dress dress = Dress(vec3(0.030, 0.022, 0.045), vec3(0.030, 0.085, 0.21), vec3(0.045, 0.115, 0.27), vec3(0.016, 0.026, 0.085), vec3(0.03, 0.07, 0.14), vec3(0.80, 0.30, 0.07),
         vec3(0.42, 0.17, 0.04), GOLD * 0.7, GOLD * 0.7, 0.0, 1.0);
     vec4 her = dancer(vec2(q.x * mirror, q.y), int(voice), hs_size, dress);
@@ -100,6 +128,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec4 veil = weave(vec2(-(q.x + (cell.x + 0.5 - hs_grid.z * 0.5) * W) + 0.31, q.y * 1.15 + 0.31 * H), cell.y + 1.0);
     col = mix(col, veil.rgb, veil.a * 0.9);
 
-    col += (EMBER + GOLD) * embers(p) * 0.5 * (0.6 + 0.6 * hs_spark);
+    col += (EMBER + GOLD) * embers(p) * 0.5 * (0.6 + 0.6 * hs_spark) * (arcade ? smoothstep(0.55, 0.1, p.y) : 1.0);
+    col += vec3(0.80, 0.88, 0.96) * snow(whole + 5.3, 0.6) * 0.40;
+    col = mix(col, vec3(0.62, 0.79, 0.93), 0.55 * frost(whole, hs_half));
     fragColor = vec4(finish(col, fragCoord), 1.0);
 }

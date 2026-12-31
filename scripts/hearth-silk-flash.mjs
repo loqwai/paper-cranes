@@ -3,6 +3,7 @@
 // node scripts/hearth-silk-flash.mjs <n> [--from 0] [--seconds 26] [--tile 0] [--strobe 5: self test, must report a large area]
 import { chromium } from 'playwright'
 import { readFileSync } from 'fs'
+import { worstFlashing } from './hearth-silk-swings.mjs'
 import { shaderWrapper } from '../src/shader-transformers/shader-wrapper.js'
 import { layoutOf, viewOf } from '../controllers/hearth-mosaic.js'
 
@@ -51,28 +52,7 @@ const lum = await page.evaluate(({ source, frames, W, H }) => {
 await browser.close()
 if (strobe) lum.forEach((frame, f) => frame.forEach((v, p) => { if (p % W < W / 4 && Math.floor(f / FPS * strobe * 2) % 2) frame[p] = v + 0.12 }))
 
-const swings = Array.from({ length: W * H }, (_, p) => {
-    const at = []
-    let [low, high] = [lum[0][p], lum[0][p]]
-    let direction = 0
-    for (let f = 1; f < lum.length; f++) {
-        const v = lum[f][p]
-        low = Math.min(low, v)
-        high = Math.max(high, v)
-        const rose = direction !== 1 && v - low >= 0.1 && low < 0.8
-        const fell = direction !== -1 && high - v >= 0.1 && v < 0.8
-        if (!rose && !fell) continue
-        at.push(f)
-        direction = rose ? 1 : -1
-        low = high = v
-    }
-    return at
-})
-let worst = { share: 0, second: 0 }
-for (let f = 0; f < lum.length; f += 5) {
-    const flashing = swings.filter(at => at.filter(x => x >= f && x < f + FPS).length > 6).length / (W * H)
-    if (flashing > worst.share) worst = { share: flashing, second: from + f / FPS }
-}
+const worst = worstFlashing(lum, lum.map((_, f) => from + f / FPS))
 const mean = lum.map(frame => frame.reduce((a, b) => a + b) / frame.length)
 const white = Math.max(...lum.map(frame => frame.filter(v => v > 0.85).length / frame.length))
 const jump = Math.max(...mean.slice(1).map((m, i) => Math.abs(m - mean[i])))
