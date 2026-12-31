@@ -286,7 +286,7 @@ vec3 shatter(vec2 p) {
 
 // ── ETERNITY: a river of sand round a lemniscate, which is an hourglass on its side ──────
 vec3 eternity(vec2 p, float halfW) {
-    float a = mix(1.02, min(1.02, halfW * .8), smoothstep(.35, .95, abs(sin(ds_ang))));
+    float a = mix(1.02, min(1.02, halfW * .75), smoothstep(.35, .95, abs(sin(ds_ang))));
     vec2 q = p * rot(ds_ang + PI / 2.) / a;
     q *= 1. - .1 * ds_kick;
     float r2 = dot(q, q) + 1e-4;
