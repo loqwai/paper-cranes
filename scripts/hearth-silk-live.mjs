@@ -4,7 +4,7 @@ import { chromium } from 'playwright'
 const [base, out, ...scenes] = process.argv.slice(2)
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
 for (const n of scenes) {
-    const page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2 })
+    const page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, serviceWorkers: 'block' })
     const errors = []
     page.on('console', m => m.type() === 'error' && errors.push(m.text().slice(0, 200)))
     page.on('pageerror', e => errors.push(e.message))

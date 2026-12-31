@@ -17,7 +17,7 @@ float petalRing(float u, float a, float n, float at, float tall) {
 vec3 tier(float u, float a, float upright, float n, vec3 dye, vec3 light, vec3 trim, float glow) {
     float pleat = sin(a * n + 0.7 * sin(a * 8.0));
     float fine = sin(a * n * 3.0 + u * 5.0);
-    float lit = 0.5 + 0.38 * pleat + 0.12 * fine;
+    float lit = 0.5 + 0.36 * pleat + 0.04 * fine;
     vec3 col = mix(dye * 0.42, mix(dye, light, 0.45), lit * lit) * (0.75 + 0.5 * glow);
 
     float d = petalRing(u, a, 16.0, 0.56, 0.20);
@@ -29,12 +29,12 @@ vec3 tier(float u, float a, float upright, float n, vec3 dye, vec3 light, vec3 t
     // A row of stars, a row of drops, then the hem.
     vec2 g = vec2(fract(upright / 6.28318 * 32.0) - 0.5, (u - 0.845) * 5.6);
     float s = star8(g, 0.27);
-    col = mix(col, trim * (0.9 + 0.3 * hs_spark), smoothstep(0.03, -0.03, s));
+    col = mix(col, trim * 0.95, smoothstep(0.03, -0.03, s));
     col = mix(col, dye * 0.6, smoothstep(0.03, -0.03, star8(g, 0.12)));
     col = mix(col, trim, 0.9 * (smoothstep(0.007, 0.003, abs(u - 0.785)) + smoothstep(0.007, 0.003, abs(u - 0.905))));
     col = mix(col, trim * (0.7 + 0.4 * lit), smoothstep(0.952, 0.960, u) * smoothstep(1.0, 0.99, u));
     float drops = length(vec2(fract(upright / 6.28318 * 64.0) - 0.5, (u - 0.930) * 26.0));
-    col += trim * 0.8 * smoothstep(0.36, 0.22, drops);
+    col += trim * (0.6 + 0.4 * hs_spark) * smoothstep(0.36, 0.22, drops);
     return col;
 }
 
