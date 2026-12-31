@@ -11,7 +11,7 @@
 uniform vec4 h_view;   // hearth-mosaic: centre x, y and size of the piece of the picture this phone shows
 uniform vec2 h_scene;  // hearth-mosaic: half width of the whole picture, 1 when this phone is one tile
 uniform float hs_half;  // half width of the picture that has to be filled: the wall's, or a wide screen's
-uniform float hs_time; // shared clock, wrapped
+uniform float hs_time;  // shared clock, wrapped
 uniform float hs_swell; // this phone's music, about 1 s average: light only, never position
 uniform float hs_spark; // this phone's highs: small glints only
 
@@ -420,8 +420,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float A = mix(2.55, 2.15, hs_set.w), B = mix(2.10, 1.95, hs_set.w);
     float high = smoothstep(-0.8, 0.8, p.y);
     vec2 a = lampA + (p - lampA) / A, b = lampB + (p - lampB) / B;
-    float shA = shadowOf(a, 0, A, mix(0.0015, 0.0075, high));
-    float shB = shadowOf(b, 1, B, mix(0.002, 0.012, high));
+    vec2 sh = vec2(0.0);
+    for (int i = 0; i < 2; i++) sh[i] = shadowOf(i == 0 ? a : b, i, i == 0 ? A : B, i == 0 ? mix(0.0015, 0.0075, high) : mix(0.002, 0.012, high));
+    float shA = sh.x, shB = sh.y;
     Silk thrown = silkAt(a, 0, vec3(1.0, 0.45, 0.12), vec3(0.10, 0.55, 0.60));
     wall *= mix(vec3(1.0), thrown.frontPass * 0.65 + thrown.frontGlow * 0.45, 0.95);
     wall *= mix(vec3(1.0), vec3(0.34, 0.10, 0.07), shB * 0.92);
@@ -461,14 +462,16 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     col = mix(col, vec3(0.05, 0.025, 0.03) + GOLD * 0.7 * smoothstep(-0.008, 0.0, bowl), inside(bowl));
 
     // The dancers themselves.
-    Dress left = Dress(vec3(0.030, 0.020, 0.040), vec3(0.035, 0.10, 0.24), vec3(0.05, 0.13, 0.30), vec3(0.020, 0.030, 0.095), vec3(0.03, 0.09, 0.16), vec3(0.85, 0.32, 0.07),
+    Dress dress = Dress(vec3(0.030, 0.020, 0.040), vec3(0.035, 0.10, 0.24), vec3(0.05, 0.13, 0.30), vec3(0.020, 0.030, 0.095), vec3(0.03, 0.09, 0.16), vec3(0.85, 0.32, 0.07),
         vec3(0.45, 0.18, 0.04), GOLD, GOLD, 0.0, 1.0);
-    Dress right = left;
-    right.cloth = vec3(0.10, 0.025, 0.02);
-    right.pleat = vec3(0.18, 0.05, 0.02);
-    vec4 one = dancer(p, 0, S, left), two = dancer(p, 1, S, right);
-    col = mix(col, one.rgb, one.a);
-    col = mix(col, two.rgb, two.a);
+    for (int i = 0; i < 2; i++) {
+        if (i == 1) {
+            dress.cloth = vec3(0.10, 0.025, 0.02);
+            dress.pleat = vec3(0.18, 0.05, 0.02);
+        }
+        vec4 her = dancer(p, i, S, dress);
+        col = mix(col, her.rgb, her.a);
+    }
     Silk silk = silkAt(p, 0, vec3(1.0, 0.50, 0.12), vec3(0.05, 0.52, 0.54));
     col = col * silk.frontPass + silk.frontGlow;
 

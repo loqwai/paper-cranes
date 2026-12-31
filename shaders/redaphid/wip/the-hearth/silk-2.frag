@@ -8,7 +8,7 @@
 uniform vec4 h_view;   // hearth-mosaic: centre x, y and size of the piece of the picture this phone shows
 uniform vec2 h_scene;  // hearth-mosaic: half width of the whole picture, 1 when this phone is one tile
 uniform float hs_half;  // half width of the picture that has to be filled: the wall's, or a wide screen's
-uniform float hs_time; // shared clock, wrapped
+uniform float hs_time;  // shared clock, wrapped
 uniform float hs_swell; // this phone's music, about 1 s average: light only, never position
 uniform float hs_spark; // this phone's highs: small glints only
 
