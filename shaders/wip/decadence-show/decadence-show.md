@@ -114,6 +114,26 @@ streaks (`dv_break=3`) instead fly at 0.3 speed, are not bent by a drop, zoom le
 - First picture: as fast as 1.frag on an OpenGL driver. On Windows, D3D takes 4 to 7 s to compile it the
   first time, against 2 to 3 s for 1.frag.
 
+### 4.frag: sound sets speed
+Needs one more controller, after the usual two: `&controller=decadence-drive`. Without it the picture goes at a
+steady pace.
+
+- Sound never sets a place, a size or an angle. A kick adds speed that is all but gone a second later, a build
+  winds the speed up over ten seconds, a drop rushes on for a second and a half. Every phase only gains. The
+  speeds and their caps are one table in `controllers/decadence-drive.js`.
+- Every look travels: ridges come up at the horizon and pass under the viewer, stars fly out, Temple's rings
+  leave the sundial and pass, Sandstorm's current runs one way and a drop carries the glass off one side and
+  brings it in from the other, Eternity turns half round and looks the same.
+- In the full story a drop moves on to the next act. 1.frag visits Shatter and comes back.
+- Nothing large lights up on a hit. The bands that set brightness and width ease over half a second up and a
+  second down.
+- What flashed before, above all on a tall screen: zooming in and out on each kick (four light swings a kick over
+  every edge), fine texture jumping several cells, and a fading level multiplied by a growing count.
+- K7 only turns it down from the default.
+- The shader takes two to three seconds to compile for a first visitor on a Windows desktop. decadence-drive shows
+  a still dusk until then.
+- What twinkles runs on the page's clock in whole turns per 1000 s, because that clock wraps there.
+
 ## Live DJ
 
 `controllers/decadence-dj.js` lays a DJ's moves over the story on every sticker phone. `decadence-tag` and

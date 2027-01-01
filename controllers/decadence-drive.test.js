@@ -26,7 +26,7 @@ describe('decadence-drive', () => {
   it('answers each kick with speed that is mostly gone a second later', () => {
     const drive = makeDrive()
     play(drive, 4)
-    const hit = speeds(play(drive, 1.5, { per: 9 }), 'dv_go')
+    const hit = speeds(play(drive, 1.5, { per: 9 }), 'drv_go')
     expect(hit[3]).toBeGreaterThan(1.8 * hit.at(-1))
     expect(hit[62] - hit.at(-1)).toBeLessThan(0.2 * (hit[3] - hit.at(-1)))
   })
@@ -43,7 +43,7 @@ describe('decadence-drive', () => {
   it('still slows between kicks when the detector fires four times a second', () => {
     const drive = makeDrive()
     play(drive, 6, { per: 0.26 })
-    const v = speeds(play(drive, 6, { per: 0.26 }), 'dv_go')
+    const v = speeds(play(drive, 6, { per: 0.26 }), 'drv_go')
     expect(Math.max(...v) / Math.min(...v)).toBeGreaterThan(1.8)
   })
 
@@ -55,9 +55,9 @@ describe('decadence-drive', () => {
 
   it('winds up through a build and rushes at the drop', () => {
     const drive = makeDrive()
-    const calm = mean(speeds(play(drive, 20, { dr_sec: 0, dr_e: 0.2, mids: 0.1 }), 'dv_go').slice(-60))
-    const build = speeds(play(drive, 8, { dr_sec: 0, dr_e: 0.2, mids: 0.5 }), 'dv_go')
-    const rush = speeds(play(drive, 1.4, { dr_slam: 1, dr_sec: 1 }), 'dv_go')
+    const calm = mean(speeds(play(drive, 20, { dr_sec: 0, dr_e: 0.2, mids: 0.1 }), 'drv_go').slice(-60))
+    const build = speeds(play(drive, 8, { dr_sec: 0, dr_e: 0.2, mids: 0.5 }), 'drv_go')
+    const rush = speeds(play(drive, 1.4, { dr_slam: 1, dr_sec: 1 }), 'drv_go')
     expect(mean(build.slice(-60))).toBeGreaterThan(2 * calm)
     expect(mean(build.slice(-60))).toBeGreaterThan(mean(build.slice(60, 120)))
     expect(mean(rush.slice(-30))).toBeGreaterThan(mean(build.slice(-60)))
@@ -80,7 +80,7 @@ describe('decadence-drive', () => {
 
   it('stands at rest speed with the knob at nothing', () => {
     const drive = makeDrive()
-    const v = speeds(play(drive, 3, { per: 0.43, dr_react: 0, dr_slam: 1 }), 'dv_go')
-    expect(Math.max(...v)).toBeCloseTo(SPEED.dv_go.rest, 4)
+    const v = speeds(play(drive, 3, { per: 0.43, dr_react: 0, dr_slam: 1 }), 'drv_go')
+    expect(Math.max(...v)).toBeCloseTo(SPEED.drv_go.rest, 4)
   })
 })

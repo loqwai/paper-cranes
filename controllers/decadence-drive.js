@@ -5,14 +5,14 @@
  *   ?wavelet=true&controller=wavelet-ease&controller=decadence-hourglass&controller=decadence-drive
  *
  * It replaces decadence-hourglass's motion phases (ds_wind, ds_fall, ds_swirl, ds_spin, ds_blow, ds_loop) and adds
- * dv_go, the flight. A kick adds speed that bleeds off over about a second, a build winds the speed up, a drop
+ * drv_go, the flight. A kick adds speed that bleeds off over about a second, a build winds the speed up, a drop
  * rushes on. Phases only ever gain. No sound sets a place, a size or an angle, and the levels that set
  * brightness are eased too slowly to follow a beat.
  *
  * In the full story a drop also moves on to the next act, instead of visiting Shatter and coming back.
  */
 
-// dv_go wraps here. What 4.frag builds on it must repeat after LAP.
+// drv_go wraps here. What 4.frag builds on it must repeat after LAP.
 export const LAP = 1024
 const BLEED = 0.38       // a kick's speed is all but gone in a second
 const REFILL = 0.33      // least seconds between two kicks that push, so the speed has time to fall again
@@ -24,7 +24,7 @@ const TURN = 0.5         // an act has half become the next one here
 // speed of each phase: at rest, and what loudness, kicks, a drop and a build add, up to a cap.
 // The caps keep what passes a point (a streak, a glyph, a current) under three a second.
 export const SPEED = {
-  dv_go:    { rest: 0.07, loud: 0.13, kick: 1.15, rush: 1.2, build: 0.5,  cap: 1.5 },
+  drv_go:    { rest: 0.07, loud: 0.13, kick: 1.15, rush: 1.2, build: 0.5,  cap: 1.5 },
   ds_wind:  { rest: 0.35, loud: 0.35, kick: 2.1,  rush: 2,   build: 1,    cap: 3 },
   ds_fall:  { rest: 0.5,  loud: 0.5,  kick: 2.9,  rush: 2,   build: 1,    cap: 4 },
   ds_swirl: { rest: 0.25, loud: 0.3,  kick: 1.9,    rush: 1.8, build: 0.8,  cap: 2.6 },
@@ -85,7 +85,7 @@ export const makeDrive = (S = fresh()) => (f) => {
     const speed = v.rest + react * (v.loud * S.full + v.kick * S.push + v.rush * S.rush + v.build * S.wound)
     S.ph[k] += dt * Math.min(v.cap, speed)
   }
-  S.ph.dv_go %= LAP
+  S.ph.drv_go %= LAP
 
   for (const k of LEVELS) S.level[k] = heavy(S.level[k], num(f[k]), dt)
 
@@ -112,7 +112,7 @@ export const makeDrive = (S = fresh()) => (f) => {
 
   return {
     ...S.ph, ...S.level, ds_snare: S.snare,
-    dv_on: 1, dv_full: 0.6 + (S.full - 0.6) * react, dv_drop: react > 0.2 ? S.sinceDrop : 31, dv_rush: S.rush * react, dv_build: S.wound * react,
+    drv_on: 1, drv_full: 0.6 + (S.full - 0.6) * react, drv_drop: react > 0.2 ? S.sinceDrop : 31, drv_rush: S.rush * react, drv_build: S.wound * react,
     ds_yearW: Math.max(num(f.ds_yearW), S.yearUp ? ss(gold / 0.35) : 0),
   }
 }

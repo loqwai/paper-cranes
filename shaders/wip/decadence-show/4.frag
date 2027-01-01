@@ -21,7 +21,7 @@ uniform float ds_e, ds_b, ds_kick, ds_snare, ds_melody, ds_burst, ds_dt;
 uniform float ds_count, ds_tick, ds_new, ds_year, ds_yearW;
 uniform float dr_react, dr_air, dr_lead;                     // how hard to answer the music: K7 REACTIVITY
 uniform float dr_e, dr_b, dr_b0, dr_b1, dr_b2, dr_b3, dr_b4, dr_b5;
-uniform float dv_on, dv_go, dv_full, dv_drop, dv_rush;       // from decadence-drive: the flight, which wraps at 1024
+uniform float drv_on, drv_go, drv_full, drv_drop, drv_rush;       // from decadence-drive: the flight, which wraps at 1024
 
 #define PI  3.14159265
 #define TAU 6.28318531
@@ -35,9 +35,9 @@ void listen() {
     bool on = dr_react > 0.;
     LEAD = on ? (dr_lead - .5) * min(dr_react, 1.) : 0.;
     AIR = on ? dr_air * min(dr_react, 1.) : 0.;
-    FULL = dv_on > 0. ? dv_full : .6;
-    DROP = dv_on > 0. ? dv_drop : 31.;
-    RUSH = dv_rush;
+    FULL = drv_on > 0. ? drv_full : .6;
+    DROP = drv_on > 0. ? drv_drop : 31.;
+    RUSH = drv_rush;
     LOUD = on ? dr_e : ds_e;  BASS = on ? dr_b : ds_b;
     B0 = on ? dr_b0 : ds_b0;  B1 = on ? dr_b1 : ds_b1;  B2 = on ? dr_b2 : ds_b2;
     B3 = on ? dr_b3 : ds_b3;  B4 = on ? dr_b4 : ds_b4;  B5 = on ? dr_b5 : ds_b5;
@@ -90,7 +90,7 @@ vec3 sand(float l) {
 float flight(vec2 p, float keep) {
     float st = 0.;
     for (int i = 0; i < 3; i++) {
-        float at = dv_go * .5 + float(i) / 3., z = fract(at), id = mod(floor(at), 512.);
+        float at = drv_go * .5 + float(i) / 3., z = fract(at), id = mod(floor(at), 512.);
         vec2 q = p * mix(20., 4.5, sqrt(z)) + vec2(id * 7.3, float(i) * 17. + 40.);
         vec3 h = h32(floor(q));
         vec2 o = fract(q) - .5 - (h.xy - .5) * .55;
@@ -110,7 +110,7 @@ vec3 sky(vec2 p) {
 }
 
 vec3 dunes(vec3 c, vec2 p) {
-    float sink = (1. - ds_dune) * 1.1, at = dv_go * .5, f = fract(at);
+    float sink = (1. - ds_dune) * 1.1, at = drv_go * .5, f = fract(at);
     c += mix(NEON, NIGHT, .4) * exp(-5. * abs(p.y + .5 + sink * .4)) * (.3 + .35 * BASS) * ds_dune;
     for (int i = 0; i < 4; i++) {                             // ridges come up at the horizon and pass under the viewer
         float k = float(i) + f, id = mod(float(i) - floor(at), 64.), mine = band(max(0., 3. - k));
@@ -266,7 +266,7 @@ vec3 temple(vec2 p) {
     dial += smoothstep(.13, .09, r) * .9;
     c += GOLD * dial * dust * (.6 + .4 * BASS) + AMBER * exp(-r * 6.) * (.35 + .5 * BASS);
 
-    float at = dv_go * .5;
+    float at = drv_go * .5;
     for (int i = 0; i < 4; i++) {                             // the rings leave the sundial, grow and pass the viewer
         float way = (float(i) + fract(at)) / 4., id0 = mod(float(i) - floor(at), 64.), kind = mod(id0, 4.);
         float R = .25 * exp(2. * way), mine = band(1. + 3. * way);
@@ -323,7 +323,7 @@ vec3 shatter(vec2 p) {
         c += tint * s * step(.45, h.z) * smoothstep(.03, .4, r) * (.7 + .5 * band(1. + 2. * k));
     }
     for (int i = 0; i < 3; i++) {                             // shards: tumbling triangles, zooming
-        float k = float(i), at = dv_go * .25 + k / 3., z = fract(at);
+        float k = float(i), at = drv_go * .25 + k / 3., z = fract(at);
         vec2 q = p * rot(k * 2.1 + ds_blow * .06) * mix(5.5, .75, sqrt(z)) + k * 4.4;
         vec3 h = h32(floor(q) + k * 7. + 9. * mod(floor(at), 256.));
         vec2 f = (fract(q) - .5 - (h.xy - .5) * .3) * rot(h.z * TAU + ds_blow * (h.x - .5) * 3.);
