@@ -405,7 +405,7 @@ vec3 firework(vec2 p, float k) {
 // The world comes at us out of the halo. One unit of pFly is one gate. Everything here repeats after LAP gates.
 const vec2 EYE = vec2(0., .62);
 const float LAP = 1024.;
-vec2 way(float s) { s *= TAU / LAP; return vec2(.5 * sin(s * 118.) + .2 * sin(s * 271.), .28 * sin(s * 163.)); }   // the road bends
+vec2 way(float s) { s *= TAU / LAP; return vec2(.6, .28) * sin(s * vec2(118., 163.)); }   // the road bends
 float stars(float a, float lr, float keep, float tw) {        // a: turns round the halo, lr: log of the distance from it
     float s = 0.;
     for (int i = 0; i < N(2); i++) {
@@ -425,9 +425,8 @@ vec3 dunes(vec3 c, vec2 p) {                                  // a valley of dun
         float z = 4.04 - float(i) - fr, sg = mod(base + 4. - float(i), LAP), X = p.x * z + way(sg).x - here.x;
         float aa = X * 1.25 + sg * 2.4 + cm_seed * 9., ridge = 1. - abs(sin(aa));
         float deep = -.85 + .5 * ridge * ridge + 1.25 * smoothstep(.45, 1.9, abs(X)) + .1 * cm_bend * sin(X * 5. + sg) - (p.y - H) * z, d = deep / z;
-        if (d < 0.) continue;
-        float lit = smoothstep(-.05, .1 + max(d, 0.) * .5, -sin(aa + .5 * deep * sin(deep * 4. + sg)) * cos(aa) * 2.), rip = .5 + .5 * sin(deep * 42. / (1. + max(deep, 0.) * 2.) + sin(X * 5.) * 2.);
-        vec3 s = sand(clamp((.1 + .6 * lit) * (.75 + .25 * rip) * exp(-max(deep, 0.) * .9) + .45 * exp(-max(d, 0.) * 40.), 0., 1.)) * .7;
+        float lit = smoothstep(-.05, .1 + max(d, 0.) * .5, -sin(aa + .5 * deep * sin(deep * 4. + sg)) * cos(aa) * 2.);
+        vec3 s = sand(clamp((.09 + .55 * lit) * exp(-max(deep, 0.) * .9) + .45 * exp(-max(d, 0.) * 40.), 0., 1.)) * .7;
         c = mix(c, mix(AIR * .5, s, smoothstep(4.2, 1.8, z)), smoothstep(0., .012, d) * smoothstep(4.04, 3.3, z));
     }
     return c;
@@ -443,28 +442,28 @@ vec3 gates(vec2 p, float a) {
         float z = 4.3 - float(i) - fr, sg = mod(base + 4. - float(i), LAP);
         vec2 q = p * z - way(sg) + here;
         float r = length(q), d = 0., ink = 0.;
-        if (z < .36 || (vTemple + vLoop < ON && abs(r - 1.25) > .7)) continue;   // nothing of a hoop out here
         if (vHoop > ON) {
             float x = a * 36. + sg * 3., out_ = r - 1.;
             d += vHoop * out_;
-            if (abs(out_ - .3) < .3) ink += vHoop * .7 * smoothstep(.38, .28, abs(fract(x) - .5)) * smoothstep(.05, .08, out_) * smoothstep(.02, 0., out_ - .08 - (.06 + .42 * band(mod(floor(x), 6.))) * vHoop) * (1. - cm_hourW);
-            if (cm_hourW > ON) ink += cm_hourW * vHoop * smoothstep(.03, .015, abs(fract(a * 12. + .5) - .5) * TAU / 12.) * smoothstep(.13, .11, abs(out_ + .16));
+            ink += vHoop * .7 * smoothstep(.38, .28, abs(fract(x) - .5)) * smoothstep(.05, .08, out_) * smoothstep(.02, 0., out_ - .08 - (.06 + .42 * band(mod(floor(x), 6.))) * vHoop) * (1. - cm_hourW);
+            ink += cm_hourW * vHoop * smoothstep(.03, .015, abs(fract(a * 12. + .5) - .5) * TAU / 12.) * smoothstep(.13, .11, abs(out_ + .16));
         }
         if (vTemple > ON) {
             vec2 b = abs(q) - vec2(.74, .8);
             float e = max(b.x, b.y), u = (b.x > b.y ? q.y * sign(q.x) : q.x) * 4.4, v = (e - .14) / .12;
             d += vTemple * e;
             if (abs(v) < 1.1) ink += vTemple * .9 * smoothstep(.1, .03, glyph(vec2(floor(u), sg), vec2(fract(u) - .5, v * .58)));
-            ink += vTemple * .7 * smoothstep(.03, .012, abs(e - .3));
         }
         if (vLoop > ON) {
             vec2 l = q * rot(.35 * sin(sg * 2.)) / 1.35, g;
             float r2 = dot(l, l), F = r2 * r2 - l.x * l.x + l.y * l.y;
             g = 4. * r2 * l - 2. * vec2(l.x, -l.y);
             d += vLoop * 2. * F / sqrt(dot(g, g) + .05);
-            ink += vLoop * .9 * smoothstep(.035, .01, abs(d / W + .17));
         }
-        d = d / W + .16 * cm_bend * sin(a * TAU * 3. + sg * 2.);  // a wobbling bass wobbles the gate
+        d = d / W;
+        float twin = abs(d - (.3 * vTemple - .17 * vLoop) / W);   // doorways and eights are drawn with a second line
+        ink += (1. - vHoop / W) * .8 * smoothstep(.035, .012, twin);
+        d += .16 * cm_bend * sin(a * TAU * 3. + sg * 2.);  // a wobbling bass wobbles the gate
         float thin = .012 * z;
         ink += smoothstep(.03 + thin, .012, abs(d)) + .22 * exp(-abs(d) * 9.);
         c += line * ink * smoothstep(4.3, 3., z) * smoothstep(.35, 1., z);
@@ -532,22 +531,8 @@ vec3 storm(vec2 p) {                                          // a whirl of sand
 }
 vec3 temple(vec2 p) {                                         // a gyroscope ring of glyphs; the doorways are in gates()
     vec3 c = vec3(0);
-    float hold = smoothstep(.1, .8, vTemple), dust = .65 + .4 * h12(floor(p * 95.));
-    for (int i = 0; i < N(1); i++) {
-        float k = float(i), R = .66 + .2 * k, mine = glow(1. + 2. * k), dir = mod(k, 2.) * 2. - 1.;
-        float az = k * 1.3 + pSpin * .35 * dir, tilt = .35 + .5 * (.5 + .5 * sin(pSpin * .5 + k * 1.9));
-        vec3 n = vec3(sin(tilt) * cos(az), sin(tilt) * sin(az), cos(tilt));
-        float z = -dot(p, n.xy) / n.z, v = (length(vec3(p, z)) - R) / .075;
-        vec3 u = normalize(vec3(n.z, 0., -n.x)), t = cross(n, u);
-        float ang = atan(dot(vec3(p, z), t), dot(vec3(p, z), u)) - pSpin * dir * (.9 - .12 * k), cells = 20. + 6. * k, x = ang / TAU * cells;
-        vec2 id = vec2(mod(floor(x), cells), k * 17. + 3.);
-        float in_ = smoothstep(1.04, .96, abs(v)), gl = smoothstep(.1, .03, glyph(id, vec2(fract(x) - .5, v * .58))), edge = smoothstep(.14, .04, abs(abs(v) - .95));
-        float note = abs(fract(id.x / cells - cm_melody + .25 * k + .5) - .5), near = .55 + .45 * clamp(z / R + .3, -1., 1.);
-        vec3 body = DEEP * .3 * in_ + sand(.5 + .3 * near) * edge * dust + mix(AMBER, GOLD, near) * gl * in_ * dust * (.35 + .3 * near + .6 * mine + 1.2 * smoothstep(.09, .02, note) * cm_loud);
-        body += mix(NEON, NIGHT, .5 + .5 * sin(ang * 2. + k)) * exp(-max(abs(v) - 1., 0.) * 3.5) * (.08 + .25 * mine);
-        c = mix(c, body, in_ * .85) + body * (1. - in_ * .85) * step(abs(v), 2.6);
-    }
-    float a2 = atan(p.y, p.x), r2 = length(p), shaft = pow(.5 + .5 * sin(a2 * 6. + pSpin * .6 + sin(r2 * 2. - pSpin) * .5), 4.);
+    float hold = smoothstep(.1, .8, vTemple);
+    float a2 = (.25 - TURN) * TAU, r2 = length(p), shaft = pow(.5 + .5 * sin(a2 * 6. + pSpin * .6 + sin(r2 * 2. - pSpin) * .5), 4.);
     c += mix(NIGHT, NEON, exp(-r2 * 1.1)) * shaft * (.12 + .22 * g2) * smoothstep(.12, .5, r2) * exp(-r2 * .45);
     return (c + GOLD * grains(p * rot(pSpin * .2) * 15., .3, pSpin * 14.) * (.2 + 1.1 * e5)) * hold;
 }
