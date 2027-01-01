@@ -10,6 +10,7 @@
 //  controllers/coat-midnight.js decides what is on; this file only paints it.
 //
 //  The fur is six overlapping tiers and each tier is one wavelet octave: hem = sub bass, collar = highs.
+//  The dials marked @fixed are compiled in from the link: a phone only compiles the choices its sticker made.
 //  Stickers carry links to this file: never change what an existing dial number draws. Add a number instead.
 
 uniform float cm_on, cm_dt, cm_nye;
@@ -22,13 +23,13 @@ uniform float cm_loud, cm_bass, cm_kick, cm_snare, cm_ring, cm_melody, cm_build,
 uniform float cm_cen, cm_flux, cm_ent, cm_rough, cm_crest, cm_kurt, cm_skew, cm_roll, cm_spread;
 uniform float cm_hh, cm_mm, cm_ss, cm_hourW, cm_fill, cm_turn, cm_count, cm_tick, cm_gold, cm_year, cm_yearW;
 
-uniform float cm_fur;      // 1 curl, 2 leopard, 3 chevron, 4 sequin, 5 patchwork
-uniform float cm_hair;     // 1 top hat, 2 mane, 3 spikes, 4 hood, 5 crown
-uniform float cm_sky;      // 1 skyline, 2 moon, 3 aurora, 4 fireworks, 5 galaxy
-uniform float cm_halo;     // 1 sunburst, 2 runes, 3 orbit, 4 crescent
-uniform float cm_lining;   // 1 galaxy, 2 silk, 3 molten, 4 champagne
-uniform float cm_trim;     // 1 buttons, 2 chain, 3 bow tie, 4 epaulettes
-uniform float cm_seed;     // moves the stars, the dunes and the locks
+uniform float cm_fur;      // @fixed 1 curl, 2 leopard, 3 chevron, 4 sequin, 5 patchwork
+uniform float cm_hair;     // @fixed 1 top hat, 2 mane, 3 spikes, 4 hood, 5 crown
+uniform float cm_sky;      // @fixed 1 skyline, 2 moon, 3 aurora, 4 fireworks, 5 galaxy
+uniform float cm_halo;     // @fixed 1 sunburst, 2 runes, 3 orbit, 4 crescent
+uniform float cm_lining;   // @fixed 1 galaxy, 2 silk, 3 molten, 4 champagne
+uniform float cm_trim;     // @fixed 1 buttons, 2 chain, 3 bow tie, 4 epaulettes
+uniform float cm_seed;     // @fixed moves the stars, the dunes and the locks
 #define IS(u, n) (abs(u - n) < .5)
 
 #define PI  3.14159265

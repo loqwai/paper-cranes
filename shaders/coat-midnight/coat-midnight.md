@@ -30,6 +30,9 @@ Add them to the link. Leave one out, or set it to 0, for the flagship look.
 Oklch hues in radians, and 0 means the default (4.95, 3.5 and 1.45).
 `cm_start` (0 to 6) is where in the story the link begins. `cm_seed` (0 to 1) moves the stars, the dunes and the locks of fur.
 
+The dials in this table and `cm_seed` are compiled in from the link (`// @fixed` in the shader), because compiling all 27
+choices took a phone three times as long. So they cannot change while the page runs: change the link and reload.
+
 From the last hour of the year, every lining shows the hourglass and every halo also shows the clock.
 
 ## Acts
