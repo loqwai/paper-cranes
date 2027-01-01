@@ -121,10 +121,10 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
 
 // Heat of one dancer made of fire, standing at the origin, height h.
 // Pose 0 is the figure. Poses 1 and 2 are where it just was, lifted and torn into tongues.
+// The sway n and the tongues climb slowly: at twice the speed they flicker red 3 times a second over a tenth of a phone.
 float flameDancer(vec2 q,float ph,float T){
-  T*=.65; // faster fire flickers red 3 times a second over a tenth of a phone-sized tile
   float up=smoothstep(.0,1.3,q.y);
-  vec2 n=vec2(vnoise(vec2(q.x*5.+ph,q.y*4.-T*1.7)),vnoise(vec2(q.x*11.-ph,q.y*8.-T*2.9)))-.5;
+  vec2 n=vec2(vnoise(vec2(q.x*5.+ph,q.y*4.-T*.9)),vnoise(vec2(q.x*11.-ph,q.y*8.-T*1.5)))-.5;
   float lick=fbm(vec2(q.x*7.+ph,q.y*3.2-T*2.3)), heat=0.;
   for(int j=ZERO;j<3;j++){
     float k=float(j);
@@ -137,7 +137,7 @@ float flameDancer(vec2 q,float ph,float T){
       heat=smoothstep(.012,-.022,d)*(.40+.30*core+.36*(strand-.42)+.14*smoothstep(.5,.0,q.y)*core);
       heat=max(heat,.50*exp(-max(d,0.)*44.)*(.45+.8*lick));
     } else {
-      float tear=fbm(vec2(w.x*(16.-3.*k)-ph,q.y*(5.4-.9*k)-T*(3.4-.4*k)+k*4.));
+      float tear=fbm(vec2(w.x*(16.-3.*k)-ph,q.y*(5.4-.9*k)-T*(1.6-.2*k)+k*4.));
       heat=max(heat,(.72-.12*k)*smoothstep(.05+.02*k,-.05,d)*smoothstep(.42,.74,tear)*smoothstep(1.14,.78,q.y));
     }
   }
