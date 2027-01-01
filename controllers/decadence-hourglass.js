@@ -249,7 +249,7 @@ export function makeStory() {
     const M = midnightState(left)
     if (M.gold > 0 && !S.rang) { S.rang = true; S.burst = 1; S.pos = Math.floor(S.pos / N) * N + SHATTER }
     if (M.gold === 0) S.rang = false
-    const newYear = left !== null && left <= 0 && S.pretendAt === null ? clock.getFullYear() : clock.getFullYear() + 1
+    const newYear = clock.getFullYear() + ((S.pretendAt === null ? left !== null && left <= 0 : clock.getMonth() < 6) ? 0 : 1)   // a pretended midnight is the nearest one
 
     // ── the story clock: always moving, the music sets the speed ──
     const k5 = num(f.knob_5)
