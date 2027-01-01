@@ -129,7 +129,7 @@ vec3 dunes(vec3 c, vec2 p) {
         float x = p.x * (1.15 - .22 * k) + k * 2.7 + ds_wind * (.012 + .014 * k);
         float a = x * 1.5 + .5 * sin(x * 1.1 + k);
         float ridge = 1. - abs(sin(a));                       // a sharp crest between two soft slopes
-        float h = -.62 - .27 * k + (.3 - .03 * k) * ridge * ridge * (mix(.45, 1.15, FULL) + RE * (.75 * punch + .35 * mine) + .9 * surge) + .05 * sin(x * 3.1) - sink;
+        float h = -.62 - .27 * k + (.3 - .03 * k) * ridge * ridge * (mix(.45, 1.15, FULL) + RE * (1.1 * punch + .35 * mine) + .9 * surge) + .05 * sin(x * 3.1) - sink;
         h += surge * (.16 + .2 * sin(p.x * 2.6 - DROP * 5. + k * 1.7));   // a drop rolls through them as a swell
         float d = h - p.y;
         // spindrift: grains torn off the crest, moving with the wind
@@ -158,7 +158,7 @@ float halfWidth(float y) {
 
 vec3 hourglass(vec3 c, vec2 q) {
     float blow = swell(.7);
-    q *= vec2(1. + .16 * RE * punch, 1. - .1 * RE * punch) * (1. - .1 * blow);   // a kick squashes the glass
+    q *= vec2(1. + .24 * RE * punch, 1. - .13 * RE * punch) * (1. - .1 * blow);   // a kick squashes the glass
     float y = clamp(q.y, -.9, .9);
     float w = halfWidth(y), dw = (halfWidth(y + .01) - halfWidth(y - .01)) * 50.;
     float d = (abs(q.x) - w) / sqrt(1. + dw * dw);            // about the distance to the glass wall
@@ -232,7 +232,7 @@ vec3 hourglass(vec3 c, vec2 q) {
 vec3 storm(vec2 p) {
     vec2 q = p * 1.25;
     q *= rot(2.3 * swell(.9) * exp(-.5 * length(p)));         // a drop whips the currents round
-    q += .2 * RE * punch * sin(q.yx * 4. + STEP) * exp(-.3 * dot(p, p));   // a kick kinks them
+    q += .3 * RE * punch * sin(q.yx * 4. + STEP) * exp(-.3 * dot(p, p));   // a kick kinks them
     q *= rot(.5 * exp(-dot(p, p) * .8) * sin(ds_swirl * .5) + ds_swirl * .12);
     float amp = .0;
     for (int i = 1; i < 5; i++) {
@@ -285,7 +285,7 @@ vec3 temple(vec2 p) {
 
     float open = swell(.9), whirl = TAU * (1. - exp(-DROP / 1.1));   // a drop spins the rings up and throws them open
     for (int i = 0; i < 4; i++) {
-        float k = float(i), R = (.5 + .165 * k * (1. + .3 * kick)) * (1. + (.12 + .13 * k) * open), mine = band(1. + k);
+        float k = float(i), R = (.5 + .165 * k * (1. + .45 * kick)) * (1. + (.12 + .13 * k) * open), mine = band(1. + k);
         float here = smoothstep(-.1, .25, FULL * 1.15 + .3 - .3 * k + open) * (1. - .6 * TIGHT * step(1.5, k));   // quiet shows one ring, loud all four
         if (here < .01) continue;
         float dir = mod(k, 2.) * 2. - 1.;
@@ -463,8 +463,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 still = p;                                           // trails stay on the screen; read through the moves below they drag copies
     // every kick sends a wave outward, the tune tilts the picture, a loud part comes closer and a drop leaps at you
     float push = exp(-pow((far - .25 - since * 4.5) * 3.2, 2.)) * smoothstep(.05, .5, far) * ring * RE;
-    p -= p / (far + .08) * push * .15;
-    p *= rot(LEAD * .1) * (1. + RE * (.2 - .24 * FULL + .1 * TIGHT - .05 * dr_slam - .13 * (1. - .55 * max(ds_storm, max(ds_temple, ds_new))) * punch));
+    p -= p / (far + .08) * push * .21;
+    p *= rot(LEAD * .1) * (1. + RE * (.2 - .24 * FULL + .1 * TIGHT - .05 * dr_slam - .19 * (1. - .5 * max(ds_storm, max(ds_temple, ds_new))) * punch));
 
     GOLD  = max(oklch2rgb(vec3(.86, .165, ds_gold + .08)), 0.);
     AMBER = max(oklch2rgb(vec3(.72, .175, ds_gold - .32)), 0.);
@@ -475,16 +475,16 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec3 c = sky(p) * (1. - .5 * max(ds_temple, ds_shatter));
     if (ds_dune > ON) c = dunes(c, p);
     if (ds_storm > ON) {
-        vec3 s = storm(p * (1. - .07 * RE * punch));
+        vec3 s = storm(p * (1. - .12 * RE * punch));
         c = c * (1. - .7 * ds_storm * smoothstep(0., .5, max(s.r, max(s.g, s.b)))) + s * min(1., ds_storm * 1.5);
     }
     // Sandstorm's drop sweeps the glass away on the current, and it drifts back
     float swept = ds_storm * min(1., RE) * smoothstep(.05, .7, DROP) * smoothstep(7., 4.5, DROP);
     if (ds_glass * (1. - swept) > ON) c = mix(c, hourglass(c, (p - vec2(1.9, .5) * swept) * rot(ds_ang + 1.6 * swept) * (1. - (.09 + .1 * RE) * punch)), 1. - swept);
-    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - (.08 + .12 * min(RE, 1.)) * punch));
+    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - (.08 + .18 * min(RE, 1.)) * punch));
     if (ds_eternity > ON) c += eternity(p, halfW) * ds_eternity;
     float glassy = max(ds_shatter, .45 * min(1., RE) * smoothstep(.5, .12, DROP));   // elsewhere the burst is an accent, a beat long
-    if (glassy > ON) c = c * (1. - .7 * glassy) + shatter(p * (1. - (.05 + .03 * RE) * punch)) * glassy;
+    if (glassy > ON) c = c * (1. - .7 * glassy) + shatter(p * (1. - (.05 + .09 * RE) * punch)) * glassy;
 
     // trails: last frame, carried along by whatever is moving the sand, taking the brighter of the two
     if (ds_trail > ON && iFrame > 2) {
