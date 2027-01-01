@@ -27,7 +27,7 @@ uniform float dr_e, dr_b, dr_b0, dr_b1, dr_b2, dr_b3, dr_b4, dr_b5;
 float LOUD, BASS, B0, B1, B2, B3, B4, B5, RE, LEAD;
 void listen() {
     bool on = dr_react > 0.;
-    RE = on ? min(dr_react, 2.) : 0.;
+    RE = on ? min(dr_react, 2.) * (1. - .2 * ds_new) : 0.;   // midnight's gold is a show of its own
     LEAD = (dr_lead - .5) * RE;
     LOUD = on ? dr_e : ds_e;  BASS = on ? dr_b : ds_b;
     B0 = on ? dr_b0 : ds_b0;  B1 = on ? dr_b1 : ds_b1;  B2 = on ? dr_b2 : ds_b2;
@@ -85,7 +85,8 @@ void feelKicks() {
     if (ds_kick > corner(3) + .12 && age >= .4) { age = 0.; peak = ds_kick; }
     punch = peak * pow(1. - min(1., age / .38), 3.);
     since = age;
-    ring = peak * smoothstep(.62, .1, age);                   // the wave a punch sends out across the picture
+    punch *= mix(1., mix(.35, 1., dr_sec), min(1., RE));      // a kick in a quiet part is a small one
+    ring = peak * smoothstep(.62, .1, age) * mix(1., mix(.35, 1., dr_sec), min(1., RE));                   // the wave a punch sends out across the picture
     ivec2 px = ivec2(gl_FragCoord.xy);
     if (px.y > 0 || px.x > 3) return;
     float bits = floor(age * 65535. + .5);
@@ -205,11 +206,11 @@ vec3 storm(vec2 p) {
         amp += sin(q.x + q.y) / k;
     }
     float flow = q.x * 1.6 + q.y * .7;
-    float line = pow(.5 + .5 * sin(flow * 3.2), 8. - 5. * BASS);   // bass thickens the currents
+    float line = pow(.5 + .5 * sin(flow * 3.2), 8. - 5. * mix(BASS, LOUD, .6 * min(1., RE)));   // bass thickens the currents
     float fine = pow(.5 + .5 * sin(flow * 11. + amp * 2.), 5.);
     float hue = .5 + .5 * sin(amp * 1.5 + ds_swirl * .3);
     vec3 neon = mix(NIGHT, NEON, smoothstep(.25, .75, hue));
-    vec3 c = neon * (line * (.35 + .5 * B1 + .5 * punch) + fine * (.08 + .5 * B3 + .5 * ds_snare) + .04);
+    vec3 c = neon * (line * (.35 + .5 * mix(B1, LOUD, .6 * min(1., RE)) + .5 * punch) + fine * (.08 + .5 * B3 + .5 * ds_snare) + .04);
     float gold = smoothstep(.45, .9, .5 + .5 * sin(amp * 2.3 + 2.));
     c = mix(c, GOLD * (line * (.5 + .6 * B2) + fine * (.15 + .5 * ds_snare)), gold * .75);
     vec2 g = vec2(flow * 5. , (q.y - q.x) * 6. - ds_swirl * 5.);
@@ -413,8 +414,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // every kick sends a wave outward, the tune tilts the picture, a loud part comes closer and a drop leaps at you
     float push = exp(-pow((far - .25 - since * 4.5) * 3.2, 2.)) * smoothstep(.05, .5, far) * ring * RE;
-    p -= p / (far + .08) * push * .12;
-    p *= rot(LEAD * .1) * (1. + RE * (.06 - .12 * dr_sec - .12 * dr_slam - .09 * punch));
+    p -= p / (far + .08) * push * .15;
+    p *= rot(LEAD * .1) * (1. + RE * (.06 - .12 * dr_sec - .12 * dr_slam - .13 * (1. - .55 * max(ds_storm, max(ds_temple, ds_new))) * punch));
 
     GOLD  = max(oklch2rgb(vec3(.86, .165, ds_gold + .08)), 0.);
     AMBER = max(oklch2rgb(vec3(.72, .175, ds_gold - .32)), 0.);
@@ -425,14 +426,14 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec3 c = sky(p) * (1. - .5 * max(ds_temple, ds_shatter));
     if (ds_dune > ON) c = dunes(c, p);
     if (ds_storm > ON) {
-        vec3 s = storm(p * (1. - .16 * RE * punch));
+        vec3 s = storm(p * (1. - .07 * RE * punch));
         c = c * (1. - .7 * ds_storm * smoothstep(0., .5, max(s.r, max(s.g, s.b)))) + s * min(1., ds_storm * 1.5);
     }
     if (ds_glass > ON) c = hourglass(c, p * rot(ds_ang) * (1. - (.09 + .1 * RE) * punch));
     if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - (.08 + .12 * RE) * punch));
     if (ds_eternity > ON) c += eternity(p, halfW) * ds_eternity;
     float glassy = max(ds_shatter, .5 * min(1., RE) * smoothstep(.2, .8, dr_slam));   // a drop breaks the glass in every act
-    if (glassy > ON) c = c * (1. - .7 * glassy) + shatter(p * (1. - (.05 + .07 * RE) * punch)) * glassy;
+    if (glassy > ON) c = c * (1. - .7 * glassy) + shatter(p * (1. - (.05 + .03 * RE) * punch)) * glassy;
 
     // trails: last frame, carried along by whatever is moving the sand, taking the brighter of the two
     if (ds_trail > ON && iFrame > 2) {
@@ -453,7 +454,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         c = numerals(c, p, number(p / s, int(ds_year + .5), 4), ds_yearW, .15 + .3 * punch);
     }
 
-    c *= 1. - .25 * smoothstep(.9, 1.9, length(p));
+    c *= (1. - .25 * smoothstep(.9, 1.9, length(p))) * (1. - .12 * min(1., RE) * punch);   // a kick moves the picture; it must not light the room
     c = noMagenta(max(c, 0.));
     float m = max(c.r, max(c.g, c.b)) + 1e-4;                 // soft ceiling that keeps the hue: no white-out
     c *= (1. - exp(-1.35 * m)) / m;
