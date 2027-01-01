@@ -12,6 +12,14 @@
 //  pupil on each articulated note — tuned for melodic/vocal content (horn, voice).
 //  Requires: ?wavelet=true&controller=wavelet-ease
 
+// CALM: the ring bands repeat 50 times per unit of distance, so a small fast change in size sweeps
+// whole bands past the eye and flashes. Anything that moves the geometry keeps a tenth of its
+// swing around its usual level, and so do the flux and melody jumps in the palette. The other
+// colour terms and the slow phases keep their full reaction.
+#define CALM(v, usual) mix(usual, v, 0.10)
+// Ring spacing moves every band at once, the outer ones furthest, so it stays almost still.
+#define CALM_RINGS(v, usual) mix(usual, v, 0.02)
+
 const float baseSize = 0.75;
 const float baseOffc = 1.05;
 const float width = 0.0125;
@@ -152,7 +160,7 @@ uniform float spectralRolloffNormalized; // high-freq cutoff → outer reach
 
 #define ZOOM_K      (knob_1)
 // ZOOM ← LEVEL (loudness) × RING_REACH (rolloff sets outer reach — defined just below).
-#define ZOOM        ((0.35 + ZOOM_K * 2.65 + energySpring * 0.2) * RING_REACH)
+#define ZOOM        ((0.35 + ZOOM_K * 2.65 + CALM(energySpring, 0.5) * 0.2) * RING_REACH)
 #define ZOOM_DEEP   (ZOOM_K * ZOOM_K)
 
 // PITCH FAMILY → COLOR. melody + brightness set the palette + SUB_LEAN (bass↔treble tilt);
@@ -163,15 +171,15 @@ uniform float spectralRolloffNormalized; // high-freq cutoff → outer reach
 #define MASTER_HUE  (knob_20 * 6.28318 + (melodyFlow - 0.5) * 0.5 * MOD_HUE * quietGate + SUB_LEAN)
 
 // LEVEL FAMILY → SIZE / DEPTH / THICKNESS. Band energies set how BIG/BOLD/DEEP, by region.
-#define LINE_THICK  (width * (5.0 + energy_env * 5.0) * (0.4 + knob_26 * 1.6))            // loudness = line weight
-#define size  (baseSize * SEED_SIZE * mix(0.55, 1.10, knob_3) * (1.0 + waveletBand2Spring * 0.18 * MOD_LEVEL))   // mid energy = facet size
-#define offc  (baseOffc * SEED_SPREAD * mix(0.70, 1.45, knob_27) * (1.0 + waveletBand5Spring * 0.15 * MOD_LEVEL))   // treble energy = arm spread
-#define DEPTH (mix(0.18, 0.50, knob_18) + waveletBassSpring * 0.14 * MOD_LEVEL)                       // bass energy = core depth
+#define LINE_THICK  (width * (5.0 + CALM(energy_env, 0.5) * 5.0) * (0.4 + knob_26 * 1.6))            // loudness = line weight
+#define size  (baseSize * SEED_SIZE * mix(0.55, 1.10, knob_3) * (1.0 + CALM(waveletBand2Spring, 0.5) * 0.18 * MOD_LEVEL))   // mid energy = facet size
+#define offc  (baseOffc * SEED_SPREAD * mix(0.70, 1.45, knob_27) * (1.0 + CALM(waveletBand5Spring, 0.5) * 0.15 * MOD_LEVEL))   // treble energy = arm spread
+#define DEPTH (mix(0.18, 0.50, knob_18) + CALM(waveletBassSpring, 0.5) * 0.14 * MOD_LEVEL)                       // bass energy = core depth
 
 // TEXTURE FAMILY → DETAIL / SPARKLE / EDGE. Transients/grit set fine structure (below + IRIDESCENCE/EDGE_GLOW).
 // SHAPE FAMILY (NEW): spectral SPREAD/ROLLOFF → ring spacing & outer reach (how wide the spectrum = how far the structure spreads).
-#define RIPPLE_FREQ (10.0 + knob_4 * 16.0 + ZOOM_DEEP * 32.0 + waveletBand4Spring * 8.0 + spectralRoughnessSmooth * 6.0 + (spectralSpreadNormalized - 0.5) * 8.0 * MOD_SPREAD * quietGate) // spread = ring spacing
-#define RING_REACH  (1.0 + (spectralRolloffNormalized - 0.5) * 0.18 * MOD_REACH * quietGate)  // rolloff = how far the iris reaches outward
+#define RIPPLE_FREQ (10.0 + knob_4 * 16.0 + ZOOM_DEEP * 32.0 + CALM_RINGS(waveletBand4Spring, 0.5) * 8.0 + CALM_RINGS(spectralRoughnessSmooth, 0.4) * 6.0 + CALM_RINGS(spectralSpreadNormalized - 0.5, 0.0) * 8.0 * MOD_SPREAD * quietGate) // spread = ring spacing
+#define RING_REACH  (1.0 + CALM(spectralRolloffNormalized - 0.5, 0.0) * 0.18 * MOD_REACH * quietGate)  // rolloff = how far the iris reaches outward
 #define SUB_LEAN    ((waveletTiltNormalized - 0.5) * 0.25 * MOD_TILT * quietGate)            // bass↔treble lean tints the hue
 #define TWIST (knob_19 * 3.14159 + ZOOM_DEEP * 1.6)  // STATIC twist (knob only) — NO audio, so the petals never rock back. Audio drives SHAPE, not this rotation.
 #define BASS_REACT (0.8 + knob_8 * 1.4)
@@ -231,7 +239,7 @@ void rot(inout vec2 p, float a) {
 
 float df(vec2 p) {
     float d = 100000.0;
-    float off = DEPTH + 0.22 * sin(morph_phase) + bass_pump * BASS_REACT * 0.06; // bass blooms the core depth
+    float off = DEPTH + 0.22 * sin(morph_phase) + CALM(bass_pump, 0.4) * BASS_REACT * 0.06; // bass blooms the core depth
     // iter51 DMT PHASE 1 — PETAL BREATH: each petal slot gets a tiny independent rotational
     // wobble so the zigzag rim "breathes" / "flowers" rather than sitting still. Reads as
     // chrysanthemum geometry slowly opening/closing — classic DMT-aesthetic move.
@@ -241,8 +249,8 @@ float df(vec2 p) {
     // IMPORTANT: skew does NOT rotate the petals (that made them rock BACK when skew slid down).
     // Instead SKEW stretches the petal SHAPE asymmetrically — a lean you can see, but no spin-back.
     // KURTOSIS → FOCUS vs DIFFUSE: pulls petals inward (focused star) or pushes out (open flower).
-    float petalFocus = 1.0 + (spectralKurtosisNormalized - 0.5) * 0.22 * MOD_KURT * quietGate;
-    float skewStretch = (spectralSkewNormalized - 0.5) * 0.18 * MOD_SKEW * quietGate; // asymmetric SHAPE, not rotation
+    float petalFocus = 1.0 + CALM(spectralKurtosisNormalized - 0.5, 0.0) * 0.22 * MOD_KURT * quietGate;
+    float skewStretch = CALM(spectralSkewNormalized - 0.5, 0.0) * 0.18 * MOD_SKEW * quietGate; // asymmetric SHAPE, not rotation
     for (int i = 0; i < rep; ++i) {
         vec2 ip = p;
         float petalI = float(i);
@@ -306,7 +314,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float kickZoom = clamp(waveletBeat * 0.07
                 + bass_pump * BASS_REACT * 0.05
                 + clamp(wavelet_bassHit, 0.0, 1.0) * 0.04, 0.0, 0.12);
-    p *= ZOOM * (1.0 - kickZoom); // beat pushes the camera slightly in
+    p *= ZOOM * (1.0 - CALM(kickZoom, 0.04)); // beat pushes the camera slightly in
     float d = df(p);
     // ZOOM-DEEP SUB-LAYER — compound nested fractal: a second pass at half scale, rotated,
     // blended in by ZOOM_DEEP. As knob_1 climbs, more recursion levels accumulate.
@@ -351,7 +359,6 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // drops + pitch brighten ONLY where structure already exists.
     // GENTLER global brightness response — drop_glow/pitch_pulse ride crest, which spikes on
     // each flute note; at the old 0.9/0.6 gains that flashed the whole iris. Halved so it lifts softly.
-    float intensity = clamp(structure * (0.55 + 0.9 * regionGlow) * (1.0 + drop_glow * 0.4 + pitch_pulse * 0.25), 0.0, 1.0);
 
     // === iter19 IQ-STYLE OKLAB PALETTE (rewrite, no multiplier cascade) ===
     // All previous L *= and C *= mods were stacking past saturation -> persistent washout.
@@ -416,7 +423,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // (dialogue → music → silence → score → foley). spectralFluxZScore spikes on every cut/
     // line/sound effect. This gate fires brief bursts on every flux event and is independent
     // of the bass↔treble axis, so it's reactive on movies where other gates rarely fire.
-    float fluxPulse = clamp(spectralFluxZScore, 0.0, 1.0);
+    float fluxPulse = CALM(clamp(spectralFluxZScore, 0.0, 1.0), 0.15);
 
     // t — palette traversal parameter (where in the colour journey we are).
     // Built from: SDF (fractal coordinate) + radius (anatomy) + hue_phase (slow time) + audio.
@@ -437,7 +444,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             + 0.18 * knob_28 * tipW * (0.4 + 0.6 * treble_env) * (1.0 - 0.45 * centroid_env)
             + 0.12 * limbal // limbal shifts hue toward blue
             - 0.06 * crypts
-            + 0.08 * (melodyFlow - 0.5) // MELODY (smooth) shifts palette zone — not the kick
+            + 0.08 * CALM(melodyFlow - 0.5, 0.0) // MELODY (smooth) shifts palette zone — not the kick
             // PLASMA MIX-IN (iter31): on sub-bass passages, pull t toward the orange→blue
             // gradient zone of the plasma series. CORE_HUE 0.6 rad / CORONA 4.2 rad map into
             // t-space at roughly t=0.10 (orange) ↔ t=0.67 (blue-violet). monsterBass biases
@@ -474,8 +481,6 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // on bright sections. Reads in L (mono-safe), small coefficient (0.10) so it doesn't
     // strobe. Perfect for Muscaria-type dark grooves (bass 0.5, centroid 0.08).
     float subThrob = (1.0 - clamp(centroid_env * 1.6, 0.0, 1.0)) * bass_pump * BASS_REACT * 0.10;
-    float baseL = 0.85 * shade * (0.45 + 0.55 * intensity) * (1.0 + 0.18 * dropLift + breath + subThrob);
-    baseL = min(baseL, 0.95); // hard ceiling, single point of failure
     float ax = 0.14 * cos(TAU * (t + 0.00)); // Oklab a (green<->red)
     float ay = 0.14 * cos(TAU * (t + 0.33)); // Oklab b (blue<->yellow)
     // PLASMA RADIATION WAVES (iter31, from plasma-event-horizon iter19b lesson):
@@ -534,7 +539,15 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float C = sqrt(ax * ax + ay * ay);
     float hue = atan(ay, ax) + SEED_HUE; // per-device hue rotation
     if (hue < 0.0) hue += TAU;
-    float L = baseL;
+
+    // Red flashes cross the safe limit on brightness alone, and the slow palette drift brings every
+    // phone through red. So the glow swings half as far where the colour is red right now.
+    float redNow = 0.5 * smoothstep(0.30, 0.70, cos(hue - 0.51)); // 0.51 rad = pure red in Oklch; orange and magenta count too
+    float glow = mix(0.9 * regionGlow, 0.45, redNow);
+    float lift = mix(drop_glow * 0.4 + pitch_pulse * 0.25, 0.3, redNow);
+    float swell = mix(0.18 * dropLift + breath + subThrob, 0.12, redNow);
+    float intensity = clamp(structure * (0.55 + glow) * (1.0 + lift), 0.0, 1.0);
+    float L = min(0.85 * shade * (0.45 + 0.55 * intensity) * (1.0 + swell), 0.95); // hard ceiling, single point of failure
 
     vec3 col = oklch2rgb(vec3(L, C, hue));
 
@@ -554,10 +567,11 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // Soft outer halo bleeds into the void — adds 30% more glow with a much wider gaussian.
     float rimHalo = exp(-pow((irisR - rimR) * (rimWidth * 0.35), 2.0)) * 0.4;
     // iter79 wire more audio: roughness adds rim "fuzz", flux pulses on transients.
+    // CALM on the two raw spikes: the blue rim over a red core flickered the core in and out of red.
     float rimPulse = 0.55
-            + max(bassZScore, 0.0) * 0.5
+            + CALM(max(bassZScore, 0.0), 0.15) * 0.5
             + dropLift * 0.4
-            + clamp(spectralFluxZScore, 0.0, 1.0) * 0.35
+            + CALM(clamp(spectralFluxZScore, 0.0, 1.0), 0.15) * 0.35
             + spectralRoughnessSmooth * 0.25;
     float rimAmp = mix(0.0, 0.55, knob_35) * rimPulse;
     float rimHue = mix(CORE_HUE, CORONA_HUE, 0.85) + (knob_30 - 0.5) * 1.2
