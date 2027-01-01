@@ -27,7 +27,8 @@ uniform float dr_e, dr_b, dr_b0, dr_b1, dr_b2, dr_b3, dr_b4, dr_b5;
 float LOUD, BASS, B0, B1, B2, B3, B4, B5, RE, LEAD;
 void listen() {
     bool on = dr_react > 0.;
-    RE = on ? min(dr_react, 2.) * (1. - .2 * ds_new) : 0.;   // midnight's gold is a show of its own
+    // fast streaks and fine glyphs flash when thrown harder, so there the knob stops adding at its default
+    RE = on ? min(dr_react, 1.5 - .5 * max(ds_shatter, ds_new) - .3 * ds_temple) * (1. - .2 * ds_new) : 0.;
     LEAD = (dr_lead - .5) * RE;
     LOUD = on ? dr_e : ds_e;  BASS = on ? dr_b : ds_b;
     B0 = on ? dr_b0 : ds_b0;  B1 = on ? dr_b1 : ds_b1;  B2 = on ? dr_b2 : ds_b2;
@@ -232,6 +233,7 @@ float glyph(vec2 id, vec2 f) {                                // strokes in a mi
 
 vec3 temple(vec2 p) {
     vec3 c = vec3(0);
+    float kick = min(RE, 1.) * punch;                         // the glyphs are too fine to throw further than this
     float loose = 1. - ds_temple;                             // grains drift in and lock
     vec2 j = (h32(floor(p * 70.)).xy - .5) * loose * loose * 1.1;
     vec2 q = p + j;
@@ -248,9 +250,9 @@ vec3 temple(vec2 p) {
     c += GOLD * dial * dust * (.5 + .4 * BASS + .4 * punch) + AMBER * exp(-r * 6.) * (.2 + .5 * BASS + .9 * punch);
 
     for (int i = 0; i < 4; i++) {
-        float k = float(i), R = .5 + .165 * k, mine = band(1. + k);
+        float k = float(i), R = .5 + .165 * k * (1. + .3 * kick), mine = band(1. + k);
         float dir = mod(k, 2.) * 2. - 1.;
-        float az = k * 1.3 + ds_spin * .35 * dir, tilt = .35 + .55 * (.5 + .5 * sin(ds_spin * .5 + k * 1.9));
+        float az = k * 1.3 + ds_spin * .35 * dir, tilt = .35 + .55 * (.5 + .5 * sin(ds_spin * .5 + k * 1.9)) + .22 * kick * dir;
         vec3 n = vec3(sin(tilt) * cos(az), sin(tilt) * sin(az), cos(tilt));
         float z = -dot(q, n.xy) / n.z;                        // where the ring's plane passes under this pixel
         float rr = length(vec3(q, z));
@@ -282,6 +284,7 @@ vec3 temple(vec2 p) {
 // ── SHATTER: glass and sand past the viewer ──────────────────────────────────────────────
 vec3 shatter(vec2 p) {
     vec3 c = vec3(0);
+    p *= rot(.1 * RE * punch * smoothstep(.1, 1., length(p)));   // a kick twists the streaks
     float r = length(p) + 1e-3, a = atan(p.y, p.x) / TAU, lr = log(r);
     for (int i = 0; i < 3; i++) {                             // sand: long streaks in (angle, log radius)
         float k = float(i), n = 46. + 34. * k;
@@ -412,6 +415,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float far = length(p), wave = far - (1. - ds_burst) * 3.;  // a drop bends the picture outward as it passes
     p -= p / (far + .05) * exp(-wave * wave * 30.) * ds_burst * .16;
 
+    vec2 still = p;                                           // trails stay on the screen; read through the moves below they drag copies
     // every kick sends a wave outward, the tune tilts the picture, a loud part comes closer and a drop leaps at you
     float push = exp(-pow((far - .25 - since * 4.5) * 3.2, 2.)) * smoothstep(.05, .5, far) * ring * RE;
     p -= p / (far + .08) * push * .15;
@@ -421,7 +425,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     AMBER = max(oklch2rgb(vec3(.72, .175, ds_gold - .32)), 0.);
     SHADE = max(oklch2rgb(vec3(.36, .15, min(ds_hueA + .1, 5.2))), 0.);
     NIGHT = max(oklch2rgb(vec3(.62, .235, clamp(ds_hueA - .45 * LEAD, 3.2, 5.2))), 0.);
-    NEON  = max(oklch2rgb(vec3(.80, .155, clamp(ds_hueB + .7 * LEAD, 2.5, 4.2))), 0.);
+    NEON  = max(oklch2rgb(vec3(.80, .155, clamp(ds_hueB + .7 * LEAD, 2.95, 4.2))), 0.);
 
     vec3 c = sky(p) * (1. - .5 * max(ds_temple, ds_shatter));
     if (ds_dune > ON) c = dunes(c, p);
@@ -430,7 +434,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         c = c * (1. - .7 * ds_storm * smoothstep(0., .5, max(s.r, max(s.g, s.b)))) + s * min(1., ds_storm * 1.5);
     }
     if (ds_glass > ON) c = hourglass(c, p * rot(ds_ang) * (1. - (.09 + .1 * RE) * punch));
-    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - (.08 + .12 * RE) * punch));
+    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - (.08 + .12 * min(RE, 1.)) * punch));
     if (ds_eternity > ON) c += eternity(p, halfW) * ds_eternity;
     float glassy = max(ds_shatter, .5 * min(1., RE) * smoothstep(.2, .8, dr_slam));   // a drop breaks the glass in every act
     if (glassy > ON) c = c * (1. - .7 * glassy) + shatter(p * (1. - (.05 + .03 * RE) * punch)) * glassy;
@@ -439,8 +443,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (ds_trail > ON && iFrame > 2) {
         vec2 v = vec2(-p.y, p.x) * .0035 * ds_storm + p * (.013 + .012 * ds_burst) * ds_shatter + vec2(.002, .0006) * ds_dune;
         v += vec2(sin(p.y * 4. + ds_swirl), cos(p.x * 4. - ds_swirl)) * .003 * ds_storm;
-        vec3 old = prevAt(((p - v * ds_dt) * unit + .5 * res) / res);
-        float keep = pow(.72 + .22 * ds_trail - .17 * min(1., RE), ds_dt);   // a moving picture needs shorter trails, or it smears
+        vec2 from = ((still - v * ds_dt) * unit + .5 * res) / res;
+        vec3 old = prevAt(from) * step(abs(from.x - .5), .5) * step(abs(from.y - .5), .5);   // the texture wraps round at the edge
+        float keep = pow(.72 + .22 * ds_trail - .17 * min(1., RE) * (1. - min(1., 1.6 * glassy)), ds_dt);   // moving shapes need short trails; streaks flicker without long ones
         c = max(c, old * keep - .0015);
     }
 

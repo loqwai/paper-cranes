@@ -40,8 +40,8 @@
  *
  * knob_5 STORY: 0 = auto. Above 0.02 it holds act floor(k × 6).
  *
- * knob_7 REACTIVITY: how hard 1.frag answers the music. 0.5 = the default, 1 = twice that, 0.02 = almost still.
- *   dr_react 0..2   dr_sec how loud this part is against the last minute   dr_slam a drop, 1 and falling
+ * knob_7 REACTIVITY: how hard 1.frag answers the music. 0.5 = the default, 1 = half as strong again (more than that flashes), 0.02 = almost still.
+ *   dr_react 0..1.5   dr_sec how loud this part is against the last minute   dr_slam a drop, 1 and falling
  *   dr_e dr_b dr_b0..5 dr_air dr_lead dr_rush: see makeReact. 2.frag, and so every numbered sticker, ignores them.
  *
  * LIVE DJ. A sticker's link lets decadence-dj lay his moves over the story. Without him, and on the
@@ -163,7 +163,7 @@ const makeReact = () => {
   const peak = Array(BANDS).fill(0), level = Array(BANDS).fill(0), slow = Array(BANDS).fill(0)
   const R = { lowPeak: 0, low: 0, mid: 0, sec: 0, past: 0, slam: 0, since: 0, top: 0, topPeak: 0, air: 0, lead: 0.5, lo: 1, hi: 4, rush: 0 }
   return (f, ear, dt) => {
-    const k7 = num(f.knob_7), react = k7 > 0 ? 2 * k7 : 1
+    const k7 = num(f.knob_7), react = k7 > 0 ? Math.min(2 * k7, 0.5 + k7) : 1
     for (let i = 0; i < BANDS; i++) {
       const x = num(f['waveletBand' + i])
       peak[i] = Math.max(peak[i] + (x - peak[i]) * ease(dt, x > peak[i] ? 0.25 : 45), 1e-6)
