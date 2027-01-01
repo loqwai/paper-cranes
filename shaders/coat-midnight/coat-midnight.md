@@ -34,22 +34,23 @@ Oklch hues in radians, and 0 means the default (4.95, 3.5 and 1.45).
 The dials in this table and `cm_seed` are compiled in from the link (`// @fixed` in the shader), because compiling all 27
 choices took a phone three times as long. So they cannot change while the page runs: change the link and reload.
 
-From the last hour of the year, every lining shows the hourglass and every halo also shows the clock.
+In the last hour the hoops are gold clock faces. From the last hour of the year, every lining shows the hourglass and every halo also shows the clock.
 
 The time is always on the halo: a big gem for the hour, a small bright one for the minute, a spark for the second.
 
 ## Acts
 
-30 seconds each. `knob_5` above 0.02 holds act `floor(knob_5 * 6)`.
+The music flies the figure through six places. The world comes out of the halo and passes the viewer.
+An act lasts about 24 seconds, and a drop takes you to the next one in a second and a half. `knob_5` above 0.02 holds act `floor(knob_5 * 6)`.
 
-| act | what you see |
-|---|---|
-| 0 Arrival | the coat in the dark, mostly outline and eyes |
-| 1 Glow | the fur lights and works as an equaliser |
-| 2 Sandstorm | gold grains swirl round the figure |
-| 3 Temple | rings of glyphs turn behind the head |
-| 4 Shatter | shards and sparks fly past you |
-| 5 Eternity | the coat opens on an endless loop of sand |
+| act | the coat | what flies past |
+|---|---|---|
+| 0 Arrival | the coat in the dark, mostly outline and eyes | stars and a valley of gold dunes, deep blue |
+| 1 Glow | the fur lights and works as an equaliser | teal hoops with a level meter on the rim |
+| 2 Sandstorm | gold grains swirl round the figure | the throat of a gold sandstorm |
+| 3 Temple | rings of glyphs turn behind the head | copper doorways of glyphs |
+| 4 Shatter | shards and sparks fly past you | streaks and prism shards |
+| 5 Eternity | the coat opens on an endless loop of sand | gold figures of eight, violet |
 
 ## What each sound does
 
@@ -70,7 +71,9 @@ The time is always on the halo: a big gem for the hour, a small bright one for t
 | skew | `cm_skew` | the head tilts |
 | rolloff, spread | `cm_roll`, `cm_spread` | more stars, wider halo glow |
 | steady rise (slope times rSquared) | `cm_build` | the halo tightens and the coat lifts |
-| drop | `cm_burst` | a wave bends the picture outward |
+| bass and energy | `cm_pFly` | how fast we fly: slow in a breakdown, never still, never back |
+| wobbling bass | `cm_wub`, `cm_bend` | the gates, the dunes and the storm bend with the wobble |
+| drop | `cm_burst`, `cm_rush` | a wave bends the picture outward, the flight rushes and lands in the next act |
 
 Light hits are at least 0.42 s apart, so the picture stays under three flashes a second. Shape follows every hit.
 
