@@ -35,6 +35,13 @@ No agent at all? Open the show's production URL fullscreen on the projector and 
       Game Bar, Discord, Steam and GeForce overlays). A dimming app once dimmed the whole wall.
 - [ ] Plug the machine in. On battery, browsers cap pages at 30 fps.
 - [ ] Do a test launch (section 2) and confirm the input label before doors open.
+- [ ] Share the show's draw board by link, not by name. Make it unlisted with
+      `node scripts/unlisted-link.ts <board>` in the draw repo, or from an agent with
+      `open({ boardName, unlisted: {} })`. The link it prints is `2cb.pw/<show>-xxxxxx` and opens the board
+      view-only with no login, so it can go on stickers. Give each DJ a link of their own with a label
+      (`... <board> dj-ana`), so you can revoke theirs after their set (`--revoke`). If a link
+      leaks, run the same command again to rotate it: the old token stops working and the
+      2cb.pw link follows the new one. See "Unlisted boards" in draw's `CLAUDE.md`.
 
 ## 2. Launch sequence
 
