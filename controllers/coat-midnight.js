@@ -43,11 +43,11 @@ const BEAT = 0.42      // least seconds between two hits that change light
 
 export const ACTS = [
   { name: 'ARRIVAL',   p: { lit: 0.4,  sky: 1.0,  storm: 0.0,  temple: 0.0,  shatter: 0.0, open: 0.12, loop: 0.0, trail: 0.15, dune: 1, hoop: 0 } },
-  { name: 'GLOW',      p: { lit: 1.0,  sky: 0.9,  storm: 0.0,  temple: 0.0,  shatter: 0.0, open: 0.45, loop: 0.0, trail: 0.15, dune: 0.2, hoop: 1 } },
+  { name: 'GLOW',      p: { lit: 1.0,  sky: 0.9,  storm: 0.0,  temple: 0.0,  shatter: 0.0, open: 0.45, loop: 0.0, trail: 0.15, dune: 0, hoop: 1 } },
   { name: 'SANDSTORM', p: { lit: 0.95, sky: 0.5,  storm: 1.0,  temple: 0.0,  shatter: 0.0, open: 0.25, loop: 0.0, trail: 0.6, dune: 0.7, hoop: 0 } },
   { name: 'TEMPLE',    p: { lit: 0.95, sky: 0.4,  storm: 0.0,  temple: 1.0,  shatter: 0.0, open: 0.35, loop: 0.0, trail: 0.3, dune: 0, hoop: 0 } },
   { name: 'SHATTER',   p: { lit: 1.0,  sky: 0.25, storm: 0.0,  temple: 0.0,  shatter: 1.0, open: 0.2,  loop: 0.0, trail: 0.75, dune: 0, hoop: 0 } },
-  { name: 'ETERNITY',  p: { lit: 0.85, sky: 0.7,  storm: 0.0,  temple: 0.0,  shatter: 0.0, open: 1.0,  loop: 1.0, trail: 0.45, dune: 0.15, hoop: 0 } },
+  { name: 'ETERNITY',  p: { lit: 0.85, sky: 0.7,  storm: 0.0,  temple: 0.0,  shatter: 0.0, open: 1.0,  loop: 1.0, trail: 0.45, dune: 0, hoop: 0 } },
 ]
 const N = ACTS.length
 const [GLOW, SHATTER] = [1, 4]
@@ -100,7 +100,7 @@ export const midnightState = (left) => {
 const BANDS = 6
 const makeEars = () => {
   const lo = Array(BANDS).fill(null), hi = Array(BANDS).fill(0), env = Array(BANDS).fill(0), glow = Array(BANDS).fill(0)
-  const E = { gate: 0, eLo: null, eHi: 0, e: 0, bass: 0, hitPeak: 0, low: 0, lowMean: 0, lowPeak: 0, refr: 0, hit: 0, slow4: 0, risePeak: 0, sRefr: 0, melody: 0.5 }
+  const E = { gate: 0, eLo: null, eHi: 0, e: 0, bass: 0, hitPeak: 0, low: 0, lowMean: 0, lowPeak: 0, lowHold: 0, away: 0, refr: 0, hit: 0, slow4: 0, risePeak: 0, sRefr: 0, melody: 0.5 }
   // 0..1 between a slowly rising floor and a slowly sinking peak; steady noise has no range and reads 0
   const place = (x, l, h) => clamp01((x - l) / Math.max(h - l, 1e-6)) * ss(((h - l) / Math.max(h, 1e-6) - 0.25) / 0.4)
   const floorOf = (l, x, dt) => (l === null ? x : l + (x - l) * ease(dt, x < l ? 0.15 : 12))
@@ -147,28 +147,33 @@ const makeEars = () => {
     E.low += (low - E.low) * ease(dt, 0.15)
     E.lowMean += (E.low - E.lowMean) * ease(dt, 3)
     E.lowPeak = Math.max(E.low, E.lowPeak * Math.exp(-dt / 25))
-    const back = E.low > 1.9 * E.lowMean && E.low > 0.6 * E.lowPeak
+    // half-time kicks leave long gaps: only more than a second without any counts as away
+    E.lowHold = Math.max(E.low, E.lowHold * Math.exp(-dt / 0.5))
+    const wasAway = E.away > 1.2
+    E.away = E.lowHold < 0.45 * E.lowPeak ? E.away + dt : Math.max(0, E.away - 6 * dt)
+    const back = (wasAway || E.away > 0.6) && E.low > 1.9 * E.lowMean && E.low > 0.6 * E.lowPeak
     return { ...E, env, glow, kicked, snared, back }
   }
 }
 
-// How much the bass wobbles. The low bands against their own slow mean, so no level matters: how deep they swing,
-// times how often they swing up. A plain kick swings about twice a second and hardly counts; a wobble bass does.
+// How much the bass wobbles. The low bands, unsmoothed (the springs are slower than a wobble), against their own
+// slow mean, so no level matters. The slow swing of the bar is taken out first. What is left counts by how deep it
+// swings times how often it swings up: a plain kick does that about twice a second, a wobble bass three to eight times.
 const makeWub = () => {
-  const W = { mean: 0, dev: 0, depth: 0, rate: 0, up: false, wub: 0, bend: 0 }
+  const W = { slow: 0, mid: 0, fast: 0, depth: 0, rate: 0, up: false, wub: 0, bend: 0 }
   return (f, gate, dt) => {
-    const band = (i) => num(f['waveletBand' + i + 'Spring'], num(f['waveletBand' + i]))
-    const low = 0.6 * band(0) + band(1) + band(2)
-    W.mean += (low - W.mean) * ease(dt, 0.7)
-    const dev = Math.max(-1, Math.min(1, (low - W.mean) / Math.max(W.mean, 1e-5)))
-    W.dev += (dev - W.dev) * ease(dt, 0.03)
-    W.depth += (Math.abs(W.dev) - W.depth) * ease(dt, 0.4)
+    const low = 0.5 * num(f.waveletBand0) + num(f.waveletBand1) + 1.5 * num(f.waveletBand2)
+    W.slow += (low - W.slow) * ease(dt, 1)
+    W.mid += (low - W.mid) * ease(dt, 0.13)
+    W.fast += (low - W.fast) * ease(dt, 0.02)
+    const dev = Math.max(-1, Math.min(1, (W.fast - W.mid) / Math.max(W.slow, 1e-5)))
+    W.depth += (Math.abs(dev) - W.depth) * ease(dt, 0.5)
     W.rate *= Math.exp(-dt / 0.8)
-    if (!W.up && W.dev > 0.12) { W.up = true; W.rate += 1 / 0.8 }
-    if (W.up && W.dev < -0.06) W.up = false
-    const want = ss((W.depth - 0.08) / 0.3) * ss((W.rate - 2.4) / 2.6) * gate
-    W.wub += (want - W.wub) * ease(dt, want > W.wub ? 0.2 : 0.6)
-    W.bend = W.wub * W.dev
+    if (!W.up && dev > 0.3 * W.depth) { W.up = true; W.rate += 1 / 0.8 }
+    if (W.up && dev < -0.3 * W.depth) W.up = false
+    const want = ss((W.depth - 0.025) / 0.07) * ss((W.rate - 2.3) / 2.2) * gate
+    W.wub += (want - W.wub) * ease(dt, want > W.wub ? 0.2 : 0.7)
+    W.bend += (W.wub * Math.max(-1, Math.min(1, dev / Math.max(2 * W.depth, 1e-3))) - W.bend) * ease(dt, 0.02)
     return W
   }
 }
@@ -295,7 +300,7 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
     ph.blow += dt * (0.26 + 0.3 * e + 0.45 * S.rush)
     ph.loop += dt * (0.2 + 0.3 * e)
 
-    const speed = Math.min(MAX_SPEED, 0.16 + 0.4 * e + 0.5 * b + 0.25 * S.build + 1.5 * S.rush)
+    const speed = Math.min(MAX_SPEED, 0.17 + 0.4 * e + 0.75 * b + 0.25 * S.build + 1.5 * S.rush)
     S.speed += (speed - S.speed) * ease(dt, speed > S.speed ? 0.2 : 0.9)
     S.fly = (S.fly + S.speed * dt) % LAP
 

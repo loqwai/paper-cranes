@@ -45,6 +45,7 @@ float e0, e1, e2, e3, e4, e5, g0, g1, g2, g3, g4, g5;
 float HIT, CEN, FLUX, ENT, CREST, FILL;
 vec3 HEM, TOPS, COAT, DEEP, LIGHT, NEON, GOLD, AMBER, NIGHT;   // linear light; the fur runs from HEM to TOPS
 float pFly, vDune, vHoop;
+float TURN, FAR;                                              // where this pixel lies from the halo: turns clockwise from the top, and distance
 vec3 AIR;                                                     // the haze of the place we fly through
 vec3 KEY;                                                     // the light this act throws on the coat
 
@@ -349,7 +350,7 @@ float glyph(vec2 id, vec2 f) {
     return min(d, h.z < .33 ? abs(length(f - vec2(0., .12)) - .15) : h.z < .66 ? abs(f.x + abs(f.y) - .28) : abs(f.x * .8 + f.y - .2) + max(-f.y - .1, 0.));
 }
 vec3 halo(vec2 p) {
-    float R = HALO, r = length(p), a = atan(p.x, p.y) / TAU;     // clockwise from the top, as a clock
+    float R = HALO, r = FAR, a = TURN;     // clockwise from the top, as a clock
     vec3 metal = mix(NEON, GOLD, .25 + .7 * cm_nye);
     float power = .5 + .5 * cm_nye;
     vec3 c = metal * (exp(-abs(r - R) * (18. - 13. * cm_spread)) * (.1 + .14 * g3) + .5 * cm_kurt * exp(-abs(r - R) * 60.)) + mix(NIGHT, NEON, .4) * exp(-r * 2.6) * .1;
@@ -418,12 +419,13 @@ float stars(float a, float lr, float keep, float tw) {        // a: turns round 
     return s;
 }
 vec3 dunes(vec3 c, vec2 p) {                                  // a valley of dunes, far to near
-    float fr = fract(pFly), base = floor(pFly), H = mix(-.5, .3, vDune);
+    float fr = fract(pFly), base = floor(pFly), H = mix(-1.5, .46, vDune);
     vec2 here = way(pFly);
     for (int i = 0; i < N(4); i++) {
         float z = 4.04 - float(i) - fr, sg = mod(base + 4. - float(i), LAP), X = p.x * z + way(sg).x - here.x;
         float aa = X * 1.25 + sg * 2.4 + cm_seed * 9., ridge = 1. - abs(sin(aa));
         float deep = -.85 + .5 * ridge * ridge + 1.25 * smoothstep(.45, 1.9, abs(X)) + .1 * cm_bend * sin(X * 5. + sg) - (p.y - H) * z, d = deep / z;
+        if (d < 0.) continue;
         float lit = smoothstep(-.05, .1 + max(d, 0.) * .5, -sin(aa + .5 * deep * sin(deep * 4. + sg)) * cos(aa) * 2.), rip = .5 + .5 * sin(deep * 42. / (1. + max(deep, 0.) * 2.) + sin(X * 5.) * 2.);
         vec3 s = sand(clamp((.1 + .6 * lit) * (.75 + .25 * rip) * exp(-max(deep, 0.) * .9) + .45 * exp(-max(d, 0.) * 40.), 0., 1.)) * .7;
         c = mix(c, mix(AIR * .5, s, smoothstep(4.2, 1.8, z)), smoothstep(0., .012, d) * smoothstep(4.04, 3.3, z));
@@ -436,16 +438,17 @@ vec3 gates(vec2 p, float a) {
     vec3 c = vec3(0);
     float W = vHoop + vTemple + vLoop, fr = fract(pFly), base = floor(pFly);
     vec2 here = way(pFly);
-    vec3 line = (mix(NEON, LIGHT, .2) * vHoop + mix(AMBER, GOLD, .5) * vTemple + mix(NIGHT * .5, GOLD, .6) * vLoop) / W;
+    vec3 line = (mix(mix(NEON, LIGHT, .2), GOLD, .8 * cm_hourW) * vHoop + mix(AMBER, GOLD, .5) * vTemple + mix(NIGHT * .4, GOLD, .85) * vLoop) / W;
     for (int i = 0; i < N(4); i++) {
         float z = 4.3 - float(i) - fr, sg = mod(base + 4. - float(i), LAP);
         vec2 q = p * z - way(sg) + here;
         float r = length(q), d = 0., ink = 0.;
+        if (z < .36 || (vTemple + vLoop < ON && abs(r - 1.25) > .7)) continue;   // nothing of a hoop out here
         if (vHoop > ON) {
-            float x = a * 36. + sg * 3., bar = (.06 + .42 * band(mod(floor(x), 6.))) * vHoop, out_ = r - 1.;
+            float x = a * 36. + sg * 3., out_ = r - 1.;
             d += vHoop * out_;
-            ink += vHoop * .7 * smoothstep(.38, .28, abs(fract(x) - .5)) * smoothstep(.05, .08, out_) * smoothstep(.02, 0., out_ - .08 - bar) * (1. - cm_hourW);
-            ink += cm_hourW * vHoop * smoothstep(.03, .015, abs(fract(a * 12. + .5) - .5) * TAU / 12.) * smoothstep(.13, .11, abs(out_ + .16));
+            if (abs(out_ - .3) < .3) ink += vHoop * .7 * smoothstep(.38, .28, abs(fract(x) - .5)) * smoothstep(.05, .08, out_) * smoothstep(.02, 0., out_ - .08 - (.06 + .42 * band(mod(floor(x), 6.))) * vHoop) * (1. - cm_hourW);
+            if (cm_hourW > ON) ink += cm_hourW * vHoop * smoothstep(.03, .015, abs(fract(a * 12. + .5) - .5) * TAU / 12.) * smoothstep(.13, .11, abs(out_ + .16));
         }
         if (vTemple > ON) {
             vec2 b = abs(q) - vec2(.74, .8);
@@ -458,8 +461,8 @@ vec3 gates(vec2 p, float a) {
             vec2 l = q * rot(.35 * sin(sg * 2.)) / 1.35, g;
             float r2 = dot(l, l), F = r2 * r2 - l.x * l.x + l.y * l.y;
             g = 4. * r2 * l - 2. * vec2(l.x, -l.y);
-            d += vLoop * 1.35 * F / sqrt(dot(g, g) + .05);
-            ink += vLoop * .9 * smoothstep(.035, .01, abs(d / W + .1));
+            d += vLoop * 2. * F / sqrt(dot(g, g) + .05);
+            ink += vLoop * .9 * smoothstep(.035, .01, abs(d / W + .17));
         }
         d = d / W + .16 * cm_bend * sin(a * TAU * 3. + sg * 2.);  // a wobbling bass wobbles the gate
         float thin = .012 * z;
@@ -474,11 +477,10 @@ vec3 sky(vec2 p) {
     c = mix(c, NIGHT * .035, smoothstep(.6, 2.1, y));
     float veil = sin(p.x * 1.7 + p.y * 2.3 + sin(p.y * 1.9 + pWind * .11) * 1.4);
     c += mix(NIGHT, NEON, .5 + .5 * veil) * .045 * smoothstep(-1., 1., veil);
-    vec2 e = p - EYE;
-    float st = stars(atan(e.x, e.y) / TAU, log(length(e) + 1e-3), .14 + .25 * cm_roll, pWind * 3.);
+    float st = stars(TURN, log(FAR + 1e-3), .14 + .25 * cm_roll, pWind * 3.);
     c += st * (.3 + .6 * e5 + 1.6 * onsetHat) * mix(vec3(1), NEON, .4) * smoothstep(-.1, .5, y);
 
-    if (cm_sky < .5) c = dunes(c, p);
+    if (cm_sky < .5 && vDune > ON) c = dunes(c, p);
     if (IS(cm_sky, 1.)) {                                     // a city whose windows are a level meter
         for (int i = 0; i < N(2); i++) {
             float k = float(i), n = 5.5 - 1.6 * k, x = p.x * n + cm_seed * 17. + k * 3.3, id = floor(x), f = fract(x);
@@ -742,12 +744,13 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // everything behind, only where it can be seen
     if (a < .995) {
+        TURN = atan(p.x, p.y - EYE.y) / TAU; FAR = length(p - EYE);
         bg = sky(p) * mix(.35, 1., vSky);
         if (vStorm > ON) { vec3 s = storm(p); bg = bg * (1. - .7 * vStorm * smoothstep(0., .5, max(s.r, max(s.g, s.b)))) + s * vStorm; }
         vec2 hp = p - EYE;
         if (vShatter > ON) bg = bg * (1. - .7 * vShatter) + shatter((p - EYE) * (1. - .1 * cm_kick)) * vShatter;
         if (vTemple > ON) bg = bg * (1. - .45 * vTemple) + temple(hp * max(1., 1.0 / halfW));
-        if (max(vHoop, max(vTemple, vLoop)) > ON) bg += gates(hp, atan(hp.x, hp.y) / TAU);
+        if (max(vHoop, max(vTemple, vLoop)) > ON) bg += gates(hp, TURN);
         bg *= 1. - .5 * smoothstep(.62, .2, length(hp));
         bg += halo(hp);
         bg *= 1. - .55 * exp(-max(length((p - vec2(0., -.35)) * vec2(1., .5)) - .42, 0.) * 9.);      // the figure stands clear of it

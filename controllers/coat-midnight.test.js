@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ACTS, makeStory, midnightState, nyeWeight, secondsToNewYear } from './coat-midnight.js'
+import { ACTS, LAP, makeStory, midnightState, nyeWeight, secondsToNewYear } from './coat-midnight.js'
 
 const HOUR = 3600
 const at = (h, m = 0, s = 0, month = 11, day = 31, year = 2026) => new Date(year, month, day, h, m, s)
@@ -92,6 +92,47 @@ describe('the story', () => {
     const broken = () => ({ energy: NaN, waveletBand0: undefined, energyMean: 0, energySlope: 1, energyRSquared: 1 })
     for (const feed of [() => ({}), broken, beat(0.3)])
       expect(play(3, { feed }).flatMap((o) => Object.entries(o).filter(([, v]) => !Number.isFinite(v)))).toEqual([])
+  })
+})
+
+describe('the flight', () => {
+  // a beat, a breakdown without bass, and the bass back at second `at`
+  const dropAt = (at) => (t) => (t < at - 8 || t > at ? beat(0.86)(t) : { energy: 0.02, energyZScore: 0, waveletBand3: 0.1 })
+  const ahead = (a, b, lap) => (b - a + lap) % lap
+
+  it.each([0.5, 1.1, 2.9, 4.95])('lands in the next act within two seconds of a drop (from act %f)', (from) => {
+    const out = play(30, { feed: (t) => ({ ...dropAt(24)(t), cm_start: from }) })
+    const hit = out.findIndex((o, i) => i > 20 * 60 && o.cm_burst > 0.9)
+    expect(hit).toBeGreaterThan(0)
+    const shows = (o) => Math.floor(o.cm_act + 0.2) % ACTS.length
+    expect(shows(out[hit + 120])).toBe((shows(out[hit - 1]) + 1) % ACTS.length)
+  })
+
+  it('always flies forward: slowly in silence, faster on bass, fastest right after a drop', () => {
+    const out = play(30, { feed: (t) => (t < 4 ? {} : dropAt(24)(t)) })
+    const gates = out.map((o, i) => (i ? ahead(out[i - 1].cm_pFly, o.cm_pFly, LAP) : 0.001))
+    expect(gates.every((g) => g > 0 && g < 2.5 / 60)).toBe(true)
+    const speed = (a, b) => gates.slice(a * 60, b * 60).reduce((s, g) => s + g, 0) / (b - a)
+    const drop = out.findIndex((o, i) => i > 20 * 60 && o.cm_burst > 0.9) / 60
+    expect(speed(8, 14)).toBeGreaterThan(1.5 * speed(1, 4))
+    expect(speed(drop + 0.5, drop + 1.5)).toBeGreaterThan(1.8 * speed(8, 14))
+  })
+
+  // the low bands under a wobble of `hz`, at a loudness of `level`
+  const wobble = (hz, level = 1) => (t) => { const x = level * (1 + 0.5 * Math.sin(t * hz * Math.PI * 2)); return { energy: 0.03, waveletBand0: x, waveletBand1: x, waveletBand2: x } }
+  const wub = (feed) => { const o = play(6, { feed }).slice(-120); return o.reduce((s, x) => s + x.cm_wub, 0) / o.length }
+
+  it('hears a wobbling bass at any level, and not a held bass or a plain half-time kick', () => {
+    for (const level of [1, 0.01]) expect(wub(wobble(4.67, level))).toBeGreaterThan(0.6)
+    expect(wub(wobble(0))).toBeLessThan(0.02)
+    expect(wub(beat(0.857))).toBeLessThan(0.1)
+  })
+
+  it('bends both ways with the wobble and stays inside -1..1', () => {
+    const bend = play(6, { feed: wobble(4.67) }).slice(-60).map((o) => o.cm_bend)
+    expect(Math.max(...bend)).toBeGreaterThan(0.3)
+    expect(Math.min(...bend)).toBeLessThan(-0.3)
+    expect(bend.every((b) => Math.abs(b) <= 1)).toBe(true)
   })
 })
 
