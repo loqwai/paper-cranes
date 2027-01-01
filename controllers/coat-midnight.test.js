@@ -63,11 +63,14 @@ describe('the clock', () => {
     expect([six.cm_hh, six.cm_mm]).toEqual([0.5, 0])
   })
 
-  it('previews midnight on any day, with the coming year', () => {
-    const o = play(4, { feed: () => ({ midnight: 3 }) })
-    expect(o[60].cm_count).toBeCloseTo(2, 1)
-    expect(o.at(-1).cm_gold).toBe(1)
-    expect(o.at(-1).cm_year).toBe(2027)
+  it('previews midnight on any day, with the nearest New Year', () => {
+    const days = [[at(20), 2027], [at(1, 30, 0, 0, 1, 2027), 2027], [at(12, 0, 0, 5, 30, 2027), 2027], [at(12, 0, 0, 6, 1, 2027), 2028]]
+    for (const [start, year] of days) {
+      const o = play(4, { start, feed: () => ({ midnight: 3 }) })
+      expect(o[60].cm_count).toBeCloseTo(2, 1)
+      expect(o.at(-1).cm_gold).toBe(1)
+      expect(new Set(o.map((f) => f.cm_year))).toEqual(new Set([year]))
+    }
   })
 })
 
