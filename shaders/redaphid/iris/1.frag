@@ -14,11 +14,13 @@
 
 // CALM: the ring bands repeat 50 times per unit of distance, so a small fast change in size sweeps
 // whole bands past the eye and flashes. Anything that moves the geometry keeps a tenth of its
-// swing around its usual level. So do two fast palette jumps (melody and flux), which pushed large
-// areas in and out of red. Glow, the other colour terms and the slow phases keep their full reaction.
+// swing around its usual level, and so does the flux jump in the palette. Glow, the other colour
+// terms and the slow phases keep their full reaction.
 #define CALM(v, usual) mix(usual, v, 0.10)
-// Ring spacing moves every band at once, the outer ones furthest, so it stays almost still.
-#define STILL(v, usual) mix(usual, v, 0.02)
+// A low hue seed turns the whole eye red, and there the melody's palette shift and the ring spacing
+// still flash red when a drop lands. Only those phones (about 1 in 5) hold both back further.
+#define RED_PHONE (1.0 - smoothstep(0.18, 0.25, seed))
+#define CALM_RINGS(v, usual) mix(usual, v, mix(0.10, 0.02, RED_PHONE))
 
 const float baseSize = 0.75;
 const float baseOffc = 1.05;
@@ -178,7 +180,7 @@ uniform float spectralRolloffNormalized; // high-freq cutoff → outer reach
 
 // TEXTURE FAMILY → DETAIL / SPARKLE / EDGE. Transients/grit set fine structure (below + IRIDESCENCE/EDGE_GLOW).
 // SHAPE FAMILY (NEW): spectral SPREAD/ROLLOFF → ring spacing & outer reach (how wide the spectrum = how far the structure spreads).
-#define RIPPLE_FREQ (10.0 + knob_4 * 16.0 + ZOOM_DEEP * 32.0 + STILL(waveletBand4Spring, 0.5) * 8.0 + STILL(spectralRoughnessSmooth, 0.4) * 6.0 + STILL(spectralSpreadNormalized - 0.5, 0.0) * 8.0 * MOD_SPREAD * quietGate) // spread = ring spacing
+#define RIPPLE_FREQ (10.0 + knob_4 * 16.0 + ZOOM_DEEP * 32.0 + CALM_RINGS(waveletBand4Spring, 0.5) * 8.0 + CALM_RINGS(spectralRoughnessSmooth, 0.4) * 6.0 + CALM_RINGS(spectralSpreadNormalized - 0.5, 0.0) * 8.0 * MOD_SPREAD * quietGate) // spread = ring spacing
 #define RING_REACH  (1.0 + CALM(spectralRolloffNormalized - 0.5, 0.0) * 0.18 * MOD_REACH * quietGate)  // rolloff = how far the iris reaches outward
 #define SUB_LEAN    ((waveletTiltNormalized - 0.5) * 0.25 * MOD_TILT * quietGate)            // bass↔treble lean tints the hue
 #define TWIST (knob_19 * 3.14159 + ZOOM_DEEP * 1.6)  // STATIC twist (knob only) — NO audio, so the petals never rock back. Audio drives SHAPE, not this rotation.
@@ -445,7 +447,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             + 0.18 * knob_28 * tipW * (0.4 + 0.6 * treble_env) * (1.0 - 0.45 * centroid_env)
             + 0.12 * limbal // limbal shifts hue toward blue
             - 0.06 * crypts
-            + 0.08 * CALM(melodyFlow - 0.5, 0.0) // MELODY (smooth) shifts palette zone — not the kick
+            + 0.08 * mix(1.0, 0.10, RED_PHONE) * (melodyFlow - 0.5) // MELODY (smooth) shifts palette zone — not the kick
             // PLASMA MIX-IN (iter31): on sub-bass passages, pull t toward the orange→blue
             // gradient zone of the plasma series. CORE_HUE 0.6 rad / CORONA 4.2 rad map into
             // t-space at roughly t=0.10 (orange) ↔ t=0.67 (blue-violet). monsterBass biases
