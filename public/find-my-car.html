@@ -98,7 +98,7 @@ const board = () => {
   const drafts = [
     text('gps-status', -1320, 2425, `updated ${clock()}  ·  within ${feet(me.acc)}`, 34, '#f4ead8', { expires: '5m', source: 'phone GPS page' }),
     { id: 'gps-me', type: 'ellipse', frameId: 'dec-gps', x: x - 22, y: y - 22, width: 44, height: 44, strokeColor: '#ffb13b', backgroundColor: '#ffb13b', fillStyle: 'solid', roughness: 0, literalColor: true, link: mapsUrl(me) },
-    text('gps-me-t', x + 30, y - 20, 'ME', 34, '#ffb13b'),
+    text('gps-me-t', Math.min(x + 30, -250), y - 20, 'ME', 34, '#ffb13b'),
     text('gps-coords', -1320, 3645, `${me.lat.toFixed(6)}, ${me.lon.toFixed(6)}  ·  open map`, 36, '#2dd4bf', { link: mapsUrl(me) }),
   ]
   if (trail.length > 1) {
@@ -108,7 +108,7 @@ const board = () => {
   if (car) {
     const [cx, cy] = on(car)
     drafts.push({ id: 'gps-car', type: 'rectangle', frameId: 'dec-gps', x: cx - 30, y: cy - 30, width: 60, height: 60, strokeColor: '#7df25a', backgroundColor: '#7df25a', fillStyle: 'solid', roughness: 0, literalColor: true, link: mapsUrl(car) },
-      text('gps-car-t', cx + 40, cy - 22, 'CAR', 40, '#7df25a', { link: mapsUrl(car) }))
+      text('gps-car-t', Math.min(cx + 40, -270), cy - 22, 'CAR', 40, '#7df25a', { link: mapsUrl(car) }))
   }
   return { protocol: 'draw', ops: [{ kind: 'put', revive: true, drafts }] }
 }
