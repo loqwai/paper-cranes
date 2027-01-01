@@ -112,7 +112,7 @@ tick. Ctrl-C stops it; the knobs stay where they are. `npm run test:pilot` check
 (chromadepth, nebula, mandala), each with its own knobs and `voyage0`, all carrying
 `controller=clit-set&wavelet=true`. The full URLs live in `shaders/clit-set/nfc-variants.json`
 (regenerate with `scripts/nfc/clit-set-variants.mjs`, verify the 301s with
-`scripts/nfc/short-links.mjs`). Write them at `nfc-writer.html`, whose default queue is clit-set.
+`scripts/nfc/short-links.mjs`). Write them at `nfc-writer.html#clit-set`.
 Those frags reach prod with the merge of `clit-set-variants` into main. Before that deploy only
 `clit-set/1` and `/2` exist, so a bead past `/1` is black: check prod before handing one out.
 `clit-now` and `clit-new/1` always work.

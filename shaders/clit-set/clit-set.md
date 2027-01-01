@@ -257,7 +257,7 @@ Seeds per frag: `seed` palette or depth phase, `seed2` lace density, `seed3` rim
 - `node scripts/nfc/short-links.mjs shaders/clit-set/nfc-variants.json` puts the slugs into the 2cb.pw
   KV (never overwriting a slug that points outside clit-set) and verifies each one answers 301 to its
   `full`. `--verify-only` re-checks.
-- Write tags at `https://visuals.beadfamous.com/nfc-writer.html` (clit-set is the default queue;
+- Write tags at `https://visuals.beadfamous.com/nfc-writer.html#clit-set` (the default queue is `#nye`;
   `#clit` is an alias; `#iris`, `#taco`, `#coat`, `#show` still work). Tags hold only `https://2cb.pw/clit-new/<n>`.
 
 ## Iterations

@@ -254,6 +254,29 @@
   }
   .queue li.done { text-decoration: line-through; opacity: 0.5; }
   .queue li.current { color: var(--fg); font-weight: 600; }
+  /* New Year Coat: a picture beside the next sticker, and the queue as a wall of pictures */
+  .set-picker { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--dim); }
+  .set-picker select {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    color: var(--fg);
+    background: #1b1b2c;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+  }
+  .sticker-pic { display: none; }
+  .set-nye #current { display: grid; grid-template-columns: 104px 1fr; align-content: start; column-gap: 14px; border-left: 4px solid #e9c46a; }
+  .set-nye .sticker-pic { display: block; grid-row: 1 / span 3; width: 104px; height: 225px; object-fit: cover; border-radius: 8px; background: #000; }
+  .set-nye .next-name { word-break: normal; }
+  .set-nye .queue { max-height: none; }
+  .set-nye .queue ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .set-nye .queue li { position: relative; padding: 0 0 4px; font-size: 13px; line-height: 1.25; color: var(--fg); text-align: center; border-radius: 8px; border: 2px solid transparent; }
+  .set-nye .queue li img { display: block; width: 100%; aspect-ratio: 180 / 390; object-fit: cover; border-radius: 6px; margin-bottom: 4px; background: #000; }
+  .set-nye .queue li.current { border-color: #e9c46a; }
+  .set-nye .queue li.done { text-decoration: none; opacity: 1; }
+  .set-nye .queue li.done img { opacity: 0.3; }
+  .set-nye .queue li.done::after { content: "✓"; position: absolute; top: 26%; left: 0; right: 0; font-size: 44px; color: var(--ok); }
   .unsupported {
     background: var(--err);
     color: #fff;
@@ -271,12 +294,15 @@
   <span class="progress" id="progress">0 / 50</span>
 </header>
 
+<label class="set-picker">Sticker set <select id="set"></select></label>
+
 <div id="unsupported" class="unsupported" style="display:none">
   <strong>Web NFC not supported on this browser.</strong><br>
   Use Chrome/Edge on Android (HTTPS required). On iOS, Web NFC is not available — use NFC Tools instead.
 </div>
 
 <div class="current" id="current">
+  <img class="sticker-pic" id="sticker-pic" alt="">
   <span class="label">Next tag</span>
   <span class="next-name" id="next-name">—</span>
   <span class="next-url" id="next-url">—</span>
@@ -481,18 +507,34 @@ QUEUES["clit-set"] = Array.from({ length: 200 }, (_, i) => ({
   name: `clit-new-${i + 2}`, url: `https://2cb.pw/clit-new/${i + 2}`, color: "clit-set",
 }))
 
-// URL hash selects queue: #iris / #taco / #coat / #show, default = clit-set. #clit is an alias.
+// New Year Coat: 2cb.pw/nye is the whole story, 2cb.pw/nye/1 and up are the numbered coats. The list is
+// built here and not fetched, so the page still writes on bad signal. COATS is the count in
+// shaders/coat-midnight/nfc-variants.json (scripts/nfc/coat-midnight-stickers.test.js checks it).
+const COATS = 0
+QUEUES.nye = Array.from({ length: COATS + 1 }, (_, n) => ({
+  n, name: n ? `nye-${n}` : "nye", url: "https://2cb.pw/nye" + (n ? `/${n}` : ""), color: "nye", pic: `/nfc/nye/${n}.jpg`,
+}))
+const SET_LABELS = { nye: "New Year Coat", coat: "The Coat", "clit-set": "clit-set", iris: "Iris", taco: "Taco", show: "Arm controls", "coat-old": "Coats: not ready yet" }
+const nameOf = item => item.n === undefined ? item.name : (item.n ? `#${item.n} ` : "") + (VARIANTS_BY_NAME[item.name]?.title ?? "New Year Coat")
+
+// URL hash selects queue: #nye / #iris / #taco / #coat / #clit-set / #show, default = nye. #clit is an alias.
 // An unknown hash must not title the page with its name while it writes the default queue's URLs
 // onto the tags: the name, title and saved progress all follow the queue used.
 const QUEUE_ALIASES = { clit: "clit-set" }
 const ASKED_QUEUE = location.hash.replace("#", "")
 const ASKED_NAME = QUEUE_ALIASES[ASKED_QUEUE] || ASKED_QUEUE
-const QUEUE_NAME = QUEUES[ASKED_NAME] ? ASKED_NAME : "clit-set"
+const QUEUE_NAME = QUEUES[ASKED_NAME] ? ASKED_NAME : "nye"
 const QUEUE = QUEUES[QUEUE_NAME]
-document.getElementById("title").textContent = QUEUE_NAME + " NFC writer"
-document.title = QUEUE_NAME + " NFC writer"
+document.getElementById("title").textContent = SET_LABELS[QUEUE_NAME] + " stickers"
+document.title = SET_LABELS[QUEUE_NAME] + " stickers"
+document.body.classList.add("set-" + QUEUE_NAME)
+const setPicker = document.getElementById("set")
+setPicker.replaceChildren(...Object.keys(SET_LABELS).filter(name => name !== "coat-old" || name === QUEUE_NAME).map(name => new Option(SET_LABELS[name], name, false, name === QUEUE_NAME)))
+setPicker.addEventListener("change", () => { location.hash = setPicker.value })
+window.addEventListener("hashchange", () => location.reload())
 // A show-control tag opens the vjpad, not a shader: there is nothing to preview.
-if (QUEUE_NAME === "show") document.getElementById("preview-wrap").style.display = "none"
+if (QUEUE_NAME === "show" || QUEUE_NAME === "nye") document.getElementById("preview-wrap").style.display = "none"
+if (QUEUE_NAME === "nye") document.getElementById("queue-details").open = true
 
 const STORAGE_KEY = QUEUE_NAME + "-nfc-writer-state"
 
@@ -511,6 +553,7 @@ const els = {
   preview: document.getElementById("preview"),
   previewLabel: document.getElementById("preview-label"),
   previewWrap: document.getElementById("preview-wrap"),
+  pic: document.getElementById("sticker-pic"),
 }
 
 // Map nfc-variants.json full URLs (production) onto whichever origin we're on so
@@ -522,6 +565,7 @@ const VARIANTS_URLS = {
   "clit-set": "/shaders/clit-set/nfc-variants.json",
   coat: "/shaders/redaphid/the-coat/nfc-variants.json",
   "coat-old": "/shaders/redaphid/the-coat/nfc-variants.json",
+  nye: "/shaders/coat-midnight/nfc-variants.json",
 }
 const variantsUrl = VARIANTS_URLS[QUEUE_NAME] || null
 if (variantsUrl) {
@@ -532,7 +576,7 @@ if (variantsUrl) {
       for (const item of QUEUE) if (VARIANTS_BY_NAME[item.name]?.color) item.color = VARIANTS_BY_NAME[item.name].color
       render()
     })
-    .catch(err => setStatus(`Could not load variants (${err}); preview disabled.`, "warn"))
+    .catch(err => setStatus(QUEUE_NAME === "nye" ? "No signal: the names are missing, but writing works." : `Could not load variants (${err}); preview disabled.`, "warn"))
 }
 
 function previewUrlFor(name) {
@@ -583,14 +627,16 @@ function render() {
     els.write.disabled = true
     els.write.textContent = "Done"
     els.current.className = "current"
+    els.pic.removeAttribute("src")
     setPreview(null, null)
   } else {
-    els.nextName.textContent = cur.name
-    els.nextUrl.textContent = cur.url + (VARIANTS_BY_NAME[cur.name]?.title ? "  ·  " + VARIANTS_BY_NAME[cur.name].title : "")
+    els.nextName.textContent = nameOf(cur)
+    els.nextUrl.textContent = cur.url + (cur.n === undefined && VARIANTS_BY_NAME[cur.name]?.title ? "  ·  " + VARIANTS_BY_NAME[cur.name].title : "")
+    if (cur.pic) els.pic.src = cur.pic
     els.current.className = "current color-" + cur.color
     els.write.disabled = false
     els.write.textContent = "Tap a tag to write"
-    setPreview(cur.name, previewUrlFor(cur.name))
+    setPreview(cur.name, cur.pic ? null : previewUrlFor(cur.name))
   }
   els.progress.textContent = `${state.done.length} / ${QUEUE.length}`
   renderQueue()
@@ -617,13 +663,15 @@ function renderQueue() {
   els.queue.innerHTML = ""
   QUEUE.forEach((item, i) => {
     const li = document.createElement("li")
-    li.textContent = item.name
+    if (item.pic) li.append(Object.assign(new Image(), { loading: "lazy", src: item.pic, alt: "" }))
+    li.append(nameOf(item))
     if (state.done.includes(i)) li.classList.add("done")
     if (i === state.index) li.classList.add("current")
     li.addEventListener("click", () => {
       state.index = i
       render()
-      setStatus(`Jumped to ${item.name}.`)
+      setStatus(`Jumped to ${nameOf(item)}.`)
+      if (item.pic) scrollTo({ top: 0, behavior: "smooth" })
     })
     els.queue.appendChild(li)
   })
@@ -639,7 +687,7 @@ async function writeCurrent() {
   els.write.classList.remove("error")
   els.write.classList.add("writing")
   els.write.textContent = "Hold tag to phone..."
-  setStatus(`Writing ${cur.name}...`, "warn")
+  setStatus(`Writing ${nameOf(cur)}...`, "warn")
 
   try {
     const ndef = new NDEFReader()
@@ -651,7 +699,7 @@ async function writeCurrent() {
     state.index++
     while (state.index < QUEUE.length && state.done.includes(state.index)) state.index++
     els.write.classList.remove("writing")
-    setStatus(`✓ Wrote ${cur.name}. Next: ${QUEUE[state.index]?.name ?? "(done)"}`, "ok")
+    setStatus(`✓ Wrote ${nameOf(cur)}. Lift it off. Next: ${QUEUE[state.index] ? nameOf(QUEUE[state.index]) : "(done)"}`, "ok")
     if (navigator.vibrate) navigator.vibrate(80)
     render()
   } catch (e) {
@@ -668,14 +716,14 @@ els.prev.addEventListener("click", () => {
   if (state.index > 0) {
     state.index--
     render()
-    setStatus(`Back to ${QUEUE[state.index].name}.`)
+    setStatus(`Back to ${nameOf(QUEUE[state.index])}.`)
   }
 })
 els.skip.addEventListener("click", () => {
   if (state.index < QUEUE.length) {
     state.index++
     render()
-    setStatus(`Skipped. Next: ${QUEUE[state.index]?.name ?? "(done)"}`)
+    setStatus(`Skipped. Next: ${QUEUE[state.index] ? nameOf(QUEUE[state.index]) : "(done)"}`)
   }
 })
 els.reset.addEventListener("click", () => {
