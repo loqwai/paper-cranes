@@ -83,4 +83,4 @@ Light hits are at least 0.42 s apart, so the picture stays under three flashes a
 bubbles, gold tips on the fur, a brighter clock, and in the last hour an hourglass whose sand is the time left. The last ten seconds count
 down on the chest. Then gold, and the numerals of the new year.
 
-`&midnight=<seconds>` pretends that many seconds are left. Try 3600, 20 and 2.
+`&midnight=<seconds>` pretends that many seconds are left. Try 3600, 20 and 2. It names the nearest New Year: this year's until June, next year's from July.

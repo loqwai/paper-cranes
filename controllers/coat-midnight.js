@@ -245,7 +245,7 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
     const M = midnightState(left)
     if (M.gold > 0 && !S.rang) { S.rang = true; S.burst = 1; S.goal = null; S.pos = Math.floor(S.pos / N) * N + SHATTER }
     if (M.gold === 0) S.rang = false
-    const year = S.pretendAt === null && left !== null && left <= 0 ? real.getFullYear() : real.getFullYear() + 1
+    const year = real.getFullYear() + (real.getMonth() < 6 ? 0 : 1)   // the nearest New Year, so a preview on Jan 1 names the year that just began
     // the hands show the real time; in a preview, the pretended one
     const day = S.pretendAt === null ? real.getHours() * HOUR + real.getMinutes() * 60 + real.getSeconds() + real.getMilliseconds() / 1000 : ((-left % 86400) + 86400) % 86400
 
