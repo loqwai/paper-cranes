@@ -3,6 +3,7 @@
 // only in the sound features given to them.
 import { chromium } from 'playwright'
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { PAGE } from './count.mjs'
 
 export const BASE = process.env.BASE ?? 'http://localhost:6975'
@@ -22,6 +23,8 @@ export const withParams = (url, q = {}) => {
 const PINNED = ['shaders/coat-midnight/1.frag', 'controllers/coat-midnight.js']
 export const quiet = async (page) => {
   await page.routeWebSocket(/./, () => {})
+  // NEXT=<file> serves that file as coat-midnight/next, so an edit cannot change what is measured
+  if (process.env.NEXT) await page.route((u) => u.pathname === '/shaders/coat-midnight/next.frag', (r) => r.fulfill({ contentType: 'text/plain', body: readFileSync(process.env.NEXT, 'utf8') }))
   if (process.env.SHA) for (const file of PINNED) {
     const body = execFileSync('git', ['show', `${process.env.SHA}:${file}`], { encoding: 'utf8' })
     await page.route((u) => u.pathname === '/' + file, (r) => r.fulfill({ contentType: file.endsWith('.js') ? 'text/javascript' : 'text/plain', body }))
