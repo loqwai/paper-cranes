@@ -18,6 +18,12 @@
  * EARS. A phone mic in a crowd hears energy of 0.01 to 0.07 and little below 100 Hz, so nothing is compared
  * with a fixed level: every band is placed between its own recent floor and peak.
  *
+ * THE FLIGHT. cm_pFly carries the figure through the places: one unit is one gate passed, energy and bass set the
+ * speed, and it never stops or turns back. It wraps at LAP, so everything the shader builds on it must repeat
+ * after LAP gates. A drop rushes the flight (cm_rush) and lands it in the next act. At most MAX_SPEED gates a
+ * second pass, or a pixel would blink more than three times a second.
+ * cm_wub is how much the bass wobbles, cm_bend where in the wobble we are (-1..1): both bend shapes, never light.
+ *
  * NEW YEAR. On Dec 31, by this device's clock, cm_nye grows from slight to everything; see nyeWeight.
  * Preview with &midnight=<seconds to pretend are left>.
  *
@@ -25,19 +31,23 @@
  * Sticker dials read here: cm_a cm_b cm_s (hues), cm_start (where the story begins), cm_seed.
  */
 
-const SECS_PER_ACT = 30
+const SECS_PER_ACT = 24
+const TURN = 0.8         // an act stands still for 0.6 of its time and has half become the next one here
+const WARP = 1.5        // seconds a drop takes to reach the next act
+export const LAP = 1024
+const MAX_SPEED = 2.4
 const TAU = Math.PI * 2
 const HOUR = 3600
 const LINGER = 95      // seconds the midnight gold takes to let go
 const BEAT = 0.42      // least seconds between two hits that change light
 
 export const ACTS = [
-  { name: 'ARRIVAL',   p: { lit: 0.4,  sky: 1.0,  storm: 0.0,  temple: 0.0,  shatter: 0.0, open: 0.12, loop: 0.0, trail: 0.15 } },
-  { name: 'GLOW',      p: { lit: 1.0,  sky: 0.9,  storm: 0.0,  temple: 0.0,  shatter: 0.0, open: 0.45, loop: 0.0, trail: 0.15 } },
-  { name: 'SANDSTORM', p: { lit: 0.95, sky: 0.5,  storm: 1.0,  temple: 0.0,  shatter: 0.0, open: 0.25, loop: 0.0, trail: 0.6 } },
-  { name: 'TEMPLE',    p: { lit: 0.95, sky: 0.4,  storm: 0.0,  temple: 1.0,  shatter: 0.0, open: 0.35, loop: 0.0, trail: 0.3 } },
-  { name: 'SHATTER',   p: { lit: 1.0,  sky: 0.25, storm: 0.0,  temple: 0.0,  shatter: 1.0, open: 0.2,  loop: 0.0, trail: 0.75 } },
-  { name: 'ETERNITY',  p: { lit: 0.85, sky: 0.7,  storm: 0.0,  temple: 0.0,  shatter: 0.0, open: 1.0,  loop: 1.0, trail: 0.45 } },
+  { name: 'ARRIVAL',   p: { lit: 0.4,  sky: 1.0,  storm: 0.0,  temple: 0.0,  shatter: 0.0, open: 0.12, loop: 0.0, trail: 0.15, dune: 1, hoop: 0 } },
+  { name: 'GLOW',      p: { lit: 1.0,  sky: 0.9,  storm: 0.0,  temple: 0.0,  shatter: 0.0, open: 0.45, loop: 0.0, trail: 0.15, dune: 0.2, hoop: 1 } },
+  { name: 'SANDSTORM', p: { lit: 0.95, sky: 0.5,  storm: 1.0,  temple: 0.0,  shatter: 0.0, open: 0.25, loop: 0.0, trail: 0.6, dune: 0.7, hoop: 0 } },
+  { name: 'TEMPLE',    p: { lit: 0.95, sky: 0.4,  storm: 0.0,  temple: 1.0,  shatter: 0.0, open: 0.35, loop: 0.0, trail: 0.3, dune: 0, hoop: 0 } },
+  { name: 'SHATTER',   p: { lit: 1.0,  sky: 0.25, storm: 0.0,  temple: 0.0,  shatter: 1.0, open: 0.2,  loop: 0.0, trail: 0.75, dune: 0, hoop: 0 } },
+  { name: 'ETERNITY',  p: { lit: 0.85, sky: 0.7,  storm: 0.0,  temple: 0.0,  shatter: 0.0, open: 1.0,  loop: 1.0, trail: 0.45, dune: 0.15, hoop: 0 } },
 ]
 const N = ACTS.length
 const [GLOW, SHATTER] = [1, 4]
@@ -142,6 +152,27 @@ const makeEars = () => {
   }
 }
 
+// How much the bass wobbles. The low bands against their own slow mean, so no level matters: how deep they swing,
+// times how often they swing up. A plain kick swings about twice a second and hardly counts; a wobble bass does.
+const makeWub = () => {
+  const W = { mean: 0, dev: 0, depth: 0, rate: 0, up: false, wub: 0, bend: 0 }
+  return (f, gate, dt) => {
+    const band = (i) => num(f['waveletBand' + i + 'Spring'], num(f['waveletBand' + i]))
+    const low = 0.6 * band(0) + band(1) + band(2)
+    W.mean += (low - W.mean) * ease(dt, 0.7)
+    const dev = Math.max(-1, Math.min(1, (low - W.mean) / Math.max(W.mean, 1e-5)))
+    W.dev += (dev - W.dev) * ease(dt, 0.03)
+    W.depth += (Math.abs(W.dev) - W.depth) * ease(dt, 0.4)
+    W.rate *= Math.exp(-dt / 0.8)
+    if (!W.up && W.dev > 0.12) { W.up = true; W.rate += 1 / 0.8 }
+    if (W.up && W.dev < -0.06) W.up = false
+    const want = ss((W.depth - 0.08) / 0.3) * ss((W.rate - 2.4) / 2.6) * gate
+    W.wub += (want - W.wub) * ease(dt, want > W.wub ? 0.2 : 0.6)
+    W.bend = W.wub * W.dev
+    return W
+  }
+}
+
 // Hits that change light: at least BEAT seconds apart whoever asks, a snare may share a kick's moment.
 const makeHits = () => {
   const H = { t: 0, at: -9, kAt: -9, kPeak: 0, sAt: -9, sPeak: 0 }
@@ -161,12 +192,12 @@ const SLOW = { Centroid: 'cen', Flux: 'flux', Entropy: 'ent', Roughness: 'rough'
 export function makeStory({ now = () => performance.now() / 1000, clock = () => new Date() } = {}) {
   const S = {
     lastT: null, time: 0, pos: null, sustE: 0, trend: 0, buildT: 0, build: 0, armed: 0, frame: 1 / 60,
-    loud: 0, sinceDrop: 0, burst: 0, pw: 0, pwT: 0, forceW: 0, forceAct: 0,
+    loud: 0, sinceDrop: 0, burst: 0, pw: 0, pwT: 0, goal: null, glide: 0, rush: 0, speed: 0.3, fly: 0, forceW: 0, forceAct: 0,
     fill: 1, flip: 0, pretendAt: null, rang: false, drops: [],
     ph: { wind: 0, fall: 0, swirl: 0, spin: 0, blow: 0, loop: 0 },
     slow: Object.fromEntries(Object.values(SLOW).map((k) => [k, 0.4])),
   }
-  const ears = makeEars(), hits = makeHits()
+  const ears = makeEars(), hits = makeHits(), wobble = makeWub()
 
   const story = (f) => {
     const t = now()
@@ -176,7 +207,7 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
     S.pos ??= Math.max(0, num(f.cm_start)) || 0.85
 
     // ── the music ──
-    const ear = ears(f, dt), light = hits(ear, dt)
+    const ear = ears(f, dt), light = hits(ear, dt), wub = wobble(f, ear.gate, dt)
     const { gate, e, bass: b, env, glow } = ear
     const breath = (0.5 + 0.5 * Math.sin(S.time * 0.9)) * (1 - gate)    // a quiet room still breathes
     for (const [name, k] of Object.entries(SLOW)) S.slow[k] += (clamp01(num(f[`spectral${name}Normalized`], 0.4)) - S.slow[k]) * ease(dt, 0.35)
@@ -197,7 +228,7 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
     const real = clock()
     const left = S.pretendAt === null ? secondsToNewYear(real) : (S.pretendAt - real.getTime()) / 1000
     const M = midnightState(left)
-    if (M.gold > 0 && !S.rang) { S.rang = true; S.burst = 1; S.pos = Math.floor(S.pos / N) * N + SHATTER }
+    if (M.gold > 0 && !S.rang) { S.rang = true; S.burst = 1; S.goal = null; S.pos = Math.floor(S.pos / N) * N + SHATTER }
     if (M.gold === 0) S.rang = false
     const year = S.pretendAt === null && left !== null && left <= 0 ? real.getFullYear() : real.getFullYear() + 1
     // the hands show the real time; in a preview, the pretended one
@@ -217,25 +248,34 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
     const confirmed = S.armed && num(f.wavelet_confirmedDrop) > 0.5 && eZ - S.sustE > 0.4
     if ((ear.back || confirmed) && S.loud > 0.8 && S.sinceDrop > 14 && M.lock < 0.5) {
       Object.assign(S, { sinceDrop: 0, armed: 0, buildT: 0, burst: 1, pwT: 1 })
+      // on to the act after the one that shows now; past TURN it is already the next one that shows
+      S.goal = Math.floor(S.pos + 1 - TURN) + 1
+      S.glide = (S.goal - S.pos) / WARP
       S.drops.push({ t: +S.time.toFixed(1), cause: ear.back ? 'bass is back' : 'build' })
       if (S.drops.length > 40) S.drops.shift()
     }
-    S.pwT = Math.max(0, S.pwT - dt / 11)
-    S.pw += ((S.pwT > 0 ? 1 : 0) - S.pw) * ease(dt, S.pwT > 0 ? 0.5 : 4)
+    if (S.goal !== null) {
+      S.pos = Math.min(S.goal, S.pos + S.glide * dt * (1 - held))
+      if (S.pos >= S.goal || held > 0.5) S.goal = null
+    }
+    S.pwT = Math.max(0, S.pwT - dt / WARP)
+    S.pw += ((S.pwT > 0 ? 1 : 0) - S.pw) * ease(dt, S.pwT > 0 ? 0.25 : 0.7)
+    S.rush += ((S.pwT > 0 || (M.gold > 0 && left > -2) ? 1 : 0) - S.rush) * ease(dt, S.pwT > 0 ? 0.15 : 0.6)
     S.burst = Math.max(0, S.burst - dt / 5)
 
     // ── where we are: the two nearest acts, then whatever overrides them ──
-    const p = S.pos % N, i = Math.floor(p), w = ss(p - i)
+    const p = S.pos % N, i = Math.floor(p), w = ss((p - i - 0.6) / 0.4)
     const o = {}
     for (const k of KEYS) {
       o[k] = mix(ACTS[i].p[k], ACTS[(i + 1) % N].p[k], w)
-      o[k] = mix(o[k], ACTS[SHATTER].p[k], S.pw * 0.9)
+      o[k] = mix(o[k], ACTS[SHATTER].p[k], S.pw * 0.5)
       o[k] = mix(o[k], ACTS[S.forceAct].p[k], S.forceW)
       o[k] = mix(o[k], ACTS[GLOW].p[k], M.lock)
       o[k] = mix(o[k], ACTS[SHATTER].p[k], M.gold)
     }
     o.open = Math.max(o.open, 0.85 * M.hour * (1 - M.gold))
     o.loop *= 1 - M.hour
+    o.hoop = Math.max(o.hoop, 0.5 * M.hour * (1 - M.gold))
 
     // the lining's own glass: about a minute of sand, then it turns over
     if (S.flip > 0) {
@@ -250,17 +290,22 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
     const ph = S.ph
     ph.wind += dt * (0.35 + 0.5 * e)
     ph.fall += dt * (0.55 + 0.9 * b)
-    ph.swirl += dt * (0.2 + 0.25 * e)
+    ph.swirl += dt * (0.2 + 0.25 * e + 0.6 * S.rush)
     ph.spin += dt * (0.12 + 0.2 * b)
-    ph.blow += dt * (0.26 + 0.3 * e + 0.45 * S.burst)
+    ph.blow += dt * (0.26 + 0.3 * e + 0.45 * S.rush)
     ph.loop += dt * (0.2 + 0.3 * e)
+
+    const speed = Math.min(MAX_SPEED, 0.16 + 0.4 * e + 0.5 * b + 0.25 * S.build + 1.5 * S.rush)
+    S.speed += (speed - S.speed) * ease(dt, speed > S.speed ? 0.2 : 0.9)
+    S.fly = (S.fly + S.speed * dt) % LAP
 
     const nye = nyeWeight(left)
     const hue = (k, d) => (num(f[k]) > 0.01 ? f[k] : d)
     return {
       cm_on: 1, cm_dt: dt * 60, cm_nye: nye, cm_act: p,
-      cm_vLit: o.lit, cm_vSky: o.sky, cm_vStorm: o.storm, cm_vTemple: o.temple, cm_vShatter: o.shatter, cm_vOpen: o.open, cm_vLoop: o.loop, cm_vTrail: o.trail,
+      cm_vLit: o.lit, cm_vSky: o.sky, cm_vStorm: o.storm, cm_vTemple: o.temple, cm_vShatter: o.shatter, cm_vOpen: o.open, cm_vLoop: o.loop, cm_vTrail: o.trail, cm_vDune: o.dune, cm_vHoop: o.hoop,
       cm_pWind: ph.wind, cm_pFall: ph.fall, cm_pSwirl: ph.swirl, cm_pSpin: ph.spin, cm_pBlow: ph.blow, cm_pLoop: ph.loop,
+      cm_pFly: S.fly, cm_rush: S.rush, cm_wub: wub.wub, cm_bend: wub.bend,
       // hues stay between gold and violet by way of teal: past 5.2 rad lies magenta
       cm_hA: Math.min(5.2, hue('cm_a', 4.95) + 0.1 * Math.sin(S.time * TAU / 140)),
       cm_hB: Math.min(5.2, hue('cm_b', 3.5) + 0.16 * Math.sin(S.time * TAU / 97 + 1)),
