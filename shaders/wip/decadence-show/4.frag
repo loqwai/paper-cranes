@@ -170,7 +170,7 @@ vec3 hourglass(vec3 c, vec2 q) {
     vec2 m = q * (isTop * 2. - 1.);                           // the two bulbs match, so a finished turn leaves no jump
     float strata = .5 + .5 * sin(m.y * 34. + sin(m.x * 7. + ds_fall * .4) * 1.6);
     float l = .42 + .14 * strata + .5 * exp(-min(max(dT, dB), 1.) * 22.) + .3 * exp(d * 16.);
-    l += (grains(s * vec2(24., 40.), .5, TW * 3.) + .6 * grains(s * vec2(41., 60.) + 5., .5, TW * 4.)) * (.25 + .9 * B4);
+    l += 1.4 * grains(s * vec2(31., 48.), .7, TW * 3.) * (.25 + .9 * B4);
     c = mix(c, sand(clamp(l, 0., 1.35)) * (.8 + .35 * BASS), sandIn * lit);
     c += AMBER * inside * lit * .06;
 
@@ -183,13 +183,13 @@ vec3 hourglass(vec3 c, vec2 q) {
         vec2 f = vec2((atan(q.x, q.y) / TAU + .5) * 82., log(out1 + .05) * 9. - 4. * DROP);
         float jet = .25 + .75 * pow(abs(q.y) / (out1 + .01), 3.);
         float cloud = exp(-pow((out1 - front) * 2.4, 2.)) + .5 * smoothstep(front, 0., out1);
-        c += (GOLD * (grains(f, .85, 0.) + grains(f * 1.9 + 3., .8, 0.)) * 1.6 + AMBER * .2) * cloud * jet * blow * lit;
+        c += (GOLD * grains(f * 1.3, .95, 0.) * 2.4 + AMBER * .2) * cloud * jet * blow * lit;
     }
     // a loud part keeps gold dust circling the glass, out to the edges
     vec2 o = vec2((atan(q.x, q.y) + ds_wind * .3) * 30. / TAU, out1 * 7. - ds_wind * .5);
     o.x = mod(o.x, 30.);
     float ringed = smoothstep(.45, .8, out1) * smoothstep(2.1, 1., out1) * smoothstep(.45, 1., FULL);
-    c += GOLD * (grains(o * vec2(2., 1.6), .7, TW * 2.) + grains(o * vec2(3., 2.9) + 7., .7, TW * 3.)) * ringed * (.5 + 1.2 * B3) * lit;
+    c += GOLD * 1.5 * grains(o * vec2(3., 2.3), .9, TW * 2.) * ringed * (.5 + 1.2 * B3) * lit;
     float sw = .004 + .008 * FULL + .03 * BASS + .04 * RUSH;
     float col = smoothstep(.03, 0., q.y) * smoothstep(-.012, .012, q.y - surfB);
     float fall = grains(vec2(q.x / sw * .8 + 3.5, q.y * 13. + ds_fall * 9.), .9, 0.);

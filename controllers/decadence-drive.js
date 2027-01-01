@@ -117,5 +117,31 @@ export const makeDrive = (S = fresh()) => (f) => {
   }
 }
 
+// A still dusk over the canvas while the shader compiles, which takes seconds and would show black.
+const DUSK = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
+<path d="M0 76Q14 77 24 69Q38 78 58 75Q70 74 80 68Q90 75 100 75V100H0Z" fill="#35156b"/>
+<path d="M0 84Q20 88 36 79Q52 89 72 86Q86 85 100 79V100H0Z" fill="#8a4a0c"/>
+<path d="M0 93Q30 95 52 88Q70 96 100 92V100H0Z" fill="#2b1058"/></svg>`
+const coverWhileLoading = async (cranes) => {
+  if (typeof document === 'undefined' || !document.body || cranes?.frameCount > 0) return
+  const cover = document.createElement('div')
+  cover.style.cssText = 'position:fixed;inset:0;z-index:1;pointer-events:none;transition:opacity 1.5s;background:linear-gradient(#150a33,#2a1a66 35%,#245f9c 66%,#2f86b8 75%)'
+  cover.innerHTML = DUSK
+  document.body.append(cover)
+  const start = performance.now()
+  // the page counts frames while it compiles; it sets error, to null if all is well, once it has a picture
+  const lift = () => {
+    if (cranes?.error === undefined && performance.now() - start < 30000) return void requestAnimationFrame(lift)
+    cover.style.opacity = 0
+    setTimeout(() => cover.remove(), 1600)
+  }
+  requestAnimationFrame(lift)
+  // the compile blocks the page, so the cover has to be on the screen before it starts
+  await Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 200))])
+}
+
 // State lives on the page so a hot swap goes on from where it was.
-export const make = () => makeDrive(globalThis.__decadenceDrive ??= fresh())
+export const make = async (cranes) => {
+  await coverWhileLoading(cranes)
+  return makeDrive(globalThis.__decadenceDrive ??= fresh())
+}
