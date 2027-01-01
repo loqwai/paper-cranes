@@ -32,7 +32,7 @@ float swell(float peak) { float x = DROP / peak; return x * exp(1. - x) * min(1.
 void listen() {
     bool on = dr_react > 0.;
     // fast streaks and fine glyphs flash when thrown harder, so there the knob stops adding at its default
-    RE = on ? min(dr_react, 1.5 - .5 * max(ds_shatter, ds_new) - .3 * ds_temple) * (1. - .2 * ds_new) : 0.;
+    RE = on ? min(dr_react, 1.5 - .5 * max(ds_temple, max(ds_shatter, ds_new))) * (1. - .2 * ds_new) : 0.;
     LEAD = (dr_lead - .5) * RE;
     DROP = on && dr_slam > .002 ? -5. * log(dr_slam) : 31.;
     LOUD = on ? dr_e : ds_e;  BASS = on ? dr_b : ds_b;
@@ -285,7 +285,7 @@ vec3 temple(vec2 p) {
 
     float open = swell(.9), whirl = TAU * (1. - exp(-DROP / 1.1));   // a drop spins the rings up and throws them open
     for (int i = 0; i < 4; i++) {
-        float k = float(i), R = (.5 + .165 * k * (1. + .45 * kick)) * (1. + (.12 + .13 * k) * open), mine = band(1. + k);
+        float k = float(i), R = (.5 + .165 * k * (1. + .35 * kick)) * (1. + (.12 + .13 * k) * open), mine = band(1. + k);
         float here = smoothstep(-.1, .25, FULL * 1.15 + .3 - .3 * k + open) * (1. - .6 * TIGHT * step(1.5, k));   // quiet shows one ring, loud all four
         if (here < .01) continue;
         float dir = mod(k, 2.) * 2. - 1.;
@@ -464,7 +464,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // every kick sends a wave outward, the tune tilts the picture, a loud part comes closer and a drop leaps at you
     float push = exp(-pow((far - .25 - since * 4.5) * 3.2, 2.)) * smoothstep(.05, .5, far) * ring * RE;
     p -= p / (far + .08) * push * .21;
-    p *= rot(LEAD * .1) * (1. + RE * (.2 - .24 * FULL + .1 * TIGHT - .05 * dr_slam - .19 * (1. - .5 * max(ds_storm, max(ds_temple, ds_new))) * punch));
+    p *= rot(LEAD * .1) * (1. + RE * (.2 - .24 * FULL + .1 * TIGHT - .05 * dr_slam - .19 * (1. - .6 * max(ds_storm, max(ds_temple, ds_new))) * punch));
 
     GOLD  = max(oklch2rgb(vec3(.86, .165, ds_gold + .08)), 0.);
     AMBER = max(oklch2rgb(vec3(.72, .175, ds_gold - .32)), 0.);
@@ -481,7 +481,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // Sandstorm's drop sweeps the glass away on the current, and it drifts back
     float swept = ds_storm * min(1., RE) * smoothstep(.05, .7, DROP) * smoothstep(7., 4.5, DROP);
     if (ds_glass * (1. - swept) > ON) c = mix(c, hourglass(c, (p - vec2(1.9, .5) * swept) * rot(ds_ang + 1.6 * swept) * (1. - (.09 + .1 * RE) * punch)), 1. - swept);
-    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - (.08 + .18 * min(RE, 1.)) * punch));
+    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - (.08 + .14 * min(RE, 1.)) * punch));
     if (ds_eternity > ON) c += eternity(p, halfW) * ds_eternity;
     float glassy = max(ds_shatter, .45 * min(1., RE) * smoothstep(.5, .12, DROP));   // elsewhere the burst is an accent, a beat long
     if (glassy > ON) c = c * (1. - .7 * glassy) + shatter(p * (1. - (.05 + .09 * RE) * punch)) * glassy;
