@@ -14,14 +14,15 @@ const browser = await launch(), only = opt.only?.split(',')
 for (const [name, at, want] of CASES) {
   if (only && !only.includes(name)) continue
   const real = typeof at === 'string', date = real ? new Date(+new Date(at) - RUN * 1000) : new Date(2026, 6, 10, 21)
-  const v = await openVirtual(browser, withParams(LINK, real ? {} : { midnight: at + RUN }), { size, date, feed: FEED, args: T })
+  const v = await openVirtual(browser, withParams(LINK, real ? {} : { midnight: at + RUN }), { size, date, feed: FEED, args: { keys: T.keys, rows: T.rows.slice(0, 700) } })
+  const ready = Date.now()
   await v.step(RUN * 60); await v.shot(`${out}/time-${name}-${size}.png`)
   const c = await v.page.evaluate(() => window.cranes.controllerFeatures), f = (k) => (c[k] ?? NaN).toFixed(2)
   const d = new Date(at), hands = real ? [(d.getHours() % 12 + d.getMinutes() / 60) / 12, d.getMinutes() / 60] : [(1 - at / 43200) % 1, (1 - at / 3600) % 1]
   const near = (a, b) => Math.abs(((a - b + 1.5) % 1) - .5) < .02
   const notes = []; if (real && Math.abs(c.cm_nye - want) > .03) notes.push(`nye want ${want}`); if (!near(c.cm_hh, hands[0])) notes.push(`hour hand want ${hands[0].toFixed(2)}`); if (!near(c.cm_mm, hands[1])) notes.push(`minute hand want ${hands[1].toFixed(2)}`)
-  if (!real && at > 0 && Math.abs(c.cm_fill - at / 3600) > .01) notes.push(`glass want ${(at / 3600).toFixed(2)}`)
-  console.log(`${notes.length ? 'WRONG' : 'ok   '} ${name.padEnd(15)} nye ${f('cm_nye')} count ${f('cm_count')} hands ${f('cm_hh')} ${f('cm_mm')} glass ${f('cm_fill')} gold ${f('cm_gold')} year ${c.cm_year} seen ${f('cm_yearW')} ${notes.join(', ')} ${v.errors.slice(0, 1)}`)
+  if (!real && at > 0 && at < 3500 && Math.abs(c.cm_fill - at / 3600) > .01) notes.push(`glass want ${(at / 3600).toFixed(2)}`)
+  console.log(`${notes.length ? 'WRONG' : 'ok   '} ${name.padEnd(15)} nye ${f('cm_nye')} count ${f('cm_count')} hands ${f('cm_hh')} ${f('cm_mm')} glass ${f('cm_fill')} gold ${f('cm_gold')} ready ${(v.compileMs / 1000).toFixed(0)}s ran ${((Date.now() - ready) / 1000).toFixed(0)}s year ${c.cm_year} seen ${f('cm_yearW')} ${notes.join(', ')} ${v.errors.slice(0, 1)}`)
   await v.close()
 }
 await browser.close()

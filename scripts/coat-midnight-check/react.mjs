@@ -24,13 +24,15 @@ const lift = (g, base, hi = true) => ({ [base]: q(sorted(g, base), hi ? 0.97 : 0
 // One moving part each. `hit`: band, period, offset. `swell`: these values, 1.2 s up, 1.2 s down.
 const hit = (band, period, offset = 0, tail) => ({ kind: 'hit', band, period, offset, tail })
 const swell = (audio, wavelet = {}) => ({ kind: 'swell', audio, wavelet })
+// A track can sit near the top of a feature's range, so a swing goes from its low end to its high end, not from the middle.
+const swing = (name) => ({ ...swell(lift(0, name)), from: lift(0, name, false) })
 const JOBS = {
   kick: hit('Kick', 60 / 140, 0, 0.22), snare: hit('Snare', 120 / 140, 60 / 140, 0.15), hats: hit('Hat', 30 / 140, 0, 0.09),
   ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`band${i}`, swell({}, lift(1, `waveletBand${i}`))])),
   heldBass: swell(lift(0, 'bass'), { ...lift(1, 'waveletBass'), ...lift(1, 'waveletBand0'), ...lift(1, 'waveletBand1') }),
-  bassOnly: swell(lift(0, 'bass'), lift(1, 'waveletBass')), mids: swell(lift(0, 'mids')), treble: swell(lift(0, 'treble')), energy: swell(lift(0, 'energy')),
+  bassOnly: swell(lift(0, 'bass'), lift(1, 'waveletBass')), mids: swing('mids'), treble: swing('treble'), energy: swing('energy'),
   melody: { kind: 'melody' },
-  ...Object.fromEntries(['Centroid', 'Flux', 'Entropy', 'Roughness', 'Crest', 'Kurtosis', 'Skew', 'Rolloff', 'Spread'].map((n) => [n.toLowerCase(), swell(lift(0, 'spectral' + n))])),
+  ...Object.fromEntries(['Centroid', 'Flux', 'Entropy', 'Roughness', 'Crest', 'Kurtosis', 'Skew', 'Rolloff', 'Spread'].map((n) => [n.toLowerCase(), swing('spectral' + n)])),
   build: { kind: 'build' }, drop: { kind: 'drop' }, track: { kind: 'track' }, silence: { kind: 'silence' }, again: swell({}),
 }
 
@@ -48,7 +50,7 @@ const FEED = (t) => {
   }
   if (job.kind === 'swell') {
     const p = (x % 2.4) / 1.2, k = p < 1 ? Math.min(1, p * 4) : Math.max(0, 1 - (p - 1) * 4)
-    for (const g of ['audio', 'wavelet']) for (const n in job[g]) F[g][n] = rest[g][n] + (job[g][n] - rest[g][n]) * k
+    for (const g of ['audio', 'wavelet']) for (const n in job[g]) { const a = job.from?.[n] ?? rest[g][n]; F[g][n] = a + (job[g][n] - a) * k }
   }
   if (job.kind === 'melody') { const note = [0, 7, 3, 10, 5][Math.floor(x) % 5] / 12; Object.assign(F.audio, { pitchClass: note, pitchClassNormalized: note, spectralCrest: .6, spectralCrestNormalized: rest.audio.spectralCrestNormalized }) }
   if (job.kind === 'build') for (const n of ['energy', 'bass', 'spectralCentroid', 'spectralFlux']) { F.audio[n + 'Slope'] = .002; F.audio[n + 'RSquared'] = .9 }

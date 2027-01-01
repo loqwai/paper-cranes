@@ -2,6 +2,7 @@
 // On the virtual clock a frame is always 1/60 s and every random number is seeded, so two runs differ
 // only in the sound features given to them.
 import { chromium } from 'playwright'
+import { execFileSync } from 'node:child_process'
 import { PAGE } from './count.mjs'
 
 export const BASE = process.env.BASE ?? 'http://localhost:6975'
@@ -17,7 +18,15 @@ export const withParams = (url, q = {}) => {
 }
 
 // An edit to the code while a run is on must not reload the page under it.
-export const quiet = (page) => page.routeWebSocket(/./, () => {})
+// SHA=<commit> serves the shader and its controller as they were in that commit, whatever is on disk now.
+const PINNED = ['shaders/coat-midnight/1.frag', 'controllers/coat-midnight.js']
+export const quiet = async (page) => {
+  await page.routeWebSocket(/./, () => {})
+  if (process.env.SHA) for (const file of PINNED) {
+    const body = execFileSync('git', ['show', `${process.env.SHA}:${file}`], { encoding: 'utf8' })
+    await page.route((u) => u.pathname === '/' + file, (r) => r.fulfill({ contentType: file.endsWith('.js') ? 'text/javascript' : 'text/plain', body }))
+  }
+}
 
 // Runs in the page before anything else. Timers stay real, so loading and shader compiles still finish.
 const VIRTUAL = ({ base, seeds }) => {
