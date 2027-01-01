@@ -43,6 +43,7 @@ float vLit, vSky, vStorm, vTemple, vShatter, vOpen, vLoop, pWind, pFall, pSwirl,
 float e0, e1, e2, e3, e4, e5, g0, g1, g2, g3, g4, g5;
 float HIT, CEN, FLUX, ENT, CREST, FILL;
 vec3 HEM, TOPS, COAT, DEEP, LIGHT, NEON, GOLD, AMBER, NIGHT;   // linear light; the fur runs from HEM to TOPS
+vec3 KEY;                                                     // the light this act throws on the coat
 
 float band(float i) { i = clamp(i, 0., 5.); return dot(vec3(e0, e1, e2), max(vec3(0), 1. - abs(i - vec3(0, 1, 2)))) + dot(vec3(e3, e4, e5), max(vec3(0), 1. - abs(i - vec3(3, 4, 5)))); }
 float glow(float i) { i = clamp(i, 0., 5.); return dot(vec3(g0, g1, g2), max(vec3(0), 1. - abs(i - vec3(0, 1, 2)))) + dot(vec3(g3, g4, g5), max(vec3(0), 1. - abs(i - vec3(3, 4, 5)))); }
@@ -78,6 +79,14 @@ vec3 noMagenta(vec3 c) {
     float r = min(c.r, max(c.g, .42 * c.b)), b = min(c.b, max(c.g, .1 * c.r));
     float blue = smoothstep(-.25, .25, (c.b - c.r) / (c.b + c.r + 1e-4));
     return vec3(mix(c.r, r, blue), c.g, mix(b, c.b, blue));
+}
+
+// Every act lights the same coat its own way: moon, teal, amber sand, copper glyphs, a split prism, gold.
+// Light only, on the tips and the edges: the colour of the fur belongs to the sticker.
+vec3 keyLight(float u) {
+    float t = abs(fract(u * .5) - .5) * 2.;                   // red to violet and back, so never through magenta
+    vec3 prism = vec3(smoothstep(.55, .2, t) + .25 * smoothstep(.85, 1., t), smoothstep(.02, .38, t) * smoothstep(.9, .6, t), smoothstep(.5, .75, t));
+    return mix(KEY, prism * 1.1, vShatter);
 }
 
 // ── FUR ──────────────────────────────────────────────────────────────────────────────────
@@ -147,7 +156,7 @@ vec3 fur(Lock k, float T, float nx, float frost) {
     float l = (.05 + 1.15 * hair * hair) * mix(.3, 1.1, v) * shade;
     vec3 c = DEEP * .2 * shade + body * l * (.75 + .9 * g);
     c = mix(c, tip * (.1 + 1.25 * hair) * shade, smoothstep(.45, 1., v) * clamp(.3 + .15 * cm_nye + .5 * g + .35 * frost, 0., .95));
-    c = mix(c, GOLD * (.15 + 1.1 * hair) * shade, smoothstep(.74, .97, v + .25 * (fine - .5)) * clamp(.12 + .8 * cm_nye, 0., .85));
+    c = mix(c, mix(keyLight(nx * .5 + T * .3 + pSpin * .2), GOLD, .8 * cm_nye) * (.12 + 1.15 * hair) * shade, smoothstep(.55, .95, v + .25 * (fine - .5)) * (.7 + .15 * max(cm_nye, frost)));
     c += body * body * 1.6 * g * g * smoothstep(.2, 1., v) * shade;      // a loud band burns in its own colour
     float sheen = v - .4 - .3 * (st - .5);                    // one highlight across every lock, as real fur has
     c += LIGHT * exp(-sheen * sheen * (26. + 50. * CREST)) * hair * hair * (.05 + .9 * CREST * CREST) * shade;
@@ -166,13 +175,15 @@ float coatWidth(float y) {
 }
 vec3 weave(float nx, float T, float side, float frost) {
     Lock k = lockAt(T, nx, side);
+    if (side > 5.) k.v = T;                                   // the collar is one long tier, root at the neck, tip at its edge
     float tier = 5. - k.id;
     vec3 c = fur(k, T, nx, frost);
-    c += mix(mix(LIGHT, NEON, .35), GOLD, cm_nye * .7) * pow(abs(nx), 14.) * (.16 + .3 * glow(tier)) * (.3 + .7 * k.v);
+    float edge = pow(abs(nx), 6.) * (side > 5. ? 0. : 1.) + .8 * smoothstep(.72, 1., k.v) * step(5., side);
+    c = mix(c, mix(keyLight(T * .3 + pSpin * .2), GOLD, cm_nye * .7) * (.5 + .5 * glow(tier)) * (.35 + .65 * k.v), min(edge, 1.) * .75);
     float run = T - cm_ring * 9.;                             // the kick runs down the coat as a ring of light
     c += mix(NEON, GOLD, .5) * exp(-run * run * 2.6) * smoothstep(.75, .05, cm_ring) * .42 * (.3 + .7 * k.v);
     // sequins in the fur, for the hats
-    return c + mix(vec3(1), GOLD, .5) * grains(vec2(k.s * 1.3, T * 6.), .34, pWind * 5.) * (.1 + 1.9 * onsetHat + .5 * e5) * vLit;
+    return c + mix(vec3(1), GOLD, .5) * grains(vec2(k.s * .85, T * 4.2), .42, pWind * 5.) * (.08 + 3. * onsetHat + .4 * e5) * vLit;
 }
 
 // ── LINING ───────────────────────────────────────────────────────────────────────────────
@@ -370,9 +381,8 @@ vec3 halo(vec2 p) {
         float m = disc(p, R) * (1. - disc(p - vec2(0., .13 - .03 * cm_bass), R * .9));
         c += mix(GOLD, vec3(1), .2) * m * (.75 + .3 * vn(p * 14.));
     }
-    float at = abs(fract(a - cm_melody + .5) - .5);           // the melody is a gem riding the rim
-    vec2 gem = vec2(at * TAU * r, r - R);
-    c += mix(NEON, vec3(1), .5) * (smoothstep(.036, .02, abs(gem.x) + abs(gem.y)) * 1.5 + .35 * exp(-length(gem) * 16.)) * smoothstep(.0, .25, cm_loud + .1);
+    float at = abs(fract(a - cm_melody + .5) - .5), ri = r - R + .085, near = exp(-at * 15.);    // the note is an arc of light running round the inner ring
+    c += mix(NEON, vec3(1), .5 * near) * near * (exp(-ri * ri * 2600.) * 2.4 + exp(-abs(ri) * 22.) * .5 + .25 * smoothstep(R, .1, r)) * smoothstep(0., .25, cm_loud + .1);
     return c;
 }
 
@@ -395,7 +405,7 @@ vec3 sky(vec2 p) {
     c += mix(NIGHT, NEON, .5 + .5 * veil) * .045 * smoothstep(-1., 1., veil);
     vec2 far = floor(cm_seed * vec2(37., 53.));
     float st = dust((p + .06 * sin(p.yx * 7.)) * 15. + 40. + far, 1.83, .1 + .25 * cm_roll, pWind * 3.);
-    c += st * (.25 + .9 * e5) * mix(vec3(1), NEON, .4) * smoothstep(-.1, .5, y);
+    c += st * (.25 + .6 * e5 + 1.6 * onsetHat) * mix(vec3(1), NEON, .4) * smoothstep(-.1, .5, y);
 
     if (cm_sky < .5) {                                        // desert
         for (int i = 0; i < N(2); i++) {
@@ -560,6 +570,8 @@ void readInputs() {
     oklch4(vec4(.68, .58, .87, .72), vec4(.17, .2, .15, .17), vec4(hA - .75 * dir, mix(hB, 5.05, .75), hS + .06, hS - .33), r, g, b);
     TOPS = vec3(r.x, g.x, b.x); NIGHT = vec3(r.y, g.y, b.y); GOLD = vec3(r.z, g.z, b.z); AMBER = vec3(r.w, g.w, b.w);
     COAT = mix(HEM, TOPS, .35);
+    float moon = clamp((.85 - vLit) / .45, 0., 1.), own = clamp(1. - moon - vStorm - vTemple - vShatter - vLoop, 0., 1.);
+    KEY = vec3(.390, .615, .996) * moon + vec3(.033, .875, .632) * own + vec3(1.038, .382, .010) * vStorm + vec3(.828, .159, .029) * vTemple + vec3(1.034, .705, .071) * (vLoop + vShatter);
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
