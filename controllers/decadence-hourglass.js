@@ -40,6 +40,10 @@
  *
  * knob_5 STORY: 0 = auto. Above 0.02 it holds act floor(k × 6).
  *
+ * knob_7 REACTIVITY: how hard 1.frag answers the music. 0.5 = the default, 1 = twice that, 0.02 = almost still.
+ *   dr_react 0..2   dr_sec how loud this part is against the last minute   dr_slam a drop, 1 and falling
+ *   dr_e dr_b dr_b0..5 dr_air dr_lead dr_rush: see makeReact. 2.frag, and so every numbered sticker, ignores them.
+ *
  * LIVE DJ. A sticker's link lets decadence-dj lay his moves over the story. Without him, and on the
  * link with the room camera and the recorder, the story comes out exactly as makeStory tells it.
  */
@@ -153,6 +157,59 @@ const makeEars = () => {
   }
 }
 
+// The same bands for 1.frag, measured against the last minute's peak. makeEars measures against a recent floor,
+// so a loud, steady, compressed drop has no range there and reads as silence.
+const makeReact = () => {
+  const peak = Array(BANDS).fill(0), level = Array(BANDS).fill(0), slow = Array(BANDS).fill(0)
+  const R = { lowPeak: 0, low: 0, mid: 0, sec: 0, past: 0, slam: 0, since: 0, top: 0, topPeak: 0, air: 0, lead: 0.5, lo: 1, hi: 4, rush: 0 }
+  return (f, ear, dt) => {
+    const k7 = num(f.knob_7), react = k7 > 0 ? 2 * k7 : 1
+    for (let i = 0; i < BANDS; i++) {
+      const x = num(f['waveletBand' + i])
+      peak[i] = Math.max(peak[i] + (x - peak[i]) * ease(dt, x > peak[i] ? 0.25 : 45), 1e-6)
+      slow[i] += (x - slow[i]) * ease(dt, 1)
+      // half how loud the band is, half how far it stands above its own last second
+      const v = clamp01(0.5 * x / peak[i] + 0.9 * (x - slow[i]) / peak[i]) * ear.gate
+      level[i] += (v - level[i]) * ease(dt, v > level[i] ? 0.02 : 0.16)
+    }
+    const low = num(f.waveletBand0) + num(f.waveletBand1)
+    R.lowPeak = Math.max(R.lowPeak + (low - R.lowPeak) * ease(dt, low > R.lowPeak ? 0.6 : 60), 1e-6)
+    R.low += (low - R.low) * ease(dt, 0.45)   // single kicks in a quiet part do not make it loud
+    // an intro has no loud part to be measured against yet, so its own mids say how much bass a full one would have
+    R.mid += (num(f.waveletBand2) + num(f.waveletBand3) + num(f.waveletBand4) - R.mid) * ease(dt, 2)
+    const loud = ss((R.low / Math.max(R.lowPeak, 1.6 * R.mid) - 0.15) / 0.45) * ear.gate
+    R.sec += (loud - R.sec) * ease(dt, loud > R.sec ? 0.35 : 1.6)
+    R.past += (loud - R.past) * ease(dt, 4)
+
+    // a drop: the low end arrives after a stretch without it
+    R.since += dt
+    R.slam *= Math.exp(-dt / 5)
+    if (loud > 0.6 && loud - R.past > 0.42 && R.since > 9) { R.since = 0; R.slam = 1 }
+
+    const top = num(f.treble)
+    R.topPeak = Math.max(R.topPeak + (top - R.topPeak) * ease(dt, top > R.topPeak ? 0.1 : 30), 1e-6)
+    R.top += (top - R.top) * ease(dt, 0.5)
+    const air = clamp01(5 * (top - R.top) / R.topPeak) * ear.gate
+    R.air += (air - R.air) * ease(dt, air > R.air ? 0.015 : 0.14)
+
+    // where the tune sits among bands 2 to 5, spread over the range it has used lately
+    let sum = 1e-6, at = 0
+    for (let i = 2; i < BANDS; i++) { const v = num(f['waveletBand' + i]) / peak[i]; sum += v; at += i * v }
+    const c = at / sum
+    R.lo += (c - R.lo) * ease(dt, c < R.lo ? 0.2 : 8)
+    R.hi += (c - R.hi) * ease(dt, c > R.hi ? 0.2 : 8)
+    R.lead += ((R.hi - R.lo > 0.05 ? clamp01((c - R.lo) / (R.hi - R.lo)) : 0.5) * ear.gate + 0.5 * (1 - ear.gate) - R.lead) * ease(dt, 0.35)
+
+    R.rush += dt * Math.min(react, 1.5) * (1.1 * ear.kick + 0.8 * R.sec * level[0] + 1.6 * R.slam)
+    const e = clamp01(0.55 * R.sec + 0.45 * Math.max(...level))
+    return {
+      dr_react: react, dr_sec: R.sec, dr_slam: R.slam, dr_air: R.air, dr_lead: R.lead, dr_rush: R.rush,
+      dr_e: e, dr_b: Math.max(level[0], level[1], 0.8 * level[2]),
+      dr_b0: level[0], dr_b1: level[1], dr_b2: level[2], dr_b3: level[3], dr_b4: level[4], dr_b5: level[5],
+    }
+  }
+}
+
 export function makeStory() {
   // State lives on the page so a hot swap resumes the story instead of restarting it.
   const S = (globalThis.__decadenceStory ??= {
@@ -162,6 +219,7 @@ export function makeStory() {
     ph: { wind: 0, fall: 0, swirl: 0, spin: 0, blow: 0, loop: 0 },
   })
   S.ears ??= makeEars()
+  S.react ??= makeReact()
 
   return (f) => {
     const now = performance.now() / 1000
@@ -172,6 +230,7 @@ export function makeStory() {
     // ── the music ──
     const ear = S.ears(f, dt)
     const { gate, e, bass: b, env } = ear
+    const react = S.react(f, ear, dt)
     const eZ = num(f.energyZScore)
     const breath = (0.5 + 0.5 * Math.sin(S.time * 0.9)) * (1 - gate)   // a quiet room still breathes
     S.sustE += (eZ - S.sustE) * ease(dt, 3)
@@ -267,6 +326,7 @@ export function makeStory() {
       ds_e: e + 0.15 * breath, ds_b: b + 0.12 * breath, ds_kick: ear.kick, ds_snare: ear.snare, ds_melody: ear.melody,
       ds_b0: env[0], ds_b1: env[1], ds_b2: env[2], ds_b3: env[3], ds_b4: env[4], ds_b5: env[5],
       ds_burst: S.burst, ds_dt: dt * 60,
+      ...react,
       ds_count: M.count, ds_tick: M.tick, ds_new: M.gold, ds_year: newYear, ds_yearW: M.yearW,
     }
   }

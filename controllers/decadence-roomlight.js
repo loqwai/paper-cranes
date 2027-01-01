@@ -226,6 +226,7 @@ export function make() {
       ds_hueA: S.outA,
       ds_hueB: S.outB,
       ds_e: clamp01(num(f.ds_e) + 0.3 * S.swell * S.w),
+      dr_e: clamp01(num(f.dr_e) + 0.3 * S.swell * S.w),
       ds_cam: S.w,
     }
   }
