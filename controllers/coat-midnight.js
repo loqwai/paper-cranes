@@ -22,7 +22,8 @@
  * speed, and it never stops or turns back. It wraps at LAP, so everything the shader builds on it must repeat
  * after LAP gates. A drop rushes the flight (cm_rush) and lands it in the next act. At most MAX_SPEED gates a
  * second pass, or a pixel would blink more than three times a second.
- * cm_wub is how much the bass wobbles, cm_bend where in the wobble we are (-1..1): both bend shapes, never light.
+ * A kick is a push: it adds to the speed and bleeds off over a second. No sound sets a place, a size or an angle.
+ * cm_wub is how much the bass wobbles, eased over seconds: it puts longer bends in the road ahead, and never rocks the view.
  *
  * NEW YEAR. On Dec 31, by this device's clock, cm_nye grows from slight to everything; see nyeWeight.
  * Preview with &midnight=<seconds to pretend are left>.
@@ -160,7 +161,7 @@ const makeEars = () => {
 // slow mean, so no level matters. The slow swing of the bar is taken out first. What is left counts by how deep it
 // swings times how often it swings up: a plain kick does that about twice a second, a wobble bass three to eight times.
 const makeWub = () => {
-  const W = { slow: 0, mid: 0, fast: 0, depth: 0, rate: 0, up: false, wub: 0, bend: 0 }
+  const W = { slow: 0, mid: 0, fast: 0, depth: 0, rate: 0, up: false, wub: 0 }
   return (f, gate, dt) => {
     const low = 0.5 * num(f.waveletBand0) + num(f.waveletBand1) + 1.5 * num(f.waveletBand2)
     W.slow += (low - W.slow) * ease(dt, 1)
@@ -172,8 +173,7 @@ const makeWub = () => {
     if (!W.up && dev > 0.3 * W.depth) { W.up = true; W.rate += 1 / 0.8 }
     if (W.up && dev < -0.3 * W.depth) W.up = false
     const want = ss((W.depth - 0.025) / 0.07) * ss((W.rate - 2.3) / 2.2) * gate
-    W.wub += (want - W.wub) * ease(dt, want > W.wub ? 0.2 : 0.7)
-    W.bend += (W.wub * Math.max(-1, Math.min(1, dev / Math.max(2 * W.depth, 1e-3))) - W.bend) * ease(dt, 0.02)
+    W.wub += (want - W.wub) * ease(dt, want > W.wub ? 1.2 : 2.5)
     return W
   }
 }
@@ -197,7 +197,7 @@ const SLOW = { Centroid: 'cen', Flux: 'flux', Entropy: 'ent', Roughness: 'rough'
 export function makeStory({ now = () => performance.now() / 1000, clock = () => new Date() } = {}) {
   const S = {
     lastT: null, time: 0, pos: null, sustE: 0, trend: 0, buildT: 0, build: 0, armed: 0, frame: 1 / 60,
-    loud: 0, sinceDrop: 0, burst: 0, pw: 0, pwT: 0, goal: null, glide: 0, rush: 0, speed: 0.3, fly: 0, forceW: 0, forceAct: 0,
+    loud: 0, sinceDrop: 0, burst: 0, pw: 0, pwT: 0, goal: null, glide: 0, rush: 0, push: 0, speed: 0.3, fly: 0, forceW: 0, forceAct: 0,
     fill: 1, flip: 0, pretendAt: null, rang: false, drops: [],
     ph: { wind: 0, fall: 0, swirl: 0, spin: 0, blow: 0, loop: 0 },
     slow: Object.fromEntries(Object.values(SLOW).map((k) => [k, 0.4])),
@@ -216,6 +216,16 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
     const { gate, e, bass: b, env, glow } = ear
     const breath = (0.5 + 0.5 * Math.sin(S.time * 0.9)) * (1 - gate)    // a quiet room still breathes
     for (const [name, k] of Object.entries(SLOW)) S.slow[k] += (clamp01(num(f[`spectral${name}Normalized`], 0.4)) - S.slow[k]) * ease(dt, 0.35)
+
+    // ── what moves the coat itself: heavy, so a beat cannot shake it. About .4 s in and 1 s out, or eased over seconds ──
+    const H = (S.heavy ??= { tier: Array(BANDS).fill(0), sub: 0, gust: 0.4, wild: 0.4, tilt: 0.4, stream: 0 })
+    const heave = (from, to) => from + (to - from) * ease(dt, to > from ? 0.35 : 0.5)
+    for (let i = 0; i < BANDS; i++) H.tier[i] = heave(H.tier[i], glow[i])
+    H.sub = heave(H.sub, Math.max(glow[0], glow[1]))
+    H.gust += (clamp01(num(f.spectralFluxNormalized, 0.4)) - H.gust) * ease(dt, 1)
+    H.wild += (clamp01(num(f.spectralRoughnessNormalized, 0.4)) - H.wild) * ease(dt, 1)
+    H.tilt += (clamp01(num(f.spectralSkewNormalized, 0.4)) - H.tilt) * ease(dt, 2)
+    H.stream += dt * (0.2 + 1.3 * H.gust)                     // the wind in the fur: flux sets its speed, and it never turns back
     const eZ = num(f.energyZScore)
     S.sustE += (eZ - S.sustE) * ease(dt, 3)
     // the slope is per frame, so a 120 Hz phone reads half of what a 60 Hz one does: make it the share of the mean gained per second
@@ -300,8 +310,9 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
     ph.blow += dt * (0.26 + 0.3 * e + 0.45 * S.rush)
     ph.loop += dt * (0.2 + 0.3 * e)
 
-    const speed = Math.min(MAX_SPEED, 0.17 + 0.4 * e + 0.75 * b + 0.25 * S.build + 1.5 * S.rush)
-    S.speed += (speed - S.speed) * ease(dt, speed > S.speed ? 0.2 : 0.9)
+    S.push = Math.min(0.6, S.push * Math.exp(-dt) + (ear.kicked ? 0.28 * ear.hit : 0))
+    const speed = Math.min(MAX_SPEED, 0.18 + 0.3 * S.heavy.gust * gate + 0.55 * S.heavy.sub + S.push + 0.25 * S.build + 1.4 * S.rush)
+    S.speed += (speed - S.speed) * ease(dt, speed > S.speed ? 0.25 : 0.9)
     S.fly = (S.fly + S.speed * dt) % LAP
 
     const nye = nyeWeight(left)
@@ -310,7 +321,7 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
       cm_on: 1, cm_dt: dt * 60, cm_nye: nye, cm_act: p,
       cm_vLit: o.lit, cm_vSky: o.sky, cm_vStorm: o.storm, cm_vTemple: o.temple, cm_vShatter: o.shatter, cm_vOpen: o.open, cm_vLoop: o.loop, cm_vTrail: o.trail, cm_vDune: o.dune, cm_vHoop: o.hoop,
       cm_pWind: ph.wind, cm_pFall: ph.fall, cm_pSwirl: ph.swirl, cm_pSpin: ph.spin, cm_pBlow: ph.blow, cm_pLoop: ph.loop,
-      cm_pFly: S.fly, cm_rush: S.rush, cm_wub: wub.wub, cm_bend: wub.bend,
+      cm_pFly: S.fly, cm_rush: S.rush, cm_wub: wub.wub,
       // hues stay between gold and violet by way of teal: past 5.2 rad lies magenta
       cm_hA: Math.min(5.2, hue('cm_a', 4.95) + 0.1 * Math.sin(S.time * TAU / 140)),
       cm_hB: Math.min(5.2, hue('cm_b', 3.5) + 0.16 * Math.sin(S.time * TAU / 97 + 1)),
@@ -321,6 +332,8 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
       cm_melody: ear.melody, cm_build: S.build, cm_burst: S.burst,
       cm_cen: S.slow.cen, cm_flux: S.slow.flux, cm_ent: S.slow.ent, cm_rough: S.slow.rough, cm_crest: S.slow.crest,
       cm_kurt: S.slow.kurt, cm_skew: S.slow.skew, cm_roll: S.slow.roll, cm_spread: S.slow.spread,
+      cm_t0: H.tier[0], cm_t1: H.tier[1], cm_t2: H.tier[2], cm_t3: H.tier[3], cm_t4: H.tier[4], cm_t5: H.tier[5],
+      cm_sub: H.sub, cm_gust: H.gust, cm_wild: H.wild, cm_tilt: H.tilt, cm_pStream: H.stream,
       cm_hh: (day / (12 * HOUR)) % 1, cm_mm: (day / HOUR) % 1, cm_ss: (day / 60) % 1,
       cm_hourW: M.hour, cm_fill: mix(S.fill, M.fill, M.hour), cm_turn: ss(S.flip) * (1 - M.hour),
       cm_count: M.count, cm_tick: M.tick, cm_gold: M.gold, cm_year: year, cm_yearW: M.yearW,

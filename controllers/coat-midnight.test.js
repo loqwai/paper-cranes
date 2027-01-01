@@ -120,7 +120,7 @@ describe('the flight', () => {
 
   // the low bands under a wobble of `hz`, at a loudness of `level`
   const wobble = (hz, level = 1) => (t) => { const x = level * (1 + 0.5 * Math.sin(t * hz * Math.PI * 2)); return { energy: 0.03, waveletBand0: x, waveletBand1: x, waveletBand2: x } }
-  const wub = (feed) => { const o = play(6, { feed }).slice(-120); return o.reduce((s, x) => s + x.cm_wub, 0) / o.length }
+  const wub = (feed) => { const o = play(10, { feed }).slice(-120); return o.reduce((s, x) => s + x.cm_wub, 0) / o.length }
 
   it('hears a wobbling bass at any level, and not a held bass or a plain half-time kick', () => {
     for (const level of [1, 0.01]) expect(wub(wobble(4.67, level))).toBeGreaterThan(0.6)
@@ -128,11 +128,16 @@ describe('the flight', () => {
     expect(wub(beat(0.857))).toBeLessThan(0.1)
   })
 
-  it('bends both ways with the wobble and stays inside -1..1', () => {
-    const bend = play(6, { feed: wobble(4.67) }).slice(-60).map((o) => o.cm_bend)
-    expect(Math.max(...bend)).toBeGreaterThan(0.3)
-    expect(Math.min(...bend)).toBeLessThan(-0.3)
-    expect(bend.every((b) => Math.abs(b) <= 1)).toBe(true)
+  it('lets the wobble in over seconds, so it cannot shake the road', () => {
+    const o = play(12, { feed: wobble(4.67) }).map((x) => x.cm_wub)
+    expect(Math.max(...o.map((w, i) => (i ? Math.abs(w - o[i - 1]) : 0)))).toBeLessThan(0.02)
+  })
+
+  it('takes a kick as a push: faster for a moment, then back to cruising, never backwards', () => {
+    const out = play(12, { feed: (t) => ({ energy: 0.03, waveletBand0: 1, onsetKickTrigger: t > 8 && t < 8.02 ? 1 : 0, onsetKickStrength: 1 }) })
+    const speed = (t) => ahead(out[t * 60 - 6].cm_pFly, out[t * 60].cm_pFly, LAP) * 10
+    expect(speed(8.5)).toBeGreaterThan(speed(7.9) + 0.08)
+    expect(speed(11.5)).toBeLessThan(speed(7.9) + 0.04)
   })
 })
 
@@ -153,5 +158,15 @@ describe('the music', () => {
 
   it('stays still in silence', () => {
     for (const o of play(5).slice(-60)) expect([o.cm_kick, o.cm_snare, o.cm_e0, o.cm_g5, o.cm_burst]).toEqual([0, 0, 0, 0, 0])
+  })
+
+  it('swells the coat with held bass, but a beat cannot shake it, and the wind only blows forward', () => {
+    const held = play(8, { feed: (t) => ({ energy: 0.03, waveletBand0: t > 4 && t < 6 ? 1 : 0.05 }) })
+    expect(held[3.9 * 60].cm_sub).toBeLessThan(0.1)
+    expect(held[5.5 * 60].cm_sub).toBeGreaterThan(0.7)
+    const out = play(20, { feed: (t) => ({ ...beat(60 / 140)(t), spectralFluxNormalized: Math.random(), spectralRoughnessNormalized: Math.random(), spectralSkewNormalized: Math.random() }) }).slice(600)
+    const step = (k) => Math.max(...out.slice(1).map((o, i) => Math.abs(o[k] - out[i][k])))
+    for (const k of ['cm_t0', 'cm_sub', 'cm_gust', 'cm_wild', 'cm_tilt']) expect(step(k)).toBeLessThan(0.03)
+    expect(out.slice(1).every((o, i) => o.cm_pStream > out[i].cm_pStream)).toBe(true)
   })
 })
