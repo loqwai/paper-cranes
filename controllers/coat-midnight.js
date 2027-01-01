@@ -180,6 +180,16 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
     const { gate, e, bass: b, env, glow } = ear
     const breath = (0.5 + 0.5 * Math.sin(S.time * 0.9)) * (1 - gate)    // a quiet room still breathes
     for (const [name, k] of Object.entries(SLOW)) S.slow[k] += (clamp01(num(f[`spectral${name}Normalized`], 0.4)) - S.slow[k]) * ease(dt, 0.35)
+
+    // ── what moves the coat itself: heavy, so a beat cannot shake it. About .4 s in and 1 s out, or eased over seconds ──
+    const H = (S.heavy ??= { tier: Array(BANDS).fill(0), sub: 0, gust: 0.4, wild: 0.4, tilt: 0.4, stream: 0 })
+    const heave = (from, to) => from + (to - from) * ease(dt, to > from ? 0.35 : 0.5)
+    for (let i = 0; i < BANDS; i++) H.tier[i] = heave(H.tier[i], glow[i])
+    H.sub = heave(H.sub, Math.max(glow[0], glow[1]))
+    H.gust += (clamp01(num(f.spectralFluxNormalized, 0.4)) - H.gust) * ease(dt, 1)
+    H.wild += (clamp01(num(f.spectralRoughnessNormalized, 0.4)) - H.wild) * ease(dt, 1)
+    H.tilt += (clamp01(num(f.spectralSkewNormalized, 0.4)) - H.tilt) * ease(dt, 2)
+    H.stream += dt * (0.2 + 1.3 * H.gust)                     // the wind in the fur: flux sets its speed, and it never turns back
     const eZ = num(f.energyZScore)
     S.sustE += (eZ - S.sustE) * ease(dt, 3)
     // the slope is per frame, so a 120 Hz phone reads half of what a 60 Hz one does: make it the share of the mean gained per second
@@ -271,6 +281,8 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
       cm_melody: ear.melody, cm_build: S.build, cm_burst: S.burst,
       cm_cen: S.slow.cen, cm_flux: S.slow.flux, cm_ent: S.slow.ent, cm_rough: S.slow.rough, cm_crest: S.slow.crest,
       cm_kurt: S.slow.kurt, cm_skew: S.slow.skew, cm_roll: S.slow.roll, cm_spread: S.slow.spread,
+      cm_t0: H.tier[0], cm_t1: H.tier[1], cm_t2: H.tier[2], cm_t3: H.tier[3], cm_t4: H.tier[4], cm_t5: H.tier[5],
+      cm_sub: H.sub, cm_gust: H.gust, cm_wild: H.wild, cm_tilt: H.tilt, cm_pStream: H.stream,
       cm_hh: (day / (12 * HOUR)) % 1, cm_mm: (day / HOUR) % 1, cm_ss: (day / 60) % 1,
       cm_hourW: M.hour, cm_fill: mix(S.fill, M.fill, M.hour), cm_turn: ss(S.flip) * (1 - M.hour),
       cm_count: M.count, cm_tick: M.tick, cm_gold: M.gold, cm_year: year, cm_yearW: M.yearW,

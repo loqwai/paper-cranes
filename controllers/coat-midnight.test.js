@@ -113,4 +113,14 @@ describe('the music', () => {
   it('stays still in silence', () => {
     for (const o of play(5).slice(-60)) expect([o.cm_kick, o.cm_snare, o.cm_e0, o.cm_g5, o.cm_burst]).toEqual([0, 0, 0, 0, 0])
   })
+
+  it('swells the coat with held bass, but a beat cannot shake it, and the wind only blows forward', () => {
+    const held = play(8, { feed: (t) => ({ energy: 0.03, waveletBand0: t > 4 && t < 6 ? 1 : 0.05 }) })
+    expect(held[3.9 * 60].cm_sub).toBeLessThan(0.1)
+    expect(held[5.5 * 60].cm_sub).toBeGreaterThan(0.7)
+    const out = play(20, { feed: (t) => ({ ...beat(60 / 140)(t), spectralFluxNormalized: Math.random(), spectralRoughnessNormalized: Math.random(), spectralSkewNormalized: Math.random() }) }).slice(600)
+    const step = (k) => Math.max(...out.slice(1).map((o, i) => Math.abs(o[k] - out[i][k])))
+    for (const k of ['cm_t0', 'cm_sub', 'cm_gust', 'cm_wild', 'cm_tilt']) expect(step(k)).toBeLessThan(0.03)
+    expect(out.slice(1).every((o, i) => o.cm_pStream > out[i].cm_pStream)).toBe(true)
+  })
 })
