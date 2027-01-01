@@ -522,7 +522,7 @@ vec3 gates(vec2 p, float a) {
         ink += smoothstep(.03 + thin, .012, abs(d)) + .22 * exp(-abs(d) * 9.);
         c += line * ink * smoothstep(4.3, 3., z) * smoothstep(.35, 1., z);
     }
-    return c * min(W, 1.) * (.42 + .25 * g2);
+    return c * min(W, 1.) * (.42 + .25 * g2) * (1. - .45 * cm_rush * vTemple);
 }
 vec3 sky(vec2 p) {
     float y = p.y + .55;

@@ -311,7 +311,8 @@ export function makeStory({ now = () => performance.now() / 1000, clock = () => 
     ph.loop += dt * (0.2 + 0.3 * e)
 
     S.push = Math.min(0.6, S.push * Math.exp(-dt) + (ear.kicked ? 0.28 * ear.hit : 0))
-    const speed = Math.min(MAX_SPEED, 0.18 + 0.3 * S.heavy.gust * gate + 0.55 * S.heavy.sub + S.push + 0.25 * S.build + 1.4 * S.rush)
+    const speed = Math.min(MAX_SPEED - 1.1 * o.temple,     // a doorway is several bright lines, so fewer may pass
+       0.18 + 0.3 * S.heavy.gust * gate + 0.55 * S.heavy.sub + S.push + 0.25 * S.build + 1.4 * S.rush)
     S.speed += (speed - S.speed) * ease(dt, speed > S.speed ? 0.25 : 0.9)
     S.fly = (S.fly + S.speed * dt) % LAP
 
