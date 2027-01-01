@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Live GPS</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;background:#120a1f;color:#f4ead8;font:20px/1.35 system-ui,sans-serif;padding:20px;display:flex;flex-direction:column;gap:14px}
+  h1{margin:0;color:#ffb13b;font-size:30px}
+  #state{font-size:24px;font-weight:700}
+  #state.bad{color:#ff6b6b}
+  #state.ok{color:#7df25a}
+  #car{font-size:34px;font-weight:800;color:#2dd4bf}
+  canvas{width:100%;aspect-ratio:1;background:#1c1130;border-radius:16px}
+  button,a.b{display:block;width:100%;padding:18px;border:0;border-radius:14px;font:700 22px system-ui,sans-serif;text-align:center;text-decoration:none;color:#120a1f;background:#ffb13b}
+  a.b{background:#2dd4bf}
+  button.dim{background:#3a2a55;color:#f4ead8}
+  small{color:#b9a9cf}
+</style>
+</head>
+<body>
+<h1>Live GPS</h1>
+<div id="state">Allow location when asked</div>
+<div id="car"></div>
+<canvas id="c" width="800" height="800"></canvas>
+<a class="b" id="maps" target="_blank" rel="noopener">Open me in Google Maps</a>
+<button id="save">My car is HERE</button>
+<button id="clear" class="dim">Clear my trail</button>
+<small>Keep this page open with the screen on. Phones stop sharing GPS when the screen locks. The line shows where you have already walked. North is up.</small>
+<script type="module">
+const $ = (id) => document.getElementById(id)
+const fromHash = location.hash.slice(1)
+if (/^[\w-]{10,64}$/.test(fromHash)) localStorage.setItem('gps-link', fromHash)
+const token = localStorage.getItem('gps-link')
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }
+const store = (k, v) => localStorage.setItem(k, JSON.stringify(v))
+
+let trail = load('gps-trail', [])
+let car = load('gps-car', null)
+let me = null
+let lastSent = 0
+let sendFailed = false
+
+const R = 6371000
+const rad = (d) => d * Math.PI / 180
+const offset = (from, to) => ({
+  x: rad(to.lon - from.lon) * Math.cos(rad(from.lat)) * R,
+  y: -rad(to.lat - from.lat) * R,
+})
+const metres = (a, b) => { const o = offset(a, b); return Math.hypot(o.x, o.y) }
+const compass = (a, b) => {
+  const o = offset(a, b)
+  const deg = (Math.atan2(o.x, -o.y) * 180 / Math.PI + 360) % 360
+  return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8]
+}
+const feet = (m) => m > 800 ? (m / 1609.34).toFixed(1) + ' mi' : Math.round(m * 3.281 / 10) * 10 + ' ft'
+const mapsUrl = (p) => `https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lon.toFixed(6)}`
+const clock = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })
+
+// Everything that must fit, scaled into a size x size square. At least 120 m wide, so a small walk stays small.
+const view = (size) => {
+  const all = [...trail, me, car].filter(Boolean)
+  const origin = all[0]
+  const pts = all.map((p) => offset(origin, p))
+  const [x0, x1] = [Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x))]
+  const [y0, y1] = [Math.min(...pts.map((p) => p.y)), Math.max(...pts.map((p) => p.y))]
+  const span = Math.max(120, x1 - x0, y1 - y0) * 1.2
+  const k = size / span
+  return { k, at: (p) => { const o = offset(origin, p); return [size / 2 + (o.x - (x0 + x1) / 2) * k, size / 2 + (o.y - (y0 + y1) / 2) * k] } }
+}
+
+const paint = () => {
+  const g = $('c').getContext('2d')
+  g.clearRect(0, 0, 800, 800)
+  if (!me) return
+  const v = view(800)
+  g.strokeStyle = '#2dd4bf'; g.lineWidth = 8; g.lineJoin = g.lineCap = 'round'
+  g.beginPath()
+  trail.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...v.at(p)))
+  g.stroke()
+  if (car) { const [x, y] = v.at(car); g.fillStyle = '#7df25a'; g.fillRect(x - 20, y - 20, 40, 40); g.font = 'bold 34px system-ui'; g.fillText('CAR', x + 28, y + 12) }
+  const [x, y] = v.at(me)
+  g.fillStyle = 'rgba(255,177,59,.2)'; g.beginPath(); g.arc(x, y, Math.max(24, me.acc * v.k), 0, 7); g.fill()
+  g.fillStyle = '#ffb13b'; g.beginPath(); g.arc(x, y, 18, 0, 7); g.fill()
+  $('maps').href = mapsUrl(me)
+  $('car').textContent = car ? `Car: ${feet(metres(me, car))} ${compass(me, car)}` : ''
+}
+
+const [PX, PY, SIZE] = [-1320, 2500, 1120]
+const board = () => {
+  const v = view(SIZE)
+  const on = (p) => { const [x, y] = v.at(p); return [PX + x, PY + y] }
+  const text = (id, x, y, words, size, color, more = {}) => ({ id, type: 'text', frameId: 'dec-gps', x, y, text: words, fontSize: size, strokeColor: color, literalColor: true, ...more })
+  const [x, y] = on(me)
+  const drafts = [
+    text('gps-status', -1320, 2425, `updated ${clock()}  ·  within ${feet(me.acc)}`, 34, '#f4ead8', { expires: '5m', source: 'phone GPS page' }),
+    { id: 'gps-me', type: 'ellipse', frameId: 'dec-gps', x: x - 22, y: y - 22, width: 44, height: 44, strokeColor: '#ffb13b', backgroundColor: '#ffb13b', fillStyle: 'solid', roughness: 0, literalColor: true, link: mapsUrl(me) },
+    text('gps-me-t', x + 30, y - 20, 'ME', 34, '#ffb13b'),
+    text('gps-coords', -1320, 3645, `${me.lat.toFixed(6)}, ${me.lon.toFixed(6)}  ·  open map`, 36, '#2dd4bf', { link: mapsUrl(me) }),
+  ]
+  if (trail.length > 1) {
+    const pts = trail.map(on)
+    drafts.unshift({ id: 'gps-trail', type: 'line', frameId: 'dec-gps', x: pts[0][0], y: pts[0][1], points: pts.map(([a, b]) => [a - pts[0][0], b - pts[0][1]]), strokeColor: '#2dd4bf', strokeWidth: 8, roughness: 0, literalColor: true })
+  }
+  if (car) {
+    const [cx, cy] = on(car)
+    drafts.push({ id: 'gps-car', type: 'rectangle', frameId: 'dec-gps', x: cx - 30, y: cy - 30, width: 60, height: 60, strokeColor: '#7df25a', backgroundColor: '#7df25a', fillStyle: 'solid', roughness: 0, literalColor: true, link: mapsUrl(car) },
+      text('gps-car-t', cx + 40, cy - 22, 'CAR', 40, '#7df25a', { link: mapsUrl(car) }))
+  }
+  return { protocol: 'draw', ops: [{ kind: 'put', revive: true, drafts }] }
+}
+
+const show = () => {
+  const s = $('state')
+  if (!token) { s.className = 'bad'; s.textContent = 'This link is missing its board key'; return }
+  if (!me) return
+  s.className = sendFailed ? 'bad' : 'ok'
+  s.textContent = sendFailed ? 'GPS works, no signal to the board. Retrying' : `Live · sent ${clock()}`
+}
+
+const send = async (now = false) => {
+  if (!token || !me) return show()
+  if (!now && Date.now() - lastSent < 4000) return
+  lastSent = Date.now()
+  // The board answers without CORS headers, so this sends blind: only a network failure is visible here.
+  try { await fetch(`https://draw.hypnodroid.com/api/l/${token}`, { method: 'POST', mode: 'no-cors', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(board()) }); sendFailed = false }
+  catch { sendFailed = true }
+  show()
+}
+
+const onFix = ({ coords }) => {
+  me = { lat: coords.latitude, lon: coords.longitude, acc: coords.accuracy }
+  const last = trail.at(-1)
+  if (me.acc < 40 && (!last || metres(last, me) > 5)) {
+    trail.push({ lat: me.lat, lon: me.lon })
+    if (trail.length > 400) trail = trail.filter((_, i) => i % 2 === 0 || i === trail.length - 1)
+    store('gps-trail', trail)
+  }
+  paint()
+  send()
+}
+const onError = (e) => {
+  $('state').className = 'bad'
+  $('state').textContent = e.code === 1 ? 'Location is blocked. Allow it for this site, then reload' : 'Looking for GPS. Step into the open'
+}
+
+$('save').onclick = () => { if (!me) return; car = { lat: me.lat, lon: me.lon }; store('gps-car', car); paint(); send(true) }
+$('clear').onclick = () => { trail = []; store('gps-trail', trail); paint(); send(true) }
+
+const awake = () => document.visibilityState === 'visible' && navigator.wakeLock?.request('screen').catch(() => {})
+document.addEventListener('visibilitychange', awake)
+awake()
+show()
+navigator.geolocation.watchPosition(onFix, onError, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 })
+setInterval(() => send(), 15000)
+</script>
+</body>
+</html>
