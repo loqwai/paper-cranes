@@ -73,3 +73,32 @@ ${mainImage('fragColor = vec4(bass, treble, 0., 1.);')}`
         expect(compileErrors(shader)).toBe('')
     })
 })
+
+describe('uniforms marked @fixed', () => {
+    const marked = `uniform float cm_fur;      // @fixed 1 curl, 2 leopard
+${mainImage('fragColor = vec4(cm_fur);')}`
+    const fixedLine = (search) => {
+        withUrl(search)
+        return shaderWrapper(marked).split('\n').filter(l => /\bcm_fur;|\bcm_fur =/.test(l))
+    }
+
+    it('take their value from the link, as a constant', () => {
+        expect(fixedLine('?shader=x&cm_fur=2')).toEqual(['const float cm_fur = 2.000000;      // @fixed 1 curl, 2 leopard'])
+        expect(compileErrors(marked)).toBe('')
+    })
+
+    it.each(['', '?cm_fur=', '?cm_fur=abc', '?cm_fur=Infinity'])('are 0 when the link is %j', (search) => {
+        expect(fixedLine(search)).toEqual(['const float cm_fur = 0.000000;      // @fixed 1 curl, 2 leopard'])
+        expect(compileErrors(marked)).toBe('')
+    })
+
+    it('are 0 outside a browser', () => {
+        expect(shaderWrapper(marked)).toContain('const float cm_fur = 0.000000;')
+    })
+
+    it('leave every other line alone, so a shader without the mark is unchanged', () => {
+        withUrl('?cm_fur=2')
+        const plain = marked.replace('@fixed ', '')
+        expect(shaderWrapper(plain)).toContain(plain)
+    })
+})

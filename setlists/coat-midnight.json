@@ -1,0 +1,75 @@
+{
+  "name": "coat-midnight",
+  "about": "The coat's New Year set (shaders/coat-midnight/coat-midnight.md). Beat 1 lets the story run by itself through six acts; beats 2 to 7 hold one act each. On Dec 31 the clock, the hourglass and the countdown grow by the device's own clock, whichever beat is on.",
+  "shader": "coat-midnight/1",
+  "controllers": [
+    "wavelet-ease",
+    "coat-midnight"
+  ],
+  "url": "wavelet=true",
+  "panic": "coat-midnight/1",
+  "beats": [
+    {
+      "n": 1,
+      "name": "story",
+      "shader": "coat-midnight/1",
+      "params": {
+        "knob_5": null
+      }
+    },
+    {
+      "n": 2,
+      "name": "arrival",
+      "shader": "coat-midnight/1",
+      "cue": "breakdown",
+      "params": {
+        "knob_5": 0.08
+      }
+    },
+    {
+      "n": 3,
+      "name": "glow",
+      "shader": "coat-midnight/1",
+      "cue": "build",
+      "params": {
+        "knob_5": 0.25
+      }
+    },
+    {
+      "n": 4,
+      "name": "sandstorm",
+      "shader": "coat-midnight/1",
+      "cue": "build",
+      "params": {
+        "knob_5": 0.42
+      }
+    },
+    {
+      "n": 5,
+      "name": "temple",
+      "shader": "coat-midnight/1",
+      "cue": "build",
+      "params": {
+        "knob_5": 0.58
+      }
+    },
+    {
+      "n": 6,
+      "name": "shatter",
+      "shader": "coat-midnight/1",
+      "cue": "drop",
+      "params": {
+        "knob_5": 0.75
+      }
+    },
+    {
+      "n": 7,
+      "name": "eternity",
+      "shader": "coat-midnight/1",
+      "cue": "breakdown",
+      "params": {
+        "knob_5": 0.92
+      }
+    }
+  ]
+}

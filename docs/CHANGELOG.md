@@ -2,6 +2,13 @@
 
 All notable non-shader feature changes to this project will be documented in this file.
 
+## 2026-12-31
+
+### Features
+
+- **The coat's New Year set (`coat-midnight/1`)** — The coat as a six-act story: fur tiers that follow the wavelet bands, onsets for kick, snare and hats, and a drop that bursts the fur. On Dec 31 the clock behind the head, the hourglass in the lining and the gold grow by the phone's own clock until the last ten seconds count down. Preview the countdown with `&midnight=20`. Setlist: `setlists/coat-midnight.json`.
+- **New Year Coat stickers in `nfc-writer.html`** — A numbered set of coats that each look different, under `2cb.pw/nye`.
+
 ## 2026-10-06
 
 ### Features

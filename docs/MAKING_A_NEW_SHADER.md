@@ -127,6 +127,8 @@ Each of the 14 audio features has 11 statistical variations, giving 154 audio un
 | `touched` | bool | Whether user is touching/clicking |
 | `knob_1` to `knob_200` | float | MIDI controller knobs (0-1) |
 
+**A style choice that a link makes once** (`?my_style=3`): write `uniform float my_style; // @fixed`. It is compiled in as a constant, so the styles this link did not choose add no compile time, but it cannot change while the page runs.
+
 ---
 
 ## Utility Functions
