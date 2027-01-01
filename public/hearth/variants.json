@@ -42,11 +42,7 @@
     "h": 410,
     "pin": true,
     "check": "palace",
-    "checkedFor": "projector, one screen, many phones",
-    "many": "https://hearth-show.paper-cranes-visuals.pages.dev/?shader=redaphid/wip/the-hearth/palace-1&wavelet=true&controller=wavelet-ease&controller=hearth-mosaic&controller=hearth-ears&controller=hearth-palace",
-    "manyChecked": "at 240 bpm",
-    "synced": true,
-    "note": "With many phones, one with a wrong clock can take a few seconds to fall into step. Then it jumps into place."
+    "checkedFor": "one screen or one phone only for now, being calmed for several phones"
   },
   {
     "id": "palace-2",
