@@ -36,15 +36,24 @@ describe('decadence-drive', () => {
     play(drive, 6, { per: 60 / 140 })
     for (const k of PHASES) {
       const v = speeds(play(drive, 6, { per: 60 / 140 }), k)
-      expect(Math.max(...v) / Math.min(...v), k).toBeGreaterThan(1.5)
+      expect(Math.max(...v) / Math.min(...v), k).toBeGreaterThan(2.5)
     }
   })
 
-  it('still slows between kicks when the detector fires four times a second', () => {
-    const drive = makeDrive()
-    play(drive, 6, { per: 0.26 })
-    const v = speeds(play(drive, 6, { per: 0.26 }), 'drv_go')
-    expect(Math.max(...v) / Math.min(...v)).toBeGreaterThan(1.8)
+  it('lets small hits between the kicks push less than the kicks', () => {
+    const top = (kick) => {
+      const drive = makeDrive()
+      play(drive, 3)
+      return Math.max(...speeds([drive(music()), drive(music({ ds_kick: kick })), drive(music({ ds_kick: 0 }))], 'drv_go'))
+    }
+    expect(top(1)).toBeGreaterThan(2 * top(0.74))
+  })
+
+  it('makes a drop faster than any kick, and a quiet kick slower than a loud one', () => {
+    const peak = (over) => { const drive = makeDrive(); play(drive, 6, { per: 0.43, ...over }); return (more) => Math.max(...speeds(play(drive, 1.2, { per: 0.43, ...over, ...more }), 'drv_go')) }
+    const groove = peak({})({}), quiet = peak({ dr_sec: 0, dr_e: 0.1 })({}), drop = peak({})({ dr_slam: 1 })
+    expect(drop).toBeGreaterThan(1.5 * groove)
+    expect(quiet).toBeLessThan(0.6 * groove)
   })
 
   it('holds the levels that set brightness nearly still while the beat swings them', () => {

@@ -115,8 +115,14 @@ streaks (`dv_break=3`) instead fly at 0.3 speed, are not bent by a drop, zoom le
   first time, against 2 to 3 s for 1.frag.
 
 ### 4.frag: sound sets speed
-Needs one more controller, after the usual two: `&controller=decadence-drive`. Without it the picture goes at a
-steady pace.
+Needs one more controller, after the usual two: `&controller=decadence-drive`. Without it the picture runs on
+decadence-hourglass's numbers: still forward only, a little plainer.
+
+- That fallback matters on phones. The service worker answers from its cache and reloads the page as soon as one
+  file is new, so for a visit a phone can pair a new 4.frag with an old decadence-drive. Once this is live, do not
+  rename what decadence-drive sends. Give a changed controller a new file name.
+- The live DJ's speed fader does nothing here: decadence-drive replaces the speeds that it scales. His act, colour
+  and energy controls still pass through. Read from the code, not tried.
 
 - Sound never sets a place, a size or an angle. A kick adds speed that is all but gone a second later, a build
   winds the speed up over ten seconds, a drop rushes on for a second and a half. Every phase only gains. The

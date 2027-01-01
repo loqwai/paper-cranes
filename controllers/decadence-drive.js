@@ -14,23 +14,22 @@
 
 // drv_go wraps here. What 4.frag builds on it must repeat after LAP.
 export const LAP = 1024
-const BLEED = 0.38       // a kick's speed is all but gone in a second
-const REFILL = 0.33      // least seconds between two kicks that push, so the speed has time to fall again
+const BLEED = 0.27       // a kick's speed is gone in a second, and most of it before the next kick
 const RUSH = 1.5         // seconds a drop rushes, and takes to reach the next act
 const BEAT = 0.4         // least seconds between two snares that light anything
 const BUILD = 10         // seconds of build that wind the speed right up
 const TURN = 0.5         // an act has half become the next one here
 
 // speed of each phase: at rest, and what loudness, kicks, a drop and a build add, up to a cap.
-// The caps keep what passes a point (a streak, a glyph, a current) under three a second.
+// Nearly all of it comes from kicks, so the picture coasts between them. A drop goes well past any kick.
 export const SPEED = {
-  drv_go:    { rest: 0.07, loud: 0.13, kick: 1.15, rush: 1.2, build: 0.5,  cap: 1.5 },
-  ds_wind:  { rest: 0.35, loud: 0.35, kick: 2.1,  rush: 2,   build: 1,    cap: 3 },
-  ds_fall:  { rest: 0.5,  loud: 0.5,  kick: 2.9,  rush: 2,   build: 1,    cap: 4 },
-  ds_swirl: { rest: 0.25, loud: 0.3,  kick: 1.9,    rush: 1.8, build: 0.8,  cap: 2.6 },
-  ds_spin:  { rest: 0.08, loud: 0.1,  kick: 0.55,  rush: 0.5, build: 0.2,  cap: 0.75 },
-  ds_blow:  { rest: 0.2,  loud: 0.15, kick: 0.62, rush: 0.5, build: 0.25, cap: 0.95 },
-  ds_loop:  { rest: 0.22, loud: 0.2,  kick: 1.15,  rush: 1,   build: 0.4,  cap: 1.6 },
+  drv_go:   { rest: 0.04, loud: 0.05, kick: 1.7,  rush: 2.6, build: 0.9,  cap: 2.8 },
+  ds_wind:  { rest: 0.12, loud: 0.15, kick: 3.1,  rush: 4.8, build: 1.6,  cap: 5 },
+  ds_fall:  { rest: 0.3,  loud: 0.2,  kick: 3.6,  rush: 5,   build: 2,    cap: 5.5 },
+  ds_swirl: { rest: 0.1,  loud: 0.12, kick: 2.8,  rush: 3.6, build: 1.3,  cap: 3.8 },
+  ds_spin:  { rest: 0.03, loud: 0.03, kick: 0.8,  rush: 1,   build: 0.4,  cap: 1.1 },
+  ds_blow:  { rest: 0.05, loud: 0.03, kick: 1.05, rush: 1.2, build: 0.5,  cap: 1.3 },
+  ds_loop:  { rest: 0.08, loud: 0.1,  kick: 2.2,  rush: 2.8, build: 1,    cap: 3 },
 }
 const PHASES = Object.keys(SPEED)
 
@@ -44,7 +43,7 @@ const heavy = (from, to, dt) => from + (to - from) * ease(dt, to > from ? 0.5 : 
 const LEVELS = ['dr_b0', 'dr_b1', 'dr_b2', 'dr_b3', 'dr_b4', 'dr_b5', 'dr_b', 'dr_e', 'dr_air']
 
 const fresh = () => ({
-  ph: null, push: 0, kick: 0, kickT: 9, rush: 0, rushT: 0, sinceDrop: 31, slam: 1, gold: 0, burst: 1,
+  ph: null, push: 0, kick: 0, rush: 0, rushT: 0, sinceDrop: 31, slam: 1, gold: 0, burst: 1,
   full: 0, mid: null, calm: null, wound: 0, snare: 0, snareIn: 0, snareT: 9, yearUp: false, goal: null, glide: 0,
   level: Object.fromEntries(LEVELS.map((k) => [k, 0])),
 })
@@ -56,8 +55,9 @@ export const makeDrive = (S = fresh()) => (f) => {
   S.ph ??= Object.fromEntries(PHASES.map((k) => [k, num(f[k])]))
 
   const kick = num(f.ds_kick)
-  S.kickT += dt
-  if (kick > S.kick + 0.12 && S.kickT >= REFILL) { S.kickT = 0; S.push = Math.max(S.push, kick) }   // refills, never piles up
+  // ds_kick starts between .73 and 1. Small hits push less, and a kick in a quiet part is a small one.
+  const size = (0.12 + 0.88 * ss((kick - 0.72) / 0.22)) * (0.45 + 0.55 * S.full)
+  if (kick > S.kick + 0.12) S.push = Math.max(S.push, size)   // a kick refills the push: they never pile up
   S.kick = kick
   S.push *= Math.exp(-dt / BLEED)
 
