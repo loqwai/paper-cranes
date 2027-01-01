@@ -26,7 +26,8 @@ Add them to the link. Leave one out, or set it to 0, for the flagship look.
 | `cm_lining` | Hourglass | Galaxy | Silk | Molten | Champagne | |
 | `cm_trim` | Plain | Buttons | Chain | Bowtie | Epaulettes | |
 
-`cm_a` is the coat's hue, `cm_b` the hue of the lining and halo, `cm_s` the hue of the sand and sparks. All three are
+`cm_a` is the coat's hue. The fur runs from about `cm_a + 0.3` at the hem to `cm_a - 0.75` at the collar, the other way
+round when `cm_a` is under 2.9, so that no coat turns magenta. `cm_b` the hue of the lining and halo, `cm_s` the hue of the sand and sparks. All three are
 Oklch hues in radians, and 0 means the default (4.95, 3.5 and 1.45).
 `cm_start` (0 to 6) is where in the story the link begins. `cm_seed` (0 to 1) moves the stars, the dunes and the locks of fur.
 
@@ -34,6 +35,8 @@ The dials in this table and `cm_seed` are compiled in from the link (`// @fixed`
 choices took a phone three times as long. So they cannot change while the page runs: change the link and reload.
 
 From the last hour of the year, every lining shows the hourglass and every halo also shows the clock.
+
+The time is always on the halo: a big gem for the hour, a small bright one for the minute, a spark for the second.
 
 ## Acts
 
@@ -61,6 +64,8 @@ From the last hour of the year, every lining shows the hourglass and every halo 
 | brightness | `cm_cen` | eyes open wide, light climbs to the collar |
 | flux | `cm_flux` | wind in the strands |
 | entropy | `cm_ent` | strands curl |
+| roughness | `cm_rough` | the edge of the fur frizzes |
+| kurtosis | `cm_kurt` | the halo ring sharpens |
 | crest | `cm_crest` | the sheen sharpens |
 | skew | `cm_skew` | the head tilts |
 | rolloff, spread | `cm_roll`, `cm_spread` | more stars, wider halo glow |
@@ -72,7 +77,7 @@ Light hits are at least 0.42 s apart, so the picture stays under three flashes a
 ## New Year
 
 `cm_nye` goes from 0 to 1 by the phone's own clock on December 31, and is 0 on other days. It brings in champagne gold,
-bubbles, a brighter clock, and in the last hour an hourglass whose sand is the time left. The last ten seconds count
+bubbles, gold tips on the fur, a brighter clock, and in the last hour an hourglass whose sand is the time left. The last ten seconds count
 down on the chest. Then gold, and the numerals of the new year.
 
 `&midnight=<seconds>` pretends that many seconds are left. Try 3600, 20 and 2.

@@ -35,13 +35,14 @@ uniform float cm_seed;     // @fixed moves the stars, the dunes and the locks
 #define PI  3.14159265
 #define TAU 6.28318531
 #define ON  .004
+#define HALO (.53 * (1. - .12 * cm_build) + .02 * HIT)
 #define N(n) (n + min(iFrame, 0))    // a loop the D3D compiler cannot unroll: unrolled, this file takes twice as long to compile
 
 // what the picture reads: the controller's values, or plain ones when the file is opened without it
 float vLit, vSky, vStorm, vTemple, vShatter, vOpen, vLoop, pWind, pFall, pSwirl, pSpin, pBlow, pLoop;
 float e0, e1, e2, e3, e4, e5, g0, g1, g2, g3, g4, g5;
 float HIT, CEN, FLUX, ENT, CREST, FILL;
-vec3 COAT, DEEP, LIGHT, NEON, GOLD, AMBER, NIGHT;              // linear light
+vec3 HEM, TOPS, COAT, DEEP, LIGHT, NEON, GOLD, AMBER, NIGHT;   // linear light; the fur runs from HEM to TOPS
 
 float band(float i) { i = clamp(i, 0., 5.); return dot(vec3(e0, e1, e2), max(vec3(0), 1. - abs(i - vec3(0, 1, 2)))) + dot(vec3(e3, e4, e5), max(vec3(0), 1. - abs(i - vec3(3, 4, 5)))); }
 float glow(float i) { i = clamp(i, 0., 5.); return dot(vec3(g0, g1, g2), max(vec3(0), 1. - abs(i - vec3(0, 1, 2)))) + dot(vec3(g3, g4, g5), max(vec3(0), 1. - abs(i - vec3(3, 4, 5)))); }
@@ -50,10 +51,13 @@ mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 float h11(float x) { x = fract(x * .1031); x *= x + 33.33; return fract(x * (x + x)); }
 float h12(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec3 h32(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yxz + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }
-float vn(vec2 p) {
+float vn(vec2 p) {                                            // value noise, its four corners hashed together
     vec2 i = floor(p), f = fract(p);
     f *= f * (3. - 2. * f);
-    return mix(mix(h12(i), h12(i + vec2(1, 0)), f.x), mix(h12(i + vec2(0, 1)), h12(i + vec2(1, 1)), f.x), f.y);
+    vec4 a = fract((i.x + vec4(0, 1, 0, 1)) * .1031), b = fract((i.y + vec4(0, 0, 1, 1)) * .1031), d = a * (a + 2. * b + 66.66) + b * 33.33;
+    vec4 h = fract((a + b + 2. * d) * (a + d));
+    vec2 y = mix(h.xy, h.zw, f.y);
+    return mix(y.x, y.y, f.x);
 }
 // One grain per cell, kept inside its cell so no neighbours are needed. `keep` is the share of cells lit.
 float grains(vec2 uv, float keep, float tw) {
@@ -80,8 +84,8 @@ vec3 noMagenta(vec3 c) {
 // T counts tiers down from the collar, nx runs -1..1 across the garment.
 float hang(float i, float s) {                                // how far tier i hangs over the one below, in tiers
     float lock = abs(fract(s * .5 + h11(i * 3.7 + 1.)) - .5) * 2.;
-    float len = .3 + .25 * vn(vec2(s * .9, i * 7.3 + cm_seed * 9.)) + .5 * band(5. - i) + .2 * HIT + .5 * vShatter;
-    return min(len, .96) * (1. - .6 * lock);
+    float len = .2 + .22 * vn(vec2(s * .9, i * 7.3 + cm_seed * 9.)) + .62 * band(5. - i) + .15 * HIT + .5 * vShatter;
+    return min(len, .98) * (1. - .6 * lock);
 }
 struct Lock { float id, v, shade, s; };                       // which tier shows here, root to tip, its shadow, strand coordinate
 Lock lockAt(float T, float nx, float side) {
@@ -90,14 +94,14 @@ Lock lockAt(float T, float nx, float side) {
     float i = floor(T), f = T - i, L = hang(i - 1., s);
     float over = step(f, L) * step(.5, i);
     float own = hang(i, s);
-    return Lock(i - over, over > .5 ? (1. + f) / (1. + L) : f / (1. + own), over > .5 ? 1. : mix(.3, 1., smoothstep(0., .34, f - L * step(.5, i))), s);
+    return Lock(i - over, over > .5 ? (1. + f) / (1. + L) : f / (1. + own), over > .5 ? 1. : mix(.12, 1., smoothstep(0., .42, f - L * step(.5, i))), s);
 }
 vec3 fur(Lock k, float T, float nx, float frost) {
     float v = k.v, s = k.s, g = glow(5. - k.id);
-    float curl = (.25 + .6 * ENT) * sin(v * 4. + k.id * 2. + s * .4);
+    float curl = (.1 + 1.7 * ENT) * sin(v * 4. + k.id * 2. + s * .4);
     float st = vn(vec2(s * 3.1 + 1.4 * curl, v * 2.2 + k.id * 5.)), fine = vn(vec2(s * 10. + 2. * curl, v * 3.5 + k.id * 9.));
     float hair = .55 * st + .45 * fine, shade = k.shade, round_ = .3 + .7 * sqrt(max(0., 1. - nx * nx));
-    vec3 body = COAT, tip = mix(LIGHT, GOLD, .25 + .55 * max(cm_nye, frost));
+    vec3 body = mix(TOPS, HEM, clamp(k.id * .2, 0., 1.)), tip = mix(body * 1.8, LIGHT, .35 + .4 * frost);
 
     if (IS(cm_fur, 1.)) {                                     // tight curls, each a little spiral
         vec2 c = vec2(s * .62, T * 2.7);
@@ -140,14 +144,15 @@ vec3 fur(Lock k, float T, float nx, float frost) {
         shade *= mix(.35, 1., smoothstep(.02, .09, min(e.x, e.y)));
     }
 
-    float l = (.1 + .95 * hair * hair + .12 * hair) * mix(.4, 1.05, v) * shade;
-    float tipW = smoothstep(.5, 1., v);
-    vec3 c = DEEP * .32 * (1. - l) * shade + body * l;
-    c = mix(c, tip * (.12 + 1.05 * hair) * shade, tipW * clamp(.32 + .2 * cm_nye + .38 * g + .3 * frost, 0., .95));
+    float l = (.05 + 1.15 * hair * hair) * mix(.3, 1.1, v) * shade;
+    vec3 c = DEEP * .2 * shade + body * l * (.75 + .9 * g);
+    c = mix(c, tip * (.1 + 1.25 * hair) * shade, smoothstep(.45, 1., v) * clamp(.3 + .15 * cm_nye + .5 * g + .35 * frost, 0., .95));
+    c = mix(c, GOLD * (.15 + 1.1 * hair) * shade, smoothstep(.74, .97, v + .25 * (fine - .5)) * clamp(.12 + .8 * cm_nye, 0., .85));
+    c += body * body * 1.6 * g * g * smoothstep(.2, 1., v) * shade;      // a loud band burns in its own colour
     float sheen = v - .4 - .3 * (st - .5);                    // one highlight across every lock, as real fur has
-    c += LIGHT * exp(-sheen * sheen * (26. + 50. * CREST)) * hair * hair * (.16 + .5 * CREST) * shade;
+    c += LIGHT * exp(-sheen * sheen * (26. + 50. * CREST)) * hair * hair * (.05 + .9 * CREST * CREST) * shade;
     float lamp = T - 5.5 * (1. - CEN);                        // bright sound lights the collar, dark sound the hem
-    c *= .74 + .2 * g + .3 * exp(-lamp * lamp * .3);
+    c *= .6 + .6 * exp(-lamp * lamp * .25);
     return c * round_ * (.3 + .7 * vLit);
 }
 
@@ -159,18 +164,11 @@ float coatWidth(float y) {
     float low = .405 - .06 * smoothstep(.02, -.35, y) + (.13 + .07 * cm_bass) * smoothstep(-.3, -1.15, y);
     return y > .02 ? w : low;
 }
-// Signed distance to the outline of a garment: each tier flares toward its tips, and its own band throws it outward.
-float outline(float across, float w, float T, float side, float reach) {
-    float i = floor(T), f = T - i, L = step(.5, i) * (.3 + .4 * band(6. - i)), over = step(f, L);
-    float v = over > .5 ? (1. + f) / (1. + L) : f / 1.4;
-    float puff = (.014 + .085 * band(5. - i + over) + .04 * HIT + .11 * vShatter) * reach;
-    return abs(across) - w - puff * v - .035 * reach * (vn(vec2(T * 9. + 2. * sin(pWind + T), sign(across) * 5. + side * 3. + 20.)) - .35);
-}
 vec3 weave(float nx, float T, float side, float frost) {
     Lock k = lockAt(T, nx, side);
     float tier = 5. - k.id;
     vec3 c = fur(k, T, nx, frost);
-    c += mix(NEON, GOLD, cm_nye * .55) * pow(abs(nx), 6.) * (.2 + .22 * glow(tier)) * (.5 + .5 * k.v);
+    c += mix(mix(LIGHT, NEON, .35), GOLD, cm_nye * .7) * pow(abs(nx), 14.) * (.16 + .3 * glow(tier)) * (.3 + .7 * k.v);
     float run = T - cm_ring * 9.;                             // the kick runs down the coat as a ring of light
     c += mix(NEON, GOLD, .5) * exp(-run * run * 2.6) * smoothstep(.75, .05, cm_ring) * .42 * (.3 + .7 * k.v);
     // sequins in the fur, for the hats
@@ -315,11 +313,19 @@ void head(inout vec3 c, inout float a, vec2 h) {              // h: from the mid
 }
 
 // ── HALO ─────────────────────────────────────────────────────────────────────────────────
-vec3 hand(vec2 p, float turn, float len, float wid, vec3 tint) {
-    vec2 d = vec2(sin(turn * TAU), cos(turn * TAU));
-    float al = dot(p, d), ac = abs(dot(p, vec2(d.y, -d.x))), w = wid * (1. - .55 * smoothstep(.2, len, al));
-    float on = smoothstep(.005, -.005, max(ac - w, max(.16 - al, al - len)));
-    return tint * (on * 1.5 + exp(-max(ac - w, 0.) * 50.) * smoothstep(len + .05, len - .05, al) * smoothstep(.1, .25, al) * .3);
+// The time rides the rim, in front of everything: a big gem for the hour, a small bright one for the minute, a spark for the second.
+// A short hand points to each from inside. At midnight they meet at the top.
+vec3 timeGems(vec2 p) {
+    vec3 c = vec3(0), metal = mix(NEON, GOLD, .35 + .6 * cm_nye);
+    if (cm_on < .5) return c;
+    for (int i = 0; i < N(3); i++) {
+        float turn = (i < 1 ? cm_hh : i < 2 ? cm_mm : cm_ss) * TAU, size = i < 1 ? .05 : i < 2 ? .034 : .012;
+        vec2 q = p * rot(turn) - vec2(0., HALO);             // y now points outward along this hand
+        float gem = abs(q.x) * 1.15 + abs(q.y) - size, facet = .55 + .45 * step(0., q.x) * step(q.y, 0.) + .35 * step(q.x, 0.) * step(0., q.y);
+        float stem = max(abs(q.x) - .006 * (1.8 - float(i)), max(q.y, -q.y - (i < 1 ? .13 : .2)));
+        c += (i < 1 ? metal : mix(metal, vec3(1), .55)) * (smoothstep(.006, -.006, gem) * facet * 1.9 + smoothstep(.004, -.003, stem) * .8 + .3 * exp(-max(gem, 0.) * 26.) * (1. + cm_kick));
+    }
+    return c * (.55 + .45 * cm_nye);
 }
 float glyph(vec2 id, vec2 f) {
     vec3 h = h32(id);
@@ -329,10 +335,10 @@ float glyph(vec2 id, vec2 f) {
     return min(d, h.z < .33 ? abs(length(f - vec2(0., .12)) - .15) : h.z < .66 ? abs(f.x + abs(f.y) - .28) : abs(f.x * .8 + f.y - .2) + max(-f.y - .1, 0.));
 }
 vec3 halo(vec2 p) {
-    float R = .47 * (1. - .12 * cm_build) + .02 * HIT, r = length(p), a = atan(p.x, p.y) / TAU;     // clockwise from the top, as a clock
+    float R = HALO, r = length(p), a = atan(p.x, p.y) / TAU;     // clockwise from the top, as a clock
     vec3 metal = mix(NEON, GOLD, .25 + .7 * cm_nye);
     float power = .5 + .5 * cm_nye;
-    vec3 c = metal * exp(-abs(r - R) * (9. - 4. * cm_spread)) * (.14 + .16 * g3) + mix(NIGHT, NEON, .5) * exp(-r * 2.6) * .22;
+    vec3 c = metal * (exp(-abs(r - R) * (18. - 13. * cm_spread)) * (.1 + .14 * g3) + .5 * cm_kurt * exp(-abs(r - R) * 60.)) + mix(NIGHT, NEON, .4) * exp(-r * 2.6) * .1;
     if (cm_halo < .5 || cm_nye > .5) {
         float m60 = abs(fract(a * 60. + .5) - .5) / 60. * TAU * r, m12 = abs(fract(a * 12. + .5) - .5) / 12. * TAU * r;
         float ring = smoothstep(.007, .001, abs(r - R)) + .6 * smoothstep(.005, .001, abs(r - R + .085));
@@ -362,11 +368,8 @@ vec3 halo(vec2 p) {
     }
     if (IS(cm_halo, 4.)) {                                    // a crescent, lying on its back
         float m = disc(p, R) * (1. - disc(p - vec2(0., .13 - .03 * cm_bass), R * .9));
-        c += mix(GOLD, vec3(1), .2) * m * (.75 + .3 * vn(p * 14.)) + GOLD * exp(-max(r - R, 0.) * 14.) * .15 * step(p.y, .1);
+        c += mix(GOLD, vec3(1), .2) * m * (.75 + .3 * vn(p * 14.));
     }
-    for (int i = 0; i < N(2); i++) c += hand(p, i < 1 ? cm_hh : cm_mm, R * (i < 1 ? .74 : .97), i < 1 ? .016 : .010, metal) * power;
-    vec2 sd = vec2(sin(cm_ss * TAU), cos(cm_ss * TAU)) * R;
-    c += GOLD * smoothstep(.02, .008, length(p - sd)) * 1.3 * power;
     float at = abs(fract(a - cm_melody + .5) - .5);           // the melody is a gem riding the rim
     vec2 gem = vec2(at * TAU * r, r - R);
     c += mix(NEON, vec3(1), .5) * (smoothstep(.036, .02, abs(gem.x) + abs(gem.y)) * 1.5 + .35 * exp(-length(gem) * 16.)) * smoothstep(.0, .25, cm_loud + .1);
@@ -391,7 +394,7 @@ vec3 sky(vec2 p) {
     float veil = sin(p.x * 1.7 + p.y * 2.3 + sin(p.y * 1.9 + pWind * .11) * 1.4);
     c += mix(NIGHT, NEON, .5 + .5 * veil) * .045 * smoothstep(-1., 1., veil);
     vec2 far = floor(cm_seed * vec2(37., 53.));
-    float st = dust(p * 12. + 40. + far, 1.83, .3 + .1 * cm_roll, pWind * 3.);
+    float st = dust((p + .06 * sin(p.yx * 7.)) * 15. + 40. + far, 1.83, .1 + .25 * cm_roll, pWind * 3.);
     c += st * (.25 + .9 * e5) * mix(vec3(1), NEON, .4) * smoothstep(-.1, .5, y);
 
     if (cm_sky < .5) {                                        // desert
@@ -500,22 +503,17 @@ vec3 shatter(vec2 p) {                                        // sand and shards
 }
 
 // ── NUMERALS ─────────────────────────────────────────────────────────────────────────────
-float digit(vec2 p, int n) {                                  // about 1 wide and 2 tall, centred
-    int m = n == 0 ? 63 : n == 1 ? 6 : n == 2 ? 91 : n == 3 ? 79 : n == 4 ? 102 : n == 5 ? 109 : n == 6 ? 125 : n == 7 ? 7 : n == 8 ? 127 : 111;
+const int LIT[10] = int[10](63, 6, 91, 79, 102, 109, 125, 7, 127, 111);
+const vec4 BAR[7] = vec4[7](vec4(-.43, 1, .43, 1), vec4(.5, .93, .5, .07), vec4(.5, -.07, .5, -.93), vec4(-.43, -1, .43, -1), vec4(-.5, -.07, -.5, -.93), vec4(-.5, .93, -.5, .07), vec4(-.43, 0, .43, 0));
+float number(vec2 p, int n, int places) {                     // digits about 1 wide and 2 tall, centred
     float d = 9.;
-    const float g = .07;
-    if ((m & 1) > 0)  d = min(d, seg(p, vec2(-.5 + g, 1.), vec2(.5 - g, 1.)));
-    if ((m & 2) > 0)  d = min(d, seg(p, vec2(.5, 1. - g), vec2(.5, g)));
-    if ((m & 4) > 0)  d = min(d, seg(p, vec2(.5, -g), vec2(.5, -1. + g)));
-    if ((m & 8) > 0)  d = min(d, seg(p, vec2(-.5 + g, -1.), vec2(.5 - g, -1.)));
-    if ((m & 16) > 0) d = min(d, seg(p, vec2(-.5, -g), vec2(-.5, -1. + g)));
-    if ((m & 32) > 0) d = min(d, seg(p, vec2(-.5, 1. - g), vec2(-.5, g)));
-    if ((m & 64) > 0) d = min(d, seg(p, vec2(-.5 + g, 0.), vec2(.5 - g, 0.)));
-    return d;
-}
-float number(vec2 p, int n, int places) {
-    float d = 9.;
-    for (int i = 0; i < N(places); i++) { d = min(d, digit(p - vec2((float(places - 1) * .5 - float(i)) * 1.6, 0.), n % 10)); n /= 10; }
+    if (n == 1) p.x += .5;                                    // a 1 is only the right edge of its box
+    for (int i = 0; i < N(places); i++) {
+        vec2 q = p - vec2((float(places - 1) * .5 - float(i)) * 1.6, 0.);
+        int lit = LIT[n % 10];
+        n /= 10;
+        for (int j = 0; j < N(7); j++) if (((lit >> j) & 1) > 0) d = min(d, seg(q, BAR[j].xy, BAR[j].zw));
+    }
     return d;
 }
 vec3 numerals(vec3 c, vec2 p, float d, float w, float lift) {
@@ -534,6 +532,15 @@ vec3 prevAt(vec2 uv) {                                        // the buffer is N
     return c * (-log(1. - min(m, .985)) / 1.35) / m;
 }
 
+void oklch4(vec4 L, vec4 C, vec4 h, out vec4 r, out vec4 g, out vec4 b) {   // four colours at once, to linear light
+    vec4 A = C * cos(h), B = C * sin(h);
+    vec4 l = L + .3963377774 * A + .2158037573 * B, m = L - .1055613458 * A - .0638541728 * B, s = L - .0894841775 * A - 1.2914855480 * B;
+    l *= l * l; m *= m * m; s *= s * s;
+    r = max(4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, 0.);
+    g = max(-1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, 0.);
+    b = max(-.0041960863 * l - .7034186147 * m + 1.7076147010 * s, 0.);
+}
+
 void readInputs() {
     bool on = cm_on > .5;
     vLit = on ? cm_vLit : 1.; vSky = on ? cm_vSky : .9; vOpen = on ? cm_vOpen : .5;
@@ -546,13 +553,13 @@ void readInputs() {
     HIT = clamp(max(onsetKick, cm_kick), 0., 1.);
     CEN = on ? cm_cen : .5; FLUX = on ? cm_flux : .3; ENT = on ? cm_ent : .4; CREST = on ? cm_crest : .4; FILL = on ? cm_fill : .55;
     float hA = on ? cm_hA : 4.95, hB = on ? cm_hB : 3.5, hS = on ? cm_hS : 1.45;
-    COAT  = max(oklch2rgb(vec3(.60, .20, hA)), 0.);
-    DEEP  = max(oklch2rgb(vec3(.36, .15, hA)), 0.);
-    LIGHT = max(oklch2rgb(vec3(.84, .10, hA - .15)), 0.);
-    NEON  = max(oklch2rgb(vec3(.80, .155, hB)), 0.);
-    NIGHT = max(oklch2rgb(vec3(.58, .2, mix(hB, 5.05, .75))), 0.);
-    GOLD  = max(oklch2rgb(vec3(.87, .15, hS + .06)), 0.);
-    AMBER = max(oklch2rgb(vec3(.72, .17, hS - .33)), 0.);
+    float dir = hA > 2.9 ? 1. : -1.;                          // hue steps up the coat, away from magenta on either side
+    vec4 r, g, b;
+    oklch4(vec4(.56, .36, .86, .80), vec4(.215, .15, .09, .155), vec4(clamp(hA + .3 * dir, .4, 5.25), hA, hA - .3 * dir, hB), r, g, b);
+    HEM = vec3(r.x, g.x, b.x); DEEP = vec3(r.y, g.y, b.y); LIGHT = vec3(r.z, g.z, b.z); NEON = vec3(r.w, g.w, b.w);
+    oklch4(vec4(.68, .58, .87, .72), vec4(.17, .2, .15, .17), vec4(hA - .75 * dir, mix(hB, 5.05, .75), hS + .06, hS - .33), r, g, b);
+    TOPS = vec3(r.x, g.x, b.x); NIGHT = vec3(r.y, g.y, b.y); GOLD = vec3(r.z, g.z, b.z); AMBER = vec3(r.w, g.w, b.w);
+    COAT = mix(HEM, TOPS, .35);
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
@@ -575,46 +582,58 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float side = q.x < 0. ? 0. : 1.;
     vec2 m = vec2(abs(q.x), q.y);
 
-    // every outline first: the fur is shaded once, for whichever garment is on top here
-    float bodyD = max(outline(q.x, max(coatWidth(min(q.y, TOP)), .02), (TOP - yd) / TIER, 0., 1.), max(q.y - TOP - .03, -1.16 - .05 * e0 - .05 * vn(vec2(q.x * 40., 3.)) - q.y));
+    // The garments from the bottom up: coat, sleeves, shawl collar. One loop finds which is on top, then the fur is shaded once.
     vec2 sA = vec2(.335, .2), sB = vec2(.47 + .03 * HIT, -.4 + .03 * cm_build + .035 * onsetSnare), ba = sB - sA, pa = m - sA;
-    float al = dot(pa, ba) / dot(ba, ba), ac = (pa.x * ba.y - pa.y * ba.x) / length(ba), armT = .7 + max(al, 0.) * 2.9;
-    float armW = max(mix(.098, .118, clamp(al, 0., 1.)) * sqrt(max(0., 1. - pow(max(-al / .35, 0.), 2.))), .01);
-    float armD = max(outline(ac, armW, armT, 2. + side, .62), max(al - 1.13 + .05 * vn(vec2(ac * 60., side * 7.)), -.35 - al) * .6);
-    vec2 cA = vec2(.2, .44), cb = vec2(-.182, -.54), cp = m - cA;
-    float cl = dot(cp, cb) / dot(cb, cb), cc = -(cp.x * cb.y - cp.y * cb.x) / length(cb) - .055, clip_ = max(max((cl - 1.) / .12, -cl / .25), 0.);
-    float collarW = max(mix(.088, .05, clamp(cl, 0., 1.)) * sqrt(max(0., 1. - clip_ * clip_)), .008);
-    float collarD = max(outline(cc, collarW, clamp(cl, 0., .99), 5. + side, .8), (clip_ - 1.) * .1);
-
-    float top = collarD < .006 ? 3. : armD < .006 ? 2. : bodyD < .006 ? 1. : 0., cov = smoothstep(.006, -.006, top > 2.5 ? collarD : top > 1.5 ? armD : bodyD);
+    float al = dot(pa, ba) / dot(ba, ba), ac = (pa.x * ba.y - pa.y * ba.x) / length(ba), rag = vn(q * 40.);
+    float frizz = (.03 + .11 * cm_rough) * (rag - .35);       // a rough sound ruffles the whole edge
+    float armW = mix(.1, .125, clamp(al, 0., 1.)) * sqrt(max(0., 1. - pow(max(-al / .35, 0.), 2.))) + .001;
+    float vee = mix(.0, .155, smoothstep(-.14, .42, q.y)), fold = .012 + .2 * smoothstep(-.19, .28, q.y);
     vec3 cloth = vec3(0);
-    if (top > .5) {
-        float across = top > 2.5 ? cc / (collarW + .03) : top > 1.5 ? ac / (armW + .03) : q.x / (coatWidth(q.y) + .04);
-        cloth = weave(clamp(across, -1., 1.), top > 2.5 ? clamp(cl, 0., .99) : top > 1.5 ? armT : (TOP - yd) / TIER, top > 2.5 ? 5. + side : top > 1.5 ? 2. + side : 0., top > 2.5 ? .9 : top > 1.5 ? smoothstep(.8, .95, al) : 0.);
-        cloth *= top > 2.5 ? 1.12 : top > 1.5 ? mix(.72, 1., smoothstep(-.1, .35, al + .6 * ac / .12)) : smoothstep(-.02, .07, min(armD, collarD)) * .6 + .4;
+    float bodyD = 9., topD = 9., T = 0., acrossT = 0., own = 0., shade = 1.;
+    for (int g = 0; g < N(3); g++) {
+        float t, x, w, end;
+        if (g < 1) { t = (TOP - yd) / TIER; x = q.x; w = max(coatWidth(min(q.y, TOP)), .02); end = max(q.y - TOP - .03, -1.16 - .05 * e0 - .05 * rag - q.y); }
+        else if (g < 2) { t = .7 + max(al, 0.) * 2.9; x = ac; w = armW; end = max(al - 1.13 + .05 * rag, -.35 - al) * .6; }
+        else { t = clamp((m.x - vee) / fold, 0., .99); x = m.x - vee - .5 * fold; w = .5 * fold; end = max(q.y - .5 + 2.6 * (m.x - .15) * (m.x - .15), (-.15 - q.y) * .7 + .9 * m.x * m.x + .35 * (m.x - .03)); }
+        float i = floor(t), f = t - i, up = step(.5, i) * step(f, .3), v = (f + up) / 1.3;
+        if (g > 1) { v = step(0., x); up = i = 0.; }
+        float puff = (.014 + .13 * band(5. - i + up) + .04 * HIT + .11 * vShatter + frizz) * v * (g < 1 ? 1. : .6), d = max(abs(x) - w - puff, end);
+        if (g > 1) t = clamp((m.x - vee) / (fold + puff), 0., .99);
+        if (g < 1) bodyD = d;
+        shade *= g > 0 ? mix(.35, 1., smoothstep(-.02, .09, d)) : 1.;       // the shadow each one throws on what is under it
+        if (d < .006) { topD = d; T = t; own = float(g); acrossT = g > 1 ? q.y * 3. - .6 : x / (w + max(puff, .01)); shade = 1.; }
+    }
+    if (topD < 1.) {
+        cloth = weave(clamp(acrossT, -1., 1.), T, own < .5 ? 0. : own * 3. + side, own > 1.5 ? 1. : own > .5 ? smoothstep(.8, .95, al) : 0.) * shade;
+        cloth *= own > 1.5 ? 1.35 : own > .5 ? mix(.7, 1., smoothstep(-.1, .35, al + .6 * ac / .12)) : 1.;
     }
 
     // boots, the coat, what the opening shows, the neck and the fists, then sleeve or collar over them
-    float boot = length((m - vec2(.15 + .01 * side, -1.27)) * vec2(1., 1.5)) - .1;
-    over(c, a, DEEP * .1 + NEON * exp(-abs(boot) * 60.) * .25, smoothstep(.006, -.006, boot));
-    over(c, a, top < 1.5 ? cloth : DEEP * .1, smoothstep(.006, -.006, bodyD));
+    vec2 bt = m - vec2(.15, -1.24);
+    float boot = max(min(max(abs(bt.x) - .07, abs(bt.y - .05) - .1), length(bt * vec2(.72, 1.25) - vec2(.02, -.055)) - .075), -bt.y - .1);
+    over(c, a, DEEP * .1 + COAT * .35 * smoothstep(.075, 0., length((bt - vec2(.05, -.04)) * vec2(.8, 1.3))) + LIGHT * .18 * exp(-pow((bt.x + .035) * 55., 2.)) * smoothstep(-.06, .05, bt.y) + NEON * .1 * exp(-abs(boot) * 90.), smoothstep(.006, -.006, boot));
+    over(c, a, own < .5 ? cloth : DEEP * .05, smoothstep(.006, -.006, bodyD));
     // a V at the neck, and a slit to the hem that the story opens
-    float vee = mix(.012, .2, clamp((q.y + .1) / .5, 0., 1.)), slit = clamp((-.02 - q.y) / 1.08, 0., 1.);
+    float slit = clamp((-.02 - q.y) / 1.08, 0., 1.);
     float gape = max(vee * step(-.1, q.y), .006 + vOpen * (.235 + .02 * cm_bass) * pow(max(sin(PI * slit), 0.), .7) * step(q.y, .0));
     float od = m.x - gape;
-    if (top < 1.5 && q.y < .45 && q.y > -1.16) {
-        if (od < 0.) {
-            vec3 in_ = lining(q, od);                         // the chest in the dark of the collar, lit from below
-            in_ = mix(in_, DEEP * .07 + mix(AMBER, NEON, .35) * .16 * exp(-abs(q.y - .02) * 7.) * (.6 + .6 * g1), smoothstep(-.1, .16, q.y));
-            over(c, a, in_, smoothstep(0., -.006, od));
+    if (own < 1.5 && q.y < .5 && q.y > -1.16) {
+        float chest = smoothstep(-.1, .1, q.y);
+        if (od < 0.) {                                        // the chest and the neck in the dark of the collar, lit from below and from the sides
+            vec3 in_ = vec3(0);
+            if (chest < 1.) in_ = lining(q, od);
+            float neckW = .058 + .5 * pow(max(.36 - q.y, 0.), 2.), neck = smoothstep(.01, -.01, m.x - neckW) * smoothstep(.12, .3, q.y);
+            vec3 skin = DEEP * .07 + mix(NEON, GOLD, .4) * .1 * smoothstep(.4, 1., m.x / neckW) + AMBER * .09 * smoothstep(.5, .1, q.y) * (1. - .6 * m.x / neckW);
+            vec3 shirt = DEEP * (.05 + .1 * smoothstep(.0, .15, m.x)) + mix(AMBER, NEON, .35) * .14 * exp(-abs(q.y - .02) * 7.) * (.6 + .6 * g1);
+            over(c, a, mix(in_, mix(shirt, skin, neck), chest), smoothstep(0., -.006, od));
         }
         c += mix(GOLD, NEON, .2) * exp(-abs(od) * 90.) * step(q.y, -.02) * (.25 + .55 * vOpen) * a;   // gold piping
     }
-    over(c, a, DEEP * .06 + AMBER * .05, smoothstep(.006, -.006, max(abs(q.x) - .062, abs(q.y - .42) - .1)));
-    vec2 fist = sB + ba * .2;
-    float fd = length((m - fist) * vec2(1., 1.1)) - .058;
-    over(c, a, DEEP * .09 + mix(NEON, GOLD, .3) * exp(-abs(fd) * 55.) * .45, smoothstep(.006, -.006, fd));
-    if (top > 1.5) over(c, a, cloth, cov);
+    vec2 fist = sB + ba * .17, fv = (m - fist) * rot(-.22);
+    float fd = length(fv * vec2(1., .92)) - .064 - .004 * sin(fv.x * 110.) * step(fv.y, 0.);              // filled, knuckles down
+    vec3 glove = mix(DEEP * .12, mix(COAT, LIGHT, .3) * .4, smoothstep(.09, -.02, length(fv - vec2(.018, .012)))) * (.7 + .3 * smoothstep(-.9, .2, cos(fv.x * 110.) + step(-.005, fv.y) * 2.));
+    over(c, a, glove + mix(NEON, GOLD, .3) * exp(-abs(fd) * 70.) * .25, smoothstep(.006, -.006, fd));
+    if (own > .5) over(c, a, cloth, smoothstep(.006, -.006, topD));
     head(c, a, h);
 
     // trim
@@ -653,16 +672,17 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         bg += halo(hp);
         bg *= 1. - .55 * exp(-max(length((p - vec2(0., -.35)) * vec2(1., .5)) - .42, 0.) * 9.);      // the figure stands clear of it
     }
-    vec3 o = mix(bg, c, a);
+    vec3 o = mix(bg, c, a) + timeGems(p - vec2(0., .62));
 
     // in front: sparks off the cuffs and the collar on a snare, grains in the storm, bubbles and confetti for the new year
     vec2 cuff = m - fist, neckP = q - vec2(0., .3);
-    float sr = .05 + .34 * (1. - onsetSnare), out1 = length(cuff), out2 = length(neckP);
-    vec2 sk = vec2(atan(cuff.y, cuff.x) * 4.5, 3.) , sk2 = vec2(atan(neckP.y, neckP.x) * 7., 8.);
+    float sr = .07 + .2 * (1. - onsetSnare), out1 = length(cuff), out2 = length(neckP);
+    vec2 sk = vec2(atan(cuff.y, cuff.x) * 5.5, 3.), sk2 = vec2(atan(neckP.y, neckP.x) * 9., 8.);
     float hitN = floor(onsetSnareAge > 9.9 ? 0. : iTime - onsetSnareAge);
-    float spark = smoothstep(.34, .05, abs(fract(sk.x) - .5)) * step(.3, h12(vec2(floor(sk.x), hitN))) * exp(-pow((out1 - sr) * 22., 2.));
-    spark += smoothstep(.34, .05, abs(fract(sk2.x) - .5)) * step(.4, h12(vec2(floor(sk2.x), hitN + 9.))) * exp(-pow((out2 - .12 - sr * 1.1) * 18., 2.));
-    o += mix(GOLD, vec3(1), .25) * spark * onsetSnare * 2.2;
+    float h1 = h12(vec2(floor(sk.x), hitN)), h2 = h12(vec2(floor(sk2.x), hitN + 9.));
+    float spark = smoothstep(.2, .02, abs(fract(sk.x) - .5)) * step(.3, h1) * exp(-pow((out1 - sr * (.5 + h1)) * 24., 2.));
+    spark += smoothstep(.2, .02, abs(fract(sk2.x) - .5)) * step(.5, h2) * exp(-pow((out2 - .2 - sr * h2) * 24., 2.));
+    o += mix(GOLD, vec3(1), .25) * spark * onsetSnare * 3.;
     if (vStorm > ON) {
         vec2 g = vec2(atan(q.x, q.y + .3) * 5. + 2. / (length(q) + .3) - pSwirl * 1.3, log(length(q + vec2(0., .3)) + .1) * 7. - pSwirl * 1.1);
         o += GOLD * dust(g * 1.5, 1.93, .4, pSwirl * 8.) * vStorm * (.5 + .8 * e4);
