@@ -17,6 +17,8 @@
 // swing around its usual level. So do two fast palette jumps (melody and flux), which pushed large
 // areas in and out of red. Glow, the other colour terms and the slow phases keep their full reaction.
 #define CALM(v, usual) mix(usual, v, 0.10)
+// Ring spacing moves every band at once, the outer ones furthest, so it stays almost still.
+#define STILL(v, usual) mix(usual, v, 0.02)
 
 const float baseSize = 0.75;
 const float baseOffc = 1.05;
@@ -176,7 +178,7 @@ uniform float spectralRolloffNormalized; // high-freq cutoff → outer reach
 
 // TEXTURE FAMILY → DETAIL / SPARKLE / EDGE. Transients/grit set fine structure (below + IRIDESCENCE/EDGE_GLOW).
 // SHAPE FAMILY (NEW): spectral SPREAD/ROLLOFF → ring spacing & outer reach (how wide the spectrum = how far the structure spreads).
-#define RIPPLE_FREQ (10.0 + knob_4 * 16.0 + ZOOM_DEEP * 32.0 + CALM(waveletBand4Spring, 0.5) * 8.0 + CALM(spectralRoughnessSmooth, 0.4) * 6.0 + CALM(spectralSpreadNormalized - 0.5, 0.0) * 8.0 * MOD_SPREAD * quietGate) // spread = ring spacing
+#define RIPPLE_FREQ (10.0 + knob_4 * 16.0 + ZOOM_DEEP * 32.0 + STILL(waveletBand4Spring, 0.5) * 8.0 + STILL(spectralRoughnessSmooth, 0.4) * 6.0 + STILL(spectralSpreadNormalized - 0.5, 0.0) * 8.0 * MOD_SPREAD * quietGate) // spread = ring spacing
 #define RING_REACH  (1.0 + CALM(spectralRolloffNormalized - 0.5, 0.0) * 0.18 * MOD_REACH * quietGate)  // rolloff = how far the iris reaches outward
 #define SUB_LEAN    ((waveletTiltNormalized - 0.5) * 0.25 * MOD_TILT * quietGate)            // bass↔treble lean tints the hue
 #define TWIST (knob_19 * 3.14159 + ZOOM_DEEP * 1.6)  // STATIC twist (knob only) — NO audio, so the petals never rock back. Audio drives SHAPE, not this rotation.
