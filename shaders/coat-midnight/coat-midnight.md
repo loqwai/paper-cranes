@@ -72,7 +72,7 @@ An act lasts about 24 seconds, and a drop takes you to the next one in a second 
 | rolloff, spread | `cm_roll`, `cm_spread` | more stars, wider halo glow |
 | steady rise (slope times rSquared) | `cm_build` | the halo tightens and the coat lifts |
 | bass and energy | `cm_pFly` | how fast we fly: slow in a breakdown, never still, never back |
-| wobbling bass | `cm_wub`, `cm_bend` | the gates, the dunes and the storm bend with the wobble |
+| wobbling bass | `cm_wub` | the gates, the dunes and the storm bend with the wobble |
 | drop | `cm_burst`, `cm_rush` | a wave bends the picture outward, the flight rushes and lands in the next act |
 
 Light hits are at least 0.42 s apart, so the picture stays under three flashes a second. Shape follows every hit.
