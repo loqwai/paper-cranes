@@ -510,7 +510,7 @@ QUEUES["clit-set"] = Array.from({ length: 200 }, (_, i) => ({
 // New Year Coat: 2cb.pw/nye is the whole story, 2cb.pw/nye/1 and up are the numbered coats. The list is
 // built here and not fetched, so the page still writes on bad signal. COATS is the count in
 // shaders/coat-midnight/nfc-variants.json (scripts/nfc/coat-midnight-stickers.test.js checks it).
-const COATS = 0
+const COATS = 18
 QUEUES.nye = Array.from({ length: COATS + 1 }, (_, n) => ({
   n, name: n ? `nye-${n}` : "nye", url: "https://2cb.pw/nye" + (n ? `/${n}` : ""), color: "nye", pic: `/nfc/nye/${n}.jpg`,
 }))

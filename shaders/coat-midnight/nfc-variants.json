@@ -1,0 +1,529 @@
+[
+ {
+  "n": 0,
+  "name": "nye",
+  "title": "New Year Coat",
+  "shader": "coat-midnight/1",
+  "short": "https://2cb.pw/nye",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true"
+ },
+ {
+  "n": 1,
+  "name": "nye-1",
+  "title": "Sapphire Hood",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Sapphire",
+   "hair": 4,
+   "fur": 2,
+   "trim": 4,
+   "sky": 1,
+   "halo": 3,
+   "lining": 0
+  },
+  "params": {
+   "cm_a": 4.5,
+   "cm_b": 3.1,
+   "cm_s": 1.5,
+   "cm_start": 1.05,
+   "cm_seed": 0.616,
+   "cm_hair": 4,
+   "cm_fur": 2,
+   "cm_trim": 4,
+   "cm_sky": 1,
+   "cm_halo": 3
+  },
+  "short": "https://2cb.pw/nye/1",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=4.5&cm_b=3.1&cm_s=1.5&cm_start=1.05&cm_seed=0.616&cm_hair=4&cm_fur=2&cm_trim=4&cm_sky=1&cm_halo=3"
+ },
+ {
+  "n": 2,
+  "name": "nye-2",
+  "title": "Champagne Mane",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Champagne",
+   "hair": 2,
+   "fur": 4,
+   "trim": 1,
+   "sky": 3,
+   "halo": 1,
+   "lining": 1
+  },
+  "params": {
+   "cm_a": 1.5,
+   "cm_b": 4.8,
+   "cm_s": 1.5,
+   "cm_start": 0.6,
+   "cm_seed": 0.241,
+   "cm_hair": 2,
+   "cm_fur": 4,
+   "cm_trim": 1,
+   "cm_sky": 3,
+   "cm_halo": 1,
+   "cm_lining": 1
+  },
+  "short": "https://2cb.pw/nye/2",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=1.5&cm_b=4.8&cm_s=1.5&cm_start=0.6&cm_seed=0.241&cm_hair=2&cm_fur=4&cm_trim=1&cm_sky=3&cm_halo=1&cm_lining=1"
+ },
+ {
+  "n": 3,
+  "name": "nye-3",
+  "title": "Amethyst Spikes",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Amethyst",
+   "hair": 3,
+   "fur": 3,
+   "trim": 3,
+   "sky": 2,
+   "halo": 4,
+   "lining": 3
+  },
+  "params": {
+   "cm_a": 5.15,
+   "cm_b": 1.15,
+   "cm_s": 1.75,
+   "cm_start": 0.85,
+   "cm_seed": 0.847,
+   "cm_hair": 3,
+   "cm_fur": 3,
+   "cm_trim": 3,
+   "cm_sky": 2,
+   "cm_halo": 4,
+   "cm_lining": 3
+  },
+  "short": "https://2cb.pw/nye/3",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=5.15&cm_b=1.15&cm_s=1.75&cm_start=0.85&cm_seed=0.847&cm_hair=3&cm_fur=3&cm_trim=3&cm_sky=2&cm_halo=4&cm_lining=3"
+ },
+ {
+  "n": 4,
+  "name": "nye-4",
+  "title": "Lagoon Crown",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Lagoon",
+   "hair": 5,
+   "fur": 1,
+   "trim": 2,
+   "sky": 4,
+   "halo": 0,
+   "lining": 2
+  },
+  "params": {
+   "cm_a": 3.75,
+   "cm_b": 1.1,
+   "cm_s": 1.3,
+   "cm_start": 2.05,
+   "cm_seed": 0.473,
+   "cm_hair": 5,
+   "cm_fur": 1,
+   "cm_trim": 2,
+   "cm_sky": 4,
+   "cm_lining": 2
+  },
+  "short": "https://2cb.pw/nye/4",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=3.75&cm_b=1.1&cm_s=1.3&cm_start=2.05&cm_seed=0.473&cm_hair=5&cm_fur=1&cm_trim=2&cm_sky=4&cm_lining=2"
+ },
+ {
+  "n": 5,
+  "name": "nye-5",
+  "title": "Ember Curls",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Ember",
+   "hair": 0,
+   "fur": 0,
+   "trim": 0,
+   "sky": 0,
+   "halo": 2,
+   "lining": 0
+  },
+  "params": {
+   "cm_a": 0.85,
+   "cm_b": 4.4,
+   "cm_s": 1.4,
+   "cm_start": 0.85,
+   "cm_seed": 0.098,
+   "cm_halo": 2
+  },
+  "short": "https://2cb.pw/nye/5",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=0.85&cm_b=4.4&cm_s=1.4&cm_start=0.85&cm_seed=0.098&cm_halo=2"
+ },
+ {
+  "n": 6,
+  "name": "nye-6",
+  "title": "Jade Top Hat",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Jade",
+   "hair": 1,
+   "fur": 5,
+   "trim": 1,
+   "sky": 5,
+   "halo": 3,
+   "lining": 4
+  },
+  "params": {
+   "cm_a": 3,
+   "cm_b": 4.4,
+   "cm_s": 1.2,
+   "cm_start": 3.05,
+   "cm_seed": 0.704,
+   "cm_hair": 1,
+   "cm_fur": 5,
+   "cm_trim": 1,
+   "cm_sky": 5,
+   "cm_halo": 3,
+   "cm_lining": 4
+  },
+  "short": "https://2cb.pw/nye/6",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=3&cm_b=4.4&cm_s=1.2&cm_start=3.05&cm_seed=0.704&cm_hair=1&cm_fur=5&cm_trim=1&cm_sky=5&cm_halo=3&cm_lining=4"
+ },
+ {
+  "n": 7,
+  "name": "nye-7",
+  "title": "Emerald Top Hat",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Emerald",
+   "hair": 1,
+   "fur": 5,
+   "trim": 4,
+   "sky": 3,
+   "halo": 4,
+   "lining": 3
+  },
+  "params": {
+   "cm_a": 2.7,
+   "cm_b": 3.4,
+   "cm_s": 1.55,
+   "cm_start": 1.05,
+   "cm_seed": 0.33,
+   "cm_hair": 1,
+   "cm_fur": 5,
+   "cm_trim": 4,
+   "cm_sky": 3,
+   "cm_halo": 4,
+   "cm_lining": 3
+  },
+  "short": "https://2cb.pw/nye/7",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=2.7&cm_b=3.4&cm_s=1.55&cm_start=1.05&cm_seed=0.33&cm_hair=1&cm_fur=5&cm_trim=4&cm_sky=3&cm_halo=4&cm_lining=3"
+ },
+ {
+  "n": 8,
+  "name": "nye-8",
+  "title": "Peacock Spikes",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Peacock",
+   "hair": 3,
+   "fur": 1,
+   "trim": 0,
+   "sky": 4,
+   "halo": 1,
+   "lining": 4
+  },
+  "params": {
+   "cm_a": 3.4,
+   "cm_b": 5.1,
+   "cm_s": 1.3,
+   "cm_start": 5,
+   "cm_seed": 0.935,
+   "cm_hair": 3,
+   "cm_fur": 1,
+   "cm_sky": 4,
+   "cm_halo": 1,
+   "cm_lining": 4
+  },
+  "short": "https://2cb.pw/nye/8",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=3.4&cm_b=5.1&cm_s=1.3&cm_start=5&cm_seed=0.935&cm_hair=3&cm_fur=1&cm_sky=4&cm_halo=1&cm_lining=4"
+ },
+ {
+  "n": 9,
+  "name": "nye-9",
+  "title": "Velvet Mane",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Velvet",
+   "hair": 2,
+   "fur": 4,
+   "trim": 3,
+   "sky": 0,
+   "halo": 2,
+   "lining": 1
+  },
+  "params": {
+   "cm_start": 0.85,
+   "cm_seed": 0.561,
+   "cm_hair": 2,
+   "cm_fur": 4,
+   "cm_trim": 3,
+   "cm_halo": 2,
+   "cm_lining": 1
+  },
+  "short": "https://2cb.pw/nye/9",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_start=0.85&cm_seed=0.561&cm_hair=2&cm_fur=4&cm_trim=3&cm_halo=2&cm_lining=1"
+ },
+ {
+  "n": 10,
+  "name": "nye-10",
+  "title": "Glacier Crown",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Glacier",
+   "hair": 5,
+   "fur": 3,
+   "trim": 4,
+   "sky": 1,
+   "halo": 0,
+   "lining": 2
+  },
+  "params": {
+   "cm_a": 4,
+   "cm_b": 5.1,
+   "cm_s": 3.4,
+   "cm_start": 0.85,
+   "cm_seed": 0.187,
+   "cm_hair": 5,
+   "cm_fur": 3,
+   "cm_trim": 4,
+   "cm_sky": 1,
+   "cm_lining": 2
+  },
+  "short": "https://2cb.pw/nye/10",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=4&cm_b=5.1&cm_s=3.4&cm_start=0.85&cm_seed=0.187&cm_hair=5&cm_fur=3&cm_trim=4&cm_sky=1&cm_lining=2"
+ },
+ {
+  "n": 11,
+  "name": "nye-11",
+  "title": "Indigo Hood",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Indigo",
+   "hair": 4,
+   "fur": 0,
+   "trim": 2,
+   "sky": 2,
+   "halo": 3,
+   "lining": 0
+  },
+  "params": {
+   "cm_a": 4.75,
+   "cm_b": 4.3,
+   "cm_s": 3.6,
+   "cm_start": 1.05,
+   "cm_seed": 0.792,
+   "cm_hair": 4,
+   "cm_trim": 2,
+   "cm_sky": 2,
+   "cm_halo": 3
+  },
+  "short": "https://2cb.pw/nye/11",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=4.75&cm_b=4.3&cm_s=3.6&cm_start=1.05&cm_seed=0.792&cm_hair=4&cm_trim=2&cm_sky=2&cm_halo=3"
+ },
+ {
+  "n": 12,
+  "name": "nye-12",
+  "title": "Copper Curls",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Copper",
+   "hair": 0,
+   "fur": 2,
+   "trim": 3,
+   "sky": 4,
+   "halo": 4,
+   "lining": 2
+  },
+  "params": {
+   "cm_a": 1.05,
+   "cm_b": 3.5,
+   "cm_s": 1.6,
+   "cm_start": 0.6,
+   "cm_seed": 0.418,
+   "cm_fur": 2,
+   "cm_trim": 3,
+   "cm_sky": 4,
+   "cm_halo": 4,
+   "cm_lining": 2
+  },
+  "short": "https://2cb.pw/nye/12",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=1.05&cm_b=3.5&cm_s=1.6&cm_start=0.6&cm_seed=0.418&cm_fur=2&cm_trim=3&cm_sky=4&cm_halo=4&cm_lining=2"
+ },
+ {
+  "n": 13,
+  "name": "nye-13",
+  "title": "Lagoon Top Hat",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Lagoon",
+   "hair": 1,
+   "fur": 4,
+   "trim": 0,
+   "sky": 3,
+   "halo": 2,
+   "lining": 1
+  },
+  "params": {
+   "cm_a": 3.75,
+   "cm_b": 1.1,
+   "cm_s": 1.3,
+   "cm_start": 0.85,
+   "cm_seed": 0.275,
+   "cm_hair": 1,
+   "cm_fur": 4,
+   "cm_sky": 3,
+   "cm_halo": 2,
+   "cm_lining": 1
+  },
+  "short": "https://2cb.pw/nye/13",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=3.75&cm_b=1.1&cm_s=1.3&cm_start=0.85&cm_seed=0.275&cm_hair=1&cm_fur=4&cm_sky=3&cm_halo=2&cm_lining=1"
+ },
+ {
+  "n": 14,
+  "name": "nye-14",
+  "title": "Emerald Curls",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Emerald",
+   "hair": 0,
+   "fur": 1,
+   "trim": 4,
+   "sky": 5,
+   "halo": 1,
+   "lining": 0
+  },
+  "params": {
+   "cm_a": 2.7,
+   "cm_b": 3.4,
+   "cm_s": 1.55,
+   "cm_start": 1.05,
+   "cm_seed": 0.506,
+   "cm_fur": 1,
+   "cm_trim": 4,
+   "cm_sky": 5,
+   "cm_halo": 1
+  },
+  "short": "https://2cb.pw/nye/14",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=2.7&cm_b=3.4&cm_s=1.55&cm_start=1.05&cm_seed=0.506&cm_fur=1&cm_trim=4&cm_sky=5&cm_halo=1"
+ },
+ {
+  "n": 15,
+  "name": "nye-15",
+  "title": "Jade Spikes",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Jade",
+   "hair": 3,
+   "fur": 2,
+   "trim": 3,
+   "sky": 0,
+   "halo": 3,
+   "lining": 2
+  },
+  "params": {
+   "cm_a": 3,
+   "cm_b": 4.4,
+   "cm_s": 1.2,
+   "cm_start": 5,
+   "cm_seed": 0.132,
+   "cm_hair": 3,
+   "cm_fur": 2,
+   "cm_trim": 3,
+   "cm_halo": 3,
+   "cm_lining": 2
+  },
+  "short": "https://2cb.pw/nye/15",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=3&cm_b=4.4&cm_s=1.2&cm_start=5&cm_seed=0.132&cm_hair=3&cm_fur=2&cm_trim=3&cm_halo=3&cm_lining=2"
+ },
+ {
+  "n": 16,
+  "name": "nye-16",
+  "title": "Indigo Curls",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Indigo",
+   "hair": 0,
+   "fur": 3,
+   "trim": 2,
+   "sky": 1,
+   "halo": 2,
+   "lining": 3
+  },
+  "params": {
+   "cm_a": 4.75,
+   "cm_b": 4.3,
+   "cm_s": 3.6,
+   "cm_start": 0.85,
+   "cm_seed": 0.363,
+   "cm_fur": 3,
+   "cm_trim": 2,
+   "cm_sky": 1,
+   "cm_halo": 2,
+   "cm_lining": 3
+  },
+  "short": "https://2cb.pw/nye/16",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=4.75&cm_b=4.3&cm_s=3.6&cm_start=0.85&cm_seed=0.363&cm_fur=3&cm_trim=2&cm_sky=1&cm_halo=2&cm_lining=3"
+ },
+ {
+  "n": 17,
+  "name": "nye-17",
+  "title": "Glacier Hood",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Glacier",
+   "hair": 4,
+   "fur": 1,
+   "trim": 1,
+   "sky": 4,
+   "halo": 3,
+   "lining": 4
+  },
+  "params": {
+   "cm_a": 4,
+   "cm_b": 5.1,
+   "cm_s": 3.4,
+   "cm_start": 1.05,
+   "cm_seed": 0.969,
+   "cm_hair": 4,
+   "cm_fur": 1,
+   "cm_trim": 1,
+   "cm_sky": 4,
+   "cm_halo": 3,
+   "cm_lining": 4
+  },
+  "short": "https://2cb.pw/nye/17",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=4&cm_b=5.1&cm_s=3.4&cm_start=1.05&cm_seed=0.969&cm_hair=4&cm_fur=1&cm_trim=1&cm_sky=4&cm_halo=3&cm_lining=4"
+ },
+ {
+  "n": 18,
+  "name": "nye-18",
+  "title": "Copper Mane",
+  "shader": "coat-midnight/1",
+  "traits": {
+   "palette": "Copper",
+   "hair": 2,
+   "fur": 4,
+   "trim": 4,
+   "sky": 5,
+   "halo": 4,
+   "lining": 3
+  },
+  "params": {
+   "cm_a": 1.05,
+   "cm_b": 3.5,
+   "cm_s": 1.6,
+   "cm_start": 0.6,
+   "cm_seed": 0.595,
+   "cm_hair": 2,
+   "cm_fur": 4,
+   "cm_trim": 4,
+   "cm_sky": 5,
+   "cm_halo": 4,
+   "cm_lining": 3
+  },
+  "short": "https://2cb.pw/nye/18",
+  "full": "https://visuals.beadfamous.com/?shader=coat-midnight/1&wavelet=true&controller=wavelet-ease&controller=coat-midnight&fullscreen=true&cm_a=1.05&cm_b=3.5&cm_s=1.6&cm_start=0.6&cm_seed=0.595&cm_hair=2&cm_fur=4&cm_trim=4&cm_sky=5&cm_halo=4&cm_lining=3"
+ }
+]
