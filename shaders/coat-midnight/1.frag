@@ -20,6 +20,7 @@ uniform float cm_hA, cm_hB, cm_hS;
 uniform float cm_e0, cm_e1, cm_e2, cm_e3, cm_e4, cm_e5;      // the bands, fast: they move the fur
 uniform float cm_g0, cm_g1, cm_g2, cm_g3, cm_g4, cm_g5;      // the bands, slow to let go: they light it
 uniform float cm_loud, cm_bass, cm_kick, cm_snare, cm_ring, cm_melody, cm_build, cm_burst;
+uniform float cm_t0, cm_t1, cm_t2, cm_t3, cm_t4, cm_t5, cm_sub, cm_gust, cm_wild, cm_tilt, cm_pStream;   // the heavy ones: what moves the coat itself
 uniform float cm_cen, cm_flux, cm_ent, cm_rough, cm_crest, cm_kurt, cm_skew, cm_roll, cm_spread;
 uniform float cm_hh, cm_mm, cm_ss, cm_hourW, cm_fill, cm_turn, cm_count, cm_tick, cm_gold, cm_year, cm_yearW;
 
@@ -39,7 +40,7 @@ uniform float cm_seed;     // @fixed moves the stars, the dunes and the locks
 #define N(n) (n + min(iFrame, 0))    // a loop the D3D compiler cannot unroll: unrolled, this file takes twice as long to compile
 
 // what the picture reads: the controller's values, or plain ones when the file is opened without it
-float vLit, vSky, vStorm, vTemple, vShatter, vOpen, vLoop, pWind, pFall, pSwirl, pSpin, pBlow, pLoop;
+float vLit, vSky, vStorm, vTemple, vShatter, vOpen, vLoop, pWind, pStream, pFall, pSwirl, pSpin, pBlow, pLoop;
 float e0, e1, e2, e3, e4, e5, g0, g1, g2, g3, g4, g5;
 float HIT, CEN, FLUX, ENT, CREST, FILL;
 vec3 HEM, TOPS, COAT, DEEP, LIGHT, NEON, GOLD, AMBER, NIGHT;   // linear light; the fur runs from HEM to TOPS
@@ -93,18 +94,19 @@ vec3 keyLight(float u) {
 
 // ── FUR ──────────────────────────────────────────────────────────────────────────────────
 // T counts tiers down from the collar, nx runs -1..1 across the garment.
+float heft(float i) { i = clamp(i, 0., 5.); return dot(vec3(cm_t0, cm_t1, cm_t2), max(vec3(0), 1. - abs(i - vec3(0, 1, 2)))) + dot(vec3(cm_t3, cm_t4, cm_t5), max(vec3(0), 1. - abs(i - vec3(3, 4, 5)))); }
 // Motion only goes forward. The wind carries waves down the coat, and each kick pushes them on by exactly one wavelength
 // (hits are at least .42 s apart), so a new kick cannot be seen as a jump and nothing ever runs back.
-float crest(float x) { return pow(.5 + .5 * cos(TAU * (x - PUSH - pWind * .12)), 5.); }
+float crest(float x) { return pow(.5 + .5 * cos(TAU * (x - PUSH - pStream * .12)), 5.); }
 float hang(float i, float s) {                                // how far tier i hangs over the one below, in tiers
     float lock = abs(fract(s * .5 + h11(i * 3.7 + 1.)) - .5) * 2.;
-    float len = .2 + .22 * vn(vec2(s * .9, i * 7.3 + cm_seed * 9.)) + .26 * glow(5. - i) + .24 * cm_loud + .5 * vShatter;
+    float len = .2 + .22 * vn(vec2(s * .9, i * 7.3 + cm_seed * 9.)) + .6 * heft(5. - i) + .5 * vShatter;
     return min(len, .98) * (1. - .6 * lock);
 }
 struct Lock { float id, v, shade, s; };                       // which tier shows here, root to tip, its shadow, strand coordinate
 Lock lockAt(float T, float nx, float side) {
     float s = asin(clamp(nx, -.998, .998)) * 9. + side * 31.;
-    s += .42 * sin(T * 1.5 + s * .22 - pWind * .8);                          // the wind leans the strands, in long waves that roll down
+    s += (.12 + .8 * cm_gust) * sin(T * 1.5 + s * .22 - pStream * .8);       // the wind leans the strands, in long waves that roll down
     float i = floor(T), f = T - i, L = hang(i - 1., s);
     float over = step(f, L) * step(.5, i);
     float own = hang(i, s);
@@ -112,7 +114,7 @@ Lock lockAt(float T, float nx, float side) {
 }
 vec3 fur(Lock k, float T, float nx, float frost) {
     float v = k.v, s = k.s, g = glow(5. - k.id);
-    float curl = (.35 + .4 * ENT) * sin(v * 4. + k.id * 2. + s * .4 - pWind * .9), flow = pWind * .7;   // and light streams along the hair, root to tip
+    float curl = (.1 + .35 * ENT + 1.1 * cm_wild) * sin(v * 4. + k.id * 2. + s * .4 - pStream * .9), flow = pStream * .7;   // and light streams along the hair, root to tip
     float st = vn(vec2(s * 3.1 + 1.4 * curl, v * 2.2 - flow + k.id * 5.)), fine = vn(vec2(s * 10. + 2. * curl, v * 3.5 - flow * 1.6 + k.id * 9.));
     float hair = .55 * st + .45 * fine, shade = k.shade, round_ = .3 + .7 * sqrt(max(0., 1. - nx * nx));
     vec3 body = mix(TOPS, HEM, clamp(k.id * .2, 0., 1.)), tip = mix(body * 2.1, LIGHT, .16 + .3 * frost);
@@ -122,7 +124,7 @@ vec3 fur(Lock k, float T, float nx, float frost) {
         c.x += .5 * mod(floor(c.y), 2.);
         vec2 f = fract(c) - .5;
         float r = length(f), a = atan(f.y, f.x);
-        hair = .25 + .75 * smoothstep(-.6, .9, sin(r * 21. - a + TAU * h12(floor(c)) - pWind * 1.2)) * smoothstep(.72, .3, r);
+        hair = .25 + .75 * smoothstep(-.6, .9, sin(r * 21. - a + TAU * h12(floor(c)) - pStream * 1.2)) * smoothstep(.72, .3, r);
         v = mix(v, hair, .6); shade = mix(shade, 1., .5) * (.55 + .45 * smoothstep(.62, .35, r));
     }
     if (IS(cm_fur, 2.)) {                                     // rosettes
@@ -180,7 +182,7 @@ const float TOP = .37, TIER = .255;
 float coatWidth(float y) {
     float up = clamp((y - .02) / .36, 0., 1.);
     float w = .405 * sqrt(max(0., 1. - up * up * up)) ;
-    float low = .405 - .06 * smoothstep(.02, -.35, y) + (.14 + .04 * cm_loud) * smoothstep(-.3, -1.15, y);
+    float low = .405 - .06 * smoothstep(.02, -.35, y) + (.11 + .12 * cm_sub) * smoothstep(-.3, -1.15, y);
     return y > .02 ? w : low;
 }
 vec3 weave(float nx, float T, float side, float frost) {
@@ -605,6 +607,7 @@ void readInputs() {
     bool on = cm_on > .5;
     vLit = on ? cm_vLit : 1.; vSky = on ? cm_vSky : .9; vOpen = on ? cm_vOpen : .5;
     vStorm = cm_vStorm; vTemple = cm_vTemple; vShatter = cm_vShatter; vLoop = cm_vLoop;
+    pStream = on ? cm_pStream : iTime * .5;
     pWind = on ? cm_pWind : iTime * .45; pFall = on ? cm_pFall : iTime * .6; pSwirl = on ? cm_pSwirl : iTime * .25;
     pSpin = on ? cm_pSpin : iTime * .15; pBlow = on ? cm_pBlow : iTime * .3; pLoop = on ? cm_pLoop : iTime * .25;
     e0 = on ? cm_e0 : bassNormalized * .6; e1 = on ? cm_e1 : bassNormalized * .6; e2 = on ? cm_e2 : midsNormalized * .6;
@@ -636,7 +639,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // the figure stands: one breath, slower than ten seconds, and a lift while the music builds. Hits never move it.
     float breath = sin(pWind * .5);
     vec2 q = p - vec2(.014 * breath * smoothstep(-1.2, .5, p.y), -.02 + .035 * cm_build);
-    vec2 h = (q - vec2(.0, .635)) * rot(.03 * breath);
+    vec2 h = (q - vec2(.0, .635)) * rot(.03 * breath + .4 * (cm_tilt - .45) * cm_on);
 
     vec3 c = vec3(0), bg = vec3(0);
     float a = 0.;
@@ -646,8 +649,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // The garments from the bottom up: coat, sleeves, shawl collar. One loop finds which is on top, then the fur is shaded once.
     vec2 sA = vec2(.335, .2), sB = vec2(.475, -.4 + .03 * cm_build), ba = sB - sA, pa = m - sA;
-    float al = dot(pa, ba) / dot(ba, ba), ac = (pa.x * ba.y - pa.y * ba.x) / length(ba), rag = vn(q * 40. + vec2(0., pWind * .3));
-    float frizz = .065 * (rag - .35);                         // the ruffled edge drifts down with the wind
+    float al = dot(pa, ba) / dot(ba, ba), ac = (pa.x * ba.y - pa.y * ba.x) / length(ba), rag = vn(q * 40. + vec2(0., pStream * .3));
+    float frizz = (.03 + .13 * cm_wild) * (rag - .35);        // a rough sound ruffles the edge, and the ruffle drifts down with the wind
     float armW = mix(.1, .125, clamp(al, 0., 1.)) * sqrt(max(0., 1. - pow(max(-al / .35, 0.), 2.))) + .001;
     float vee = mix(.0, .155, smoothstep(-.14, .42, q.y)), fold = .012 + .2 * smoothstep(-.19, .28, q.y);
     vec3 cloth = vec3(0);
@@ -659,7 +662,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         else { t = clamp((m.x - vee) / fold, 0., .99); x = m.x - vee - .5 * fold; w = .5 * fold; end = max(q.y - .5 + 2.6 * (m.x - .15) * (m.x - .15), (-.15 - q.y) * .7 + .9 * m.x * m.x + .35 * (m.x - .03)); }
         float i = floor(t), f = t - i, up = step(.5, i) * step(f, .3), v = (f + up) / 1.3;
         if (g > 1) { v = step(0., x); up = i = 0.; end -= (.05 * vn(vec2(q.y * 34., side * 9.)) - .012) * smoothstep(-.14, .04, q.y); }
-        float full = (.03 + .05 * glow(5. - i + up) + .05 * cm_loud + .11 * vShatter + frizz) * (g < 1 ? 1. : .6), puff = full * v, d = max(abs(x) - w - puff, end);
+        float full = (.02 + .11 * heft(5. - i + up) + .11 * vShatter + frizz) * (g < 1 ? 1. : .6), puff = full * v, d = max(abs(x) - w - puff, end);
         if (g > 1) t = clamp(max((m.x - vee) / (fold + full), 1. + end * 11.), 0., .99);
         if (g < 1) bodyD = d;
         shade *= g > 0 ? mix(.35, 1., smoothstep(-.02, .09, d)) : 1.;       // the shadow each one throws on what is under it
