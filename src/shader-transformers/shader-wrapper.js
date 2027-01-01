@@ -56,6 +56,16 @@ const declaredUniforms = (code) => {
         .flatMap(m => m[1].split(',').map(name => name.trim().split(/[\s[]/)[0])))
 }
 
+// `uniform float cm_fur;   // @fixed` takes its value from the link once, when the shader is compiled, and becomes a
+// constant. The compiler then drops every choice this link did not make, which is what a phone waits for on first load.
+const compileInFixed = (shader) => {
+    const params = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search)
+    return shader.replace(/^uniform float (\w+);(?=.*@fixed)/gm, (_, name) => {
+        const value = Number(params.get(name))
+        return `const float ${name} = ${(Number.isFinite(value) ? value : 0).toFixed(6)};`
+    })
+}
+
 export const shaderWrapper = (shader) => {
     // WebGL wants #version on line 1, but a comment above it (`// @fullscreen: true`) is an easy
     // slip: hoist it. The output is always one line longer than the source (the define).
@@ -91,7 +101,7 @@ vec4 getInitialFrameColor(vec2 uv){
     return texture(initialFrame, uv);
 }
 // 31CF3F64-9176-4686-9E52-E3CFEC21FE72
-${shader}
+${compileInFixed(shader)}
 
 void main(void){
     mainImage(fragColor, gl_FragCoord.xy);
