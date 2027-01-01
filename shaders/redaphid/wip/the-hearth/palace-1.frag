@@ -122,6 +122,7 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord){
 // Heat of one dancer made of fire, standing at the origin, height h.
 // Pose 0 is the figure. Poses 1 and 2 are where it just was, lifted and torn into tongues.
 float flameDancer(vec2 q,float ph,float T){
+  T*=.65; // faster fire flickers red 3 times a second over a tenth of a phone-sized tile
   float up=smoothstep(.0,1.3,q.y);
   vec2 n=vec2(vnoise(vec2(q.x*5.+ph,q.y*4.-T*1.7)),vnoise(vec2(q.x*11.-ph,q.y*8.-T*2.9)))-.5;
   float lick=fbm(vec2(q.x*7.+ph,q.y*3.2-T*2.3)), heat=0.;

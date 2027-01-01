@@ -20,7 +20,7 @@ On a wall the mic reaches only the middle of each phone and fades to nothing at 
 
 The girih is polygons in contact on the 3.12.12 tiling: twelve-point stars, with a contact angle that moves.
 
-- `palace-1`: the flames are dancers, under an arch with the moon behind and a pool below.
+- `palace-1`: the flames are dancers, under an arch with the moon behind and a pool below. The fire inside them climbs at 0.65 speed: any faster and its red edges flicker 3 times a second over too much of the centre phone.
 - `palace-2`: a wall of lamp-lit arches, a figure or a screen in each, around one great portal with the fire.
 - `palace-3`: a court from a high balcony. The floor's stars open and close in rings around the fire, people dance around
   it, and settled snow has melted only where it is warm.
