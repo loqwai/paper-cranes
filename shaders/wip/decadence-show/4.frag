@@ -27,12 +27,12 @@ uniform float dr_e, dr_b, dr_b0, dr_b1, dr_b2, dr_b3, dr_b4, dr_b5;
 // What the picture hears. An older decadence-hourglass sends no dr_ values; then it hears what it always did.
 float LOUD, BASS, B0, B1, B2, B3, B4, B5, RE, LEAD;
 float DROP;                                                   // seconds since the last drop, from its decay
-float FULL = .6, TIGHT = 0., STEP = 0.;                       // how full this part is; how wound up before a drop; kicks so far, eased
+float FULL = .6, TIGHT = 0., STEP = 0., YEAR = 0.;                       // how full this part is; how wound up before a drop; kicks so far, eased
 float swell(float peak) { float x = DROP / peak; return x * exp(1. - x) * min(1., RE); }   // 0 at the drop, 1 at `peak` seconds, back to 0
 void listen() {
     bool on = dr_react > 0.;
-    // fast streaks and fine glyphs flash when thrown harder, so there the knob stops adding at its default
-    RE = on ? min(dr_react, 1.5 - .5 * max(ds_temple, max(ds_shatter, ds_new))) * (1. - .2 * ds_new) : 0.;
+    // fast streaks, fine glyphs and the lit glass flash when thrown harder, so there the knob adds little or nothing
+    RE = on ? min(dr_react, 1.25 - .25 * max(ds_temple, max(ds_shatter, max(ds_new, .8 * ds_glass)))) * (1. - .2 * ds_new) : 0.;
     LEAD = (dr_lead - .5) * RE;
     DROP = on && dr_slam > .002 ? -5. * log(dr_slam) : 31.;
     LOUD = on ? dr_e : ds_e;  BASS = on ? dr_b : ds_b;
@@ -103,9 +103,11 @@ void feelKicks() {
     punch *= mix(1., mix(.35, 1., dr_sec), min(1., RE));      // a kick in a quiet part is a small one
     ring = peak * smoothstep(.62, .1, age) * mix(1., mix(.35, 1., dr_sec), min(1., RE));                   // the wave a punch sends out across the picture
     ivec2 px = ivec2(gl_FragCoord.xy);
-    if (px.y > 0 || px.x > 10) return;
+    // once the new year has shown, it stays up for as long as the gold does
+    YEAR = iFrame > 2 && ds_new > ON && (ds_yearW > .9 || corner(11) > .5) ? 1. : 0.;
+    if (px.y > 0 || px.x > 11) return;
     cornerAlpha = px.x < 2 ? byte16(age, px.x) : px.x == 2 ? peak : px.x == 3 ? ds_kick
-                : px.x < 6 ? byte16(full, px.x - 4) : px.x < 8 ? byte16(mid, px.x - 6) : px.x < 10 ? byte16(calm, px.x - 8) : count / 255.;
+                : px.x < 6 ? byte16(full, px.x - 4) : px.x < 8 ? byte16(mid, px.x - 6) : px.x < 10 ? byte16(calm, px.x - 8) : px.x < 11 ? count / 255. : YEAR;
 }
 
 // ── DUSK: sky and dunes ──────────────────────────────────────────────────────────────────
@@ -115,7 +117,7 @@ vec3 sky(vec2 p) {
     c = mix(c, NIGHT * .045, smoothstep(.6, 2.1, y));
     float band = sin(p.x * 1.7 + p.y * 2.3 + sin(p.y * 1.9 + ds_wind * .11) * 1.4);
     c += mix(NIGHT, NEON, .5 + .5 * band) * .06 * smoothstep(-1., 1., band);
-    float race = swell(1.1) * smoothstep(.2, .8, ds_dune) * (1. - .8 * ds_glass), gone = 26. * (1. - exp(-DROP / 1.6));   // a drop: the stars stretch and race
+    float race = swell(1.1) * smoothstep(.2, .8, ds_dune) * (1. - ds_glass), gone = 26. * (1. - exp(-DROP / 1.6));   // a drop: the stars stretch and race
     vec2 at = vec2(p.x * (1. - .88 * race) + gone / 13., p.y);
     float st = grains(at * 13. + 40., .1 + .32 * FULL, ds_wind * 3.) * (1. + race) + .6 * grains(at * 23. + 7., .08 + .34 * FULL, ds_wind * 4.);
     return c + st * (.2 + 1.1 * B5 + 1.3 * RE * dr_air) * mix(vec3(1), NEON, .4) * smoothstep(-.1, .5, y);
@@ -501,12 +503,13 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float s = .36 * (1. + .22 * ds_tick) * min(1., halfW / .8);
         c = numerals(c, p, number(p / s, n, n > 9 ? 2 : 1), 1., ds_tick);
     }
-    if (ds_yearW > ON) {
+    float yearW = max(ds_yearW, YEAR * smoothstep(0., .35, ds_new));
+    if (yearW > ON) {
         float s = min(.3, halfW / 4.2);
         float burst = swell(.35);                             // a drop blows the numerals to grains, and they gather again
         vec2 bit = h32(floor(p * 55.)).xy - .5;
         vec2 n = (p * (1. - .35 * burst) + bit * burst * .9) * (1. - .12 * RE * punch);
-        c = numerals(c, n, number(n / s, int(ds_year + .5), 4), ds_yearW, .15 + .3 * punch);
+        c = numerals(c, n, number(n / s, int(ds_year + .5), 4), yearW, .15 + .3 * punch);
     }
 
     c *= (1. - .25 * smoothstep(.9, 1.9, length(p))) * (1. - .12 * min(1., RE) * punch);   // a kick moves the picture; it must not light the room
