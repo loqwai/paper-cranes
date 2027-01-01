@@ -31,8 +31,8 @@ float FULL = .6, TIGHT = 0., STEP = 0., YEAR = 0.;                       // how 
 float swell(float peak) { float x = DROP / peak; return x * exp(1. - x) * min(1., RE); }   // 0 at the drop, 1 at `peak` seconds, back to 0
 void listen() {
     bool on = dr_react > 0.;
-    // fast streaks, fine glyphs and the lit glass flash when thrown harder, so there the knob adds little or nothing
-    RE = on ? min(dr_react, 1.25 - .25 * max(ds_temple, max(ds_shatter, max(ds_new, .8 * ds_glass)))) * (1. - .2 * ds_new) : 0.;
+    // K7 only turns this down from its default: on a phone, more than that flashes
+    RE = on ? min(dr_react, 1.) * (1. - .2 * ds_new) : 0.;
     LEAD = (dr_lead - .5) * RE;
     DROP = on && dr_slam > .002 ? -5. * log(dr_slam) : 31.;
     LOUD = on ? dr_e : ds_e;  BASS = on ? dr_b : ds_b;
@@ -117,7 +117,7 @@ vec3 sky(vec2 p) {
     c = mix(c, NIGHT * .045, smoothstep(.6, 2.1, y));
     float band = sin(p.x * 1.7 + p.y * 2.3 + sin(p.y * 1.9 + ds_wind * .11) * 1.4);
     c += mix(NIGHT, NEON, .5 + .5 * band) * .06 * smoothstep(-1., 1., band);
-    float race = swell(1.1) * smoothstep(.2, .8, ds_dune) * (1. - ds_glass), gone = 26. * (1. - exp(-DROP / 1.6));   // a drop: the stars stretch and race
+    float race = swell(1.1) * smoothstep(.2, .8, ds_dune) * (1. - ds_glass), gone = 8. * (1. - exp(-DROP / 1.6));   // a drop: the stars stretch and race
     vec2 at = vec2(p.x * (1. - .88 * race) + gone / 13., p.y);
     float st = grains(at * 13. + 40., .1 + .32 * FULL, ds_wind * 3.) * (1. + race) + .6 * grains(at * 23. + 7., .08 + .34 * FULL, ds_wind * 4.);
     return c + st * (.2 + 1.1 * B5 + 1.3 * RE * dr_air) * mix(vec3(1), NEON, .4) * smoothstep(-.1, .5, y);
@@ -131,7 +131,7 @@ vec3 dunes(vec3 c, vec2 p) {
         float x = p.x * (1.15 - .22 * k) + k * 2.7 + ds_wind * (.012 + .014 * k);
         float a = x * 1.5 + .5 * sin(x * 1.1 + k);
         float ridge = 1. - abs(sin(a));                       // a sharp crest between two soft slopes
-        float h = -.62 - .27 * k + (.3 - .03 * k) * ridge * ridge * (mix(.45, 1.15, FULL) + RE * (1.1 * punch + .35 * mine) + .9 * surge) + .05 * sin(x * 3.1) - sink;
+        float h = -.62 - .27 * k + (.3 - .03 * k) * ridge * ridge * (mix(.45, 1.15, FULL) + RE * (.75 * punch + .35 * mine) + .9 * surge) + .05 * sin(x * 3.1) - sink;
         h += surge * (.16 + .2 * sin(p.x * 2.6 - DROP * 5. + k * 1.7));   // a drop rolls through them as a swell
         float d = h - p.y;
         // spindrift: grains torn off the crest, moving with the wind
@@ -160,7 +160,7 @@ float halfWidth(float y) {
 
 vec3 hourglass(vec3 c, vec2 q) {
     float blow = swell(.7);
-    q *= vec2(1. + .24 * RE * punch, 1. - .13 * RE * punch) * (1. - .1 * blow);   // a kick squashes the glass
+    q *= vec2(1. + .07 * RE * punch, 1. - .05 * RE * punch) * (1. - .1 * blow);   // a kick squashes the glass
     float y = clamp(q.y, -.9, .9);
     float w = halfWidth(y), dw = (halfWidth(y + .01) - halfWidth(y - .01)) * 50.;
     float d = (abs(q.x) - w) / sqrt(1. + dw * dw);            // about the distance to the glass wall
@@ -196,13 +196,13 @@ vec3 hourglass(vec3 c, vec2 q) {
     // a drop: the sand blows out of the neck both ways, in a cloud that flies off
     float out1 = length(q), front = .15 + 1.5 * (1. - exp(-DROP / .9));
     if (blow > .02) {
-        vec2 f = vec2(atan(q.x, q.y) * 13., (log(out1 + .05) * 9. - 11. * (1. - exp(-DROP / .8))));
+        vec2 f = vec2(atan(q.x, q.y) * 13., (log(out1 + .05) * 9. - 4.5 * (1. - exp(-DROP / 1.3))));
         float jet = .25 + .75 * pow(abs(q.y) / (out1 + .01), 3.);
         float cloud = exp(-pow((out1 - front) * 2.4, 2.)) + .5 * smoothstep(front, 0., out1);
         c += (GOLD * (grains(f, .85, 0.) + grains(f * 1.9 + 3., .8, 0.)) * 2.2 + AMBER * .3) * cloud * jet * blow * lit;
     }
     // a loud part keeps gold dust circling the glass, out to the edges
-    vec2 o = vec2((atan(q.x, q.y) + ds_wind * .12 + .06 * STEP) * 30. / TAU, out1 * 7. - ds_wind * .25);
+    vec2 o = vec2((atan(q.x, q.y) + ds_wind * .12) * 30. / TAU, out1 * 7. - ds_wind * .25);
     o.x = mod(o.x, 30.);
     float ringed = smoothstep(.45, .8, out1) * smoothstep(2.1, 1., out1) * smoothstep(.45, 1., FULL);
     c += GOLD * (grains(o * vec2(2., 1.6), .7, ds_wind * 4.) + grains(o * vec2(3., 2.9) + 7., .7, ds_wind * 5.)) * ringed * (.35 + 1.2 * B3 + .6 * punch) * lit;
@@ -269,7 +269,7 @@ float glyph(vec2 id, vec2 f) {                                // strokes in a mi
 
 vec3 temple(vec2 p) {
     vec3 c = vec3(0);
-    float kick = min(RE, 1.) * punch;                         // the glyphs are too fine to throw further than this
+    float kick = min(RE, 1.) * punch * (1. - .7 * swell(1.2));                         // the glyphs are too fine to throw further than this
     float loose = 1. - ds_temple;                             // grains drift in and lock
     vec2 j = (h32(floor(p * 70.)).xy - .5) * loose * loose * 1.1;
     vec2 q = p + j;
@@ -285,20 +285,20 @@ vec3 temple(vec2 p) {
     dial += smoothstep(.13 + .02 * punch, .09, r) * .9;
     c += GOLD * dial * dust * (.5 + .4 * BASS + .4 * punch) + AMBER * exp(-r * 6.) * (.2 + .5 * BASS + .9 * punch);
 
-    float open = swell(.9), whirl = TAU * (1. - exp(-DROP / 1.1));   // a drop spins the rings up and throws them open
+    float open = swell(.9), whirl = TAU * smoothstep(0., 4.5, DROP);   // a drop spins the rings up and throws them open
     for (int i = 0; i < 4; i++) {
-        float k = float(i), R = (.5 + .165 * k * (1. + .35 * kick)) * (1. + (.12 + .13 * k) * open), mine = band(1. + k);
+        float k = float(i), R = (.5 + .165 * k * (1. + .2 * kick)) * (1. + (.12 + .13 * k) * open), mine = band(1. + k);
         float here = smoothstep(-.1, .25, FULL * 1.15 + .3 - .3 * k + open) * (1. - .6 * TIGHT * step(1.5, k));   // quiet shows one ring, loud all four
         if (here < .01) continue;
         float dir = mod(k, 2.) * 2. - 1.;
-        float az = k * 1.3 + ds_spin * .35 * dir + STEP * TAU / 20. * dir + whirl * dir, tilt = .35 + .55 * (.5 + .5 * sin(ds_spin * .5 + k * 1.9)) + .22 * kick * dir + .5 * open;
+        float az = k * 1.3 + ds_spin * .35 * dir + STEP * TAU / 40. * dir + whirl * dir, tilt = .35 + .55 * (.5 + .5 * sin(ds_spin * .5 + k * 1.9)) + .22 * kick * dir + .5 * open;
         vec3 n = vec3(sin(tilt) * cos(az), sin(tilt) * sin(az), cos(tilt));
         float z = -dot(q, n.xy) / n.z;                        // where the ring's plane passes under this pixel
         float rr = length(vec3(q, z));
         float v = (rr - R) / .068;
         if (abs(v) > 2.6) continue;
         vec3 u = normalize(vec3(n.z, 0., -n.x)), t = cross(n, u);
-        float ang = atan(dot(vec3(q, z), t), dot(vec3(q, z), u)) - ds_spin * dir * (.9 - .12 * k) - STEP * TAU / 20. * dir;
+        float ang = atan(dot(vec3(q, z), t), dot(vec3(q, z), u)) - ds_spin * dir * (.9 - .12 * k);
         float cells = 18. + 6. * k, x = ang / TAU * cells;
         vec2 id = vec2(mod(floor(x), cells), k * 17. + 3.);
         float band = smoothstep(1.04, .96, abs(v));
@@ -324,11 +324,11 @@ vec3 temple(vec2 p) {
 vec3 shatter(vec2 p) {
     vec3 c = vec3(0);
     // quiet: a small cluster; loud: everywhere. A build pulls it all into the centre, and the drop breaks it outward.
-    float own = smoothstep(0., .7, ds_shatter * RE), away = 1. - exp(-DROP / .25);
+    float own = smoothstep(0., .7, ds_shatter * RE);
     float reach = mix(9., mix(.55, 2.6, FULL) * (1. - .55 * TIGHT) + .9 * swell(.5), own), room = length(p);
     float veil = smoothstep(reach, reach * .55, room);
-    p *= mix(1., mix(1.7, 1., FULL) * (1. + .6 * TIGHT) * mix(1.9, 1., away), own);
-    p *= rot(STEP * TAU / 48. + .1 * RE * punch * smoothstep(.1, 1., room));   // a kick turns it a notch
+    p *= mix(1., mix(1.7, 1., FULL) * (1. + .6 * TIGHT), own);
+    p *= rot(.1 * RE * punch * smoothstep(.1, 1., room));     // a kick twists it. Turning it a whole notch slides streaks past every point, which flashes
     float r = length(p) + 1e-3, a = atan(p.y, p.x) / TAU, lr = log(r);
     for (int i = 0; i < 3; i++) {                             // sand: long streaks in (angle, log radius)
         float k = float(i), n = 46. + 34. * k;
@@ -347,7 +347,7 @@ vec3 shatter(vec2 p) {
         float k = float(i), z = fract(ds_blow * .22 + k / 3.);
         vec2 q = p * rot(k * 2.1 + ds_blow * .06) * mix(5.5, .75, sqrt(z)) + k * 4.4;
         vec3 h = h32(floor(q) + k * 7. + 9. * floor(ds_blow * .22 + k / 3.));
-        vec2 f = (fract(q) - .5 - (h.xy - .5) * .3) * rot(h.z * TAU + ds_blow * (h.x - .5) * 3.);
+        vec2 f = (fract(q) - .5 - (h.xy - .5) * .3) * rot(h.z * TAU + ds_blow * (h.x - .5) * 3. + STEP * TAU / 8.);   // a kick turns each shard in place
         f.x *= 1. + .8 * sin(ds_blow * 2. + h.y * TAU);
         float d = max(max(dot(f, vec2(.87, .5)), dot(f, vec2(-.87, .5 + .3 * h.x))), -f.y) - .1 - .09 * h.y;
         vec2 cell = abs(fract(q) - .5);                       // a shard's glow ends before its cell does
@@ -465,8 +465,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 still = p;                                           // trails stay on the screen; read through the moves below they drag copies
     // every kick sends a wave outward, the tune tilts the picture, a loud part comes closer and a drop leaps at you
     float push = exp(-pow((far - .25 - since * 4.5) * 3.2, 2.)) * smoothstep(.05, .5, far) * ring * RE;
-    p -= p / (far + .08) * push * .21;
-    p *= rot(LEAD * .1) * (1. + RE * (.2 - .24 * FULL + .1 * TIGHT - .05 * dr_slam - .19 * (1. - .6 * max(ds_storm, max(ds_temple, ds_new))) * punch));
+    p -= p / (far + .08) * push * .15;
+    p *= rot(LEAD * .1) * (1. + RE * (.2 - .24 * FULL + .1 * TIGHT - .05 * dr_slam - .13 * (1. - .6 * max(ds_storm, max(ds_temple, ds_new))) * punch));
 
     GOLD  = max(oklch2rgb(vec3(.86, .165, ds_gold + .08)), 0.);
     AMBER = max(oklch2rgb(vec3(.72, .175, ds_gold - .32)), 0.);
@@ -483,10 +483,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // Sandstorm's drop sweeps the glass away on the current, and it drifts back
     float swept = ds_storm * min(1., RE) * smoothstep(.05, .7, DROP) * smoothstep(7., 4.5, DROP);
     if (ds_glass * (1. - swept) > ON) c = mix(c, hourglass(c, (p - vec2(1.9, .5) * swept) * rot(ds_ang + 1.6 * swept) * (1. - (.09 + .1 * RE) * punch)), 1. - swept);
-    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - (.08 + .14 * min(RE, 1.)) * punch));
+    if (ds_temple > ON) c = c * (1. - .5 * ds_temple) + temple(p * max(1., 1.12 / halfW) * (1. - (.06 + .08 * min(RE, 1.)) * punch));
     if (ds_eternity > ON) c += eternity(p, halfW) * ds_eternity;
     float glassy = max(ds_shatter, .45 * min(1., RE) * smoothstep(.5, .12, DROP));   // elsewhere the burst is an accent, a beat long
-    if (glassy > ON) c = c * (1. - .7 * glassy) + shatter(p * (1. - (.05 + .09 * RE) * punch)) * glassy;
+    if (glassy > ON) c = c * (1. - .7 * glassy) + shatter(p * (1. - (.05 + .02 * RE) * punch)) * glassy;
 
     // trails: last frame, carried along by whatever is moving the sand, taking the brighter of the two
     if (ds_trail > ON && iFrame > 2) {
@@ -506,13 +506,13 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float yearW = max(ds_yearW, YEAR * smoothstep(0., .35, ds_new));
     if (yearW > ON) {
         float s = min(.3, halfW / 4.2);
-        float burst = swell(.35);                             // a drop blows the numerals to grains, and they gather again
+        float burst = .5 * swell(.6);                             // a drop blows the numerals to grains, and they gather again
         vec2 bit = h32(floor(p * 55.)).xy - .5;
         vec2 n = (p * (1. - .35 * burst) + bit * burst * .9) * (1. - .12 * RE * punch);
         c = numerals(c, n, number(n / s, int(ds_year + .5), 4), yearW, .15 + .3 * punch);
     }
 
-    c *= (1. - .25 * smoothstep(.9, 1.9, length(p))) * (1. - .12 * min(1., RE) * punch);   // a kick moves the picture; it must not light the room
+    c *= (1. - .25 * smoothstep(.9, 1.9, length(p))) * (1. - .2 * min(1., RE) * punch);   // a kick moves the picture; it must not light the room
     c = noMagenta(max(c, 0.));
     float m = max(c.r, max(c.g, c.b)) + 1e-4;                 // soft ceiling that keeps the hue: no white-out
     c *= (1. - exp(-1.35 * m)) / m;
